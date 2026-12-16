@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Ship of Theseus, after Exekias</title>
+<meta name="claude:search" content="A black-figure ship in a coral-red tondo, after Exekias's Dionysus cup, that is rebuilt plank by plank from 1950 to 2060. Each plank is a state, the sail is cut by economic output, dolphins leap out when a state changes, and the rim is a timeline whose coming events can be tapped to change them. Each voyage replays history with one event altered.">
+<style>
+:root{--gloss:#14100d;--clay:#d08a52;--coral:#c4512f;--white:#efe5cf;--purple:#6e2526}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--gloss);color:var(--white);font:15px/1.45 "Gill Sans","Gill Sans MT","Trebuchet MS",Helvetica,Arial,sans-serif;overflow-x:clip}
+#wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(100vh,62vw)) minmax(0,1fr);align-items:center;min-height:100vh;gap:2vw;padding:0 2vw}
+#stage{position:relative;aspect-ratio:1;width:100%}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+aside{align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:3vh 0;gap:10px}
+h1{font-size:26px;line-height:1.1;font-weight:600;margin:0;letter-spacing:.02em}
+.src{color:#b9a98c;font-size:13px}
+.key{display:grid;grid-template-columns:22px minmax(0,1fr);gap:7px 10px;font-size:14px;color:#e2d6bd;margin-top:6px}
+.sw{width:22px;height:14px;border-radius:2px;margin-top:3px}
+#voy{font-size:17px;line-height:1.3}
+#voy b{color:#f3c9a0;font-weight:600}
+.fig{font-size:14px;color:#e2d6bd}
+.fig b{font-size:22px;color:var(--white);font-variant-numeric:tabular-nums;font-weight:600}
+#ledger{font-size:13px;color:#cbbd9f;border-top:1px solid #3a2f26;padding-top:8px;max-height:38vh;overflow:auto}
+#ledger div{padding:3px 0;border-bottom:1px solid #261e18}
+.hint{font-size:13px;color:#9f9077}
+@media (max-width:820px),(orientation:portrait){
+ #wrap{grid-template-columns:minmax(0,1fr);padding:10px 12px 40px;gap:14px;min-height:0}
+ #stage{order:1} #right{order:2} #left{order:3}
+ aside{padding:0}
+}
+body.kiosk .hint{display:none}
+</style>
+</head>
+<body>
+<div id="wrap">
+<aside id="left">
+ <h1>The Ship of Theseus, after Exekias</h1>
+ <div class="src">The order as Chris Ogden describes it in <i>The Authoritarian Century</i> (2022): “slowly being replaced plank by plank, which maintains its semblance but whose actual substance is being irrevocably transformed” (p.153). States from V-Dem, 1950 to 2025; after 2026 the rules run alone.</div>
+ <div class="key">
+  <div class="sw" style="background:linear-gradient(90deg,#14100d,#d08a52);outline:1px solid #5a4a3a"></div><div>Each plank is one of 146 states. Dark is autocratic, clay is democratic. A plank that crosses over is replaced and carries the year.</div>
+  <div class="sw" style="background:linear-gradient(90deg,#14100d,#efe5cf);outline:1px solid #5a4a3a"></div><div>The sail is cut into cloths by economic output: six powers and all other states. Its light area is the order.</div>
+  <div class="sw" style="background:#6e2526"></div><div>The vine grows while one side holds most of the world’s output, and dies when the other side takes over.</div>
+  <div class="sw" style="background:#d08a52;border:2px solid #14100d;outline:1px solid #d08a52;border-radius:8px"></div><div>A dolphin leaps out when a state changes: dark towards autocracy, clay towards democracy.</div>
+  <div class="sw" style="background:repeating-linear-gradient(45deg,#14100d 0 3px,#c4512f 3px 5px)"></div><div>Incised lines are surveillance and control.</div>
+  <div class="sw" style="border:2px solid #efe5cf;border-radius:8px"></div><div>The rim is time. Marks on it are events from the book.</div>
+ </div>
+</aside>
+<div id="stage"><canvas id="cv" aria-label="A black-figure ship in a coral-red circle, rebuilt plank by plank from 1950 to 2060"></canvas></div>
+<aside id="right">
+ <div id="voy"></div>
+ <div class="fig">Planks replaced since 1950<br><b id="fPl">0</b> of 146</div>
+ <div class="fig">Light area of the sail: the order<br><b id="fO">0</b></div>
+ <div class="hint">Tap a mark on the rim before the ship reaches it to change that event: off, then the other choice, then back. Tap a plank to see which state it is.</div>
+ <div id="ledger"></div>
+</aside>
+</div>
+<script>
+/*__DATA__*/
+/*__ENGINE__*/
+{
+const E = ENGINE, D = REC;
+if (location.hash === '#kiosk') document.body.classList.add('kiosk');
+const cv = document.getElementById('cv'), c = cv.getContext('2d');
+const COL = { gloss: [20, 16, 13], clay: [208, 138, 82], coral: [196, 81, 47], white: [239, 229, 207], purple: [110, 37, 38] };
+const mix = (a, b, k) => `rgb(${a[0] + (b[0] - a[0]) * k | 0},${a[1] + (b[1] - a[1]) * k | 0},${a[2] + (b[2] - a[2]) * k | 0})`;
+const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
+const NP = 6, NS = D.smalls.length;
+const PLAB = ['UNITED STATES', 'EUROPE', 'JAPAN', 'INDIA', 'ALL OTHERS', 'RUSSIA', 'CHINA'];
+const PIDX = [0, 1, 2, 5, 6, 3, 4]; // cloth order: index into G (6 = all others)
+const REGN = { 5: 'WEST', 2: 'LATIN AMERICA', 1: 'EAST EUROPE', 3: 'MIDDLE EAST', 4: 'AFRICA', 6: 'ASIA AND PACIFIC' };
+const RORD = [5, 2, 1, 3, 4, 6];
+
+/* ---------- voyages: each replays history with one event altered ---------- */
+const CF = [
+ [{}, 'As it happened'],
+ [{ deng: 'flip' }, 'China does not reform in 1978'],
+ [{ tian: 'flip' }, 'the West imposes sanctions after Tiananmen'],
+ [{ e_res: 'on' }, 'from 2027 democracies take up Ogden’s remedy: civic education and virtuous leaders', {}],
+ [{ ussr: 'flip' }, 'the Soviet Union reforms and survives'],
+ [{ wto: 'flip' }, 'China is kept out of the WTO'],
+ [{ iraq: 'off' }, 'there is no invasion of Iraq'],
+ [{ e_res: 'on' }, 'Ogden’s remedy begins in 2010', { e_res: 2010 }],
+ [{ gfc: 'off' }, 'there is no financial crisis in 2008'],
+ [{ modi: 'off' }, 'Modi is not elected in 2014'],
+ [{ e_ccp: 'flip' }, 'Communist Party rule collapses in 2029'],
+ [{ emerg: 'flip' }, 'India’s Emergency is not lifted in 1977'],
+ [{ e_pan: 'on' }, 'a global panopticon from 2030'],
+];
+let voyage = 0, run = null, states = {}, years = {}, seed = 1, ledger = [], mine = [];
+function defaults() { states = {}; years = {}; for (const k of E.DECK) { states[k.id] = k.ev ? 'off' : 'on'; years[k.id] = k.yr } }
+function simulate() { run = E.run(D, { seed, states, years, full: true }) }
+
+/* ---------- geometry (virtual 1000 x 1000) ---------- */
+const CX = 500, CY = 500, R0 = 474, RIN = 436, RF = 430;
+const HX0 = 150, HL = 690, DECK_Y = 596, DEPTH = 112;
+function sheer(u) { return DECK_Y - 26 * Math.exp(-u * 10) - 54 * Math.exp(-(1 - u) * 8) }
+function keel(u) { return sheer(u) + DEPTH * Math.pow(Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, (u + .02) / 1.02)))), .55) }
+const hx = u => HX0 + u * HL;
+// planks: 5 strakes, staggered seams, filled bow to stern by region
+const STRAKES = 8, PL = [];
+{ const per = Math.ceil(NS / STRAKES) + 1, u0 = .045, u1 = .975, w = (u1 - u0) / (per - .5);
+  const cells = [];
+  for (let j = 0; j < STRAKES; j++) for (let k = 0; k < per; k++) { const a = u0 + (k - (j % 2) * .5) * w, b = a + w; const ua = Math.max(u0, a), ub = Math.min(u1, b); if (ub - ua > w * .35) cells.push({ j, ua, ub, uc: (ua + ub) / 2 }) }
+  cells.sort((p, q) => p.uc - q.uc || p.j - q.j);
+  const order = D.smalls.map((s, i) => i).sort((a, b) => RORD.indexOf(D.smalls[a][2]) - RORD.indexOf(D.smalls[b][2]) || D.smalls[a][3] - D.smalls[b][3]);
+  const step = cells.length / NS;
+  order.forEach((si, n) => { const cell = cells[Math.floor(n * step)]; PL.push(Object.assign({ si }, cell)) });
+}
+function plankPoly(p) {
+  const pts = [], t0 = p.j / STRAKES, t1 = (p.j + 1) / STRAKES;
+  for (let k = 0; k <= 2; k++) { const u = p.ua + (p.ub - p.ua) * k / 2; pts.push([hx(u), sheer(u) + (keel(u) - sheer(u)) * t0]) }
+  for (let k = 2; k >= 0; k--) { const u = p.ua + (p.ub - p.ua) * k / 2; pts.push([hx(u), sheer(u) + (keel(u) - sheer(u)) * t1]) }
+  return pts;
+}
+const MAST_X = 505, YARD_Y = 200, SAIL_TOP = 206, SAIL_BOT = 506, SAIL_L = 290, SAIL_R = 725;
+
+/* ---------- vine path: up the mast, then along the upper rim both ways ---------- */
+const VINE = (() => {
+  const pts = [], TOP = 178;
+  for (let y = DECK_Y - 6; y > TOP; y -= 6) pts.push([MAST_X - 9 + 4 * Math.sin(y / 15), y]);
+  const tip = pts[pts.length - 1];
+  const arm = dir => { const a = []; for (let k = 0; k <= 80; k++) { const q = k / 80, th = -Math.PI / 2 + dir * (.04 + q * 1.28), r = 342 + 12 * Math.sin(q * 19);
+      let x = CX + r * Math.cos(th), y = CY + r * Math.sin(th); const b = Math.max(0, 1 - q / .12); a.push([x + (tip[0] - x) * b, y + (tip[1] - y) * b]) } return a };
+  return { trunk: pts, L: arm(-1), Rt: arm(1) };
+})();
+
+/* ---------- state derived from the run at a fractional year ---------- */
+function frameAt(y) {
+  const t = Math.min(run.t.length - 1, Math.max(0, y - run.t[0])), i = Math.floor(t), f = t - i, j = Math.min(run.t.length - 1, i + 1);
+  const lerpA = (A, k) => A[i][k] + (A[j][k] - A[i][k]) * f;
+  return { i, j, f, X: k => lerpA(run.X, k), Cc: k => lerpA(run.C, k), G: k => lerpA(run.G, k), O: run.O[i] + (run.O[j] - run.O[i]) * f, T: run.T[i] + (run.T[j] - run.T[i]) * f, side: run.side[i], thr: run.thr[i] + (run.thr[j] - run.thr[i]) * f };
+}
+
+/* ---------- live objects: status, replacements, dolphins, vines, captions ---------- */
+let year = 1950, status, replYear, everRepl, dolphins, vines, caption, flash, logIdx, holdT, lastSide;
+function resetVoyage() {
+  status = new Int8Array(NS); replYear = new Int16Array(NS); everRepl = new Uint8Array(NS); dolphins = []; flash = new Float32Array(NS);
+  for (let s = 0; s < NS; s++) status[s] = D.smalls[s][3] >= .5 ? 1 : -1;
+  year = 1950; logIdx = 0; holdT = 0; caption = null; lastSide = null; vines = [];
+  showVoy();
+}
+function showVoy() { const cf = CF[voyage % CF.length];
+  document.getElementById('voy').innerHTML = `Voyage ${roman(ledger.length + 1)}<br>` + (voyage % CF.length === 0 ? '<b>As it happened</b>' : `This time: <b>${esc(cf[1])}</b>`) + (mine.length ? `<br>Changed on the rim: <b>${esc(mine.join('; '))}</b>` : '');
+}
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+function roman(n) { const m = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let s = ''; for (const [v, l] of m) while (n >= v) { s += l; n -= v } return s }
+function startVoyage() {
+  defaults(); const cf = CF[voyage % CF.length]; Object.assign(states, cf[0]); Object.assign(years, cf[2] || {});
+  seed = 1 + voyage; mine = []; simulate(); resetVoyage();
+}
+function advance(dy) {
+  const prev = year; year = Math.min(2060, year + dy);
+  const fr = frameAt(year);
+  for (let s = 0; s < NS; s++) {
+    const x = fr.X(NP + s), st = status[s];
+    if (st > 0 && x < .47 || st < 0 && x > .53) { status[s] = -st; replYear[s] = Math.floor(year); everRepl[s] = 1; flash[s] = 1; spawnDolphin(s, -st) }
+    flash[s] = Math.max(0, flash[s] - dy * .8);
+  }
+  while (logIdx < run.log.length && run.log[logIdx][0] <= year) { const l = run.log[logIdx++]; if (l[0] > 1950.6) caption = { text: Math.floor(l[0]) + ' · ' + l[1] + (l[2] ? ' · ' + (l[2].startsWith('p.') ? 'Ogden ' + l[2] : l[2]) : ''), t: year } }
+  // vines
+  if (fr.side !== lastSide) { for (const v of vines) v.dying = year; vines.push({ born: year, side: fr.side, dying: null }); lastSide = fr.side }
+  vines = vines.filter(v => !v.dying || year - v.dying < 4);
+  // dolphins
+  for (const d of dolphins) d.age += dy;
+  dolphins = dolphins.filter(d => d.age < 14);
+}
+function spawnDolphin(s, dir) {
+  const p = PL.find(q => q.si === s), u = p.uc;
+  dolphins.push({ s, dir, age: 0, x0: hx(u), y0: (sheer(u) + keel(u)) / 2, ph: Math.random() * 6.28, band: Math.random(), spd: .06 + Math.random() * .04 });
+}
+
+/* ---------- drawing ---------- */
+let SC = 1;
+function resize() { const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = r.width * dpr; cv.height = r.height * dpr; SC = cv.width / 1000 }
+addEventListener('resize', resize);
+const clayNoise = (() => { const o = document.createElement('canvas'); o.width = o.height = 256; const g = o.getContext('2d'), im = g.createImageData(256, 256);
+  for (let k = 0; k < im.data.length; k += 4) { const v = Math.random() * 18 - 9; im.data[k] = 128 + v; im.data[k + 1] = 128 + v; im.data[k + 2] = 128 + v; im.data[k + 3] = 26 } g.putImageData(im, 0, 0); return o })();
+
+function ground() {
+  c.fillStyle = '#100c0a'; c.fillRect(0, 0, 1000, 1000);
+  const g = c.createRadialGradient(CX - 120, CY - 160, 60, CX, CY, R0 + 20); g.addColorStop(0, '#2a211b'); g.addColorStop(1, '#0d0a08');
+  c.fillStyle = g; c.beginPath(); c.arc(CX, CY, R0 + 18, 0, 7); c.fill();
+  c.save(); c.beginPath(); c.arc(CX, CY, RF, 0, 7); c.clip();
+  const cg = c.createRadialGradient(CX - 90, CY - 120, 40, CX, CY, RF); cg.addColorStop(0, '#d0603a'); cg.addColorStop(.7, '#c4512f'); cg.addColorStop(1, '#a94326');
+  c.fillStyle = cg; c.fillRect(0, 0, 1000, 1000);
+  c.globalCompositeOperation = 'overlay'; c.fillStyle = c.createPattern(clayNoise, 'repeat'); c.fillRect(0, 0, 1000, 1000); c.globalCompositeOperation = 'source-over';
+  c.restore();
+}
+const yAng = y => -Math.PI / 2 + (y - 1950) / 110 * Math.PI * 2;
+function rim() {
+  // tongues: one per year; past in gloss and purple, future in outline
+  for (let y = 1950; y < 2060; y++) {
+    const a0 = yAng(y) + .004, a1 = yAng(y + 1) - .004, past = y < year;
+    c.beginPath(); c.arc(CX, CY, R0 - 2, a0, a1); c.arc(CX, CY, RIN + 4, a1, a0, true); c.closePath();
+    if (past) { c.fillStyle = y % 2 ? '#2b1714' : '#5a1f1f'; c.fill() } else { c.strokeStyle = 'rgba(208,138,82,.35)'; c.lineWidth = 1; c.stroke() }
+    if (y % 10 === 0) { const a = yAng(y); c.save(); c.translate(CX + (R0 + 9) * Math.cos(a), CY + (R0 + 9) * Math.sin(a)); c.rotate(a + Math.PI / 2); c.fillStyle = '#9f8d73'; c.font = '600 11px "Gill Sans","Trebuchet MS",sans-serif'; c.textAlign = 'center'; c.fillText(y, 0, 4); c.restore() }
+  }
+  c.strokeStyle = '#d08a52'; c.lineWidth = 1.5; c.beginPath(); c.arc(CX, CY, RIN + 2, 0, 7); c.stroke(); c.beginPath(); c.arc(CX, CY, R0, 0, 7); c.stroke();
+  // present line
+  const ap = yAng(E.PRESENT); c.strokeStyle = '#efe5cf'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(CX + (RIN + 2) * Math.cos(ap), CY + (RIN + 2) * Math.sin(ap)); c.lineTo(CX + (R0 + 2) * Math.cos(ap), CY + (R0 + 2) * Math.sin(ap)); c.stroke();
+  // events
+  for (const k of E.DECK) {
+    const m = states[k.id]; if (k.ev && m === 'off') { drawMark(k, m, true); continue } drawMark(k, m, false);
+  }
+  // the ship's position on the rim
+  const a = yAng(year); c.fillStyle = '#efe5cf'; c.beginPath(); c.arc(CX + (R0 - 17) * Math.cos(a), CY + (R0 - 17) * Math.sin(a), 6.5, 0, 7); c.fill();
+  c.save(); c.translate(CX + (R0 - 17) * Math.cos(a), CY + (R0 - 17) * Math.sin(a)); c.rotate(a + Math.PI / 2); c.fillStyle = '#14100d'; c.font = '700 9px "Gill Sans","Trebuchet MS",sans-serif'; c.textAlign = 'center'; c.restore();
+}
+function markPos(k) { const a = yAng(years[k.id]); return [CX + (RIN - 12) * Math.cos(a), CY + (RIN - 12) * Math.sin(a), a] }
+function drawMark(k, m, ghost) {
+  const [x, y] = markPos(k), future = years[k.id] > year;
+  c.lineWidth = 1.6;
+  if (ghost) { c.strokeStyle = 'rgba(239,229,207,.45)'; c.setLineDash([2, 2]); c.beginPath(); c.arc(x, y, 5, 0, 7); c.stroke(); c.setLineDash([]); return }
+  if (m === 'off') { c.strokeStyle = '#efe5cf'; c.beginPath(); c.arc(x, y, 5, 0, 7); c.stroke(); c.beginPath(); c.moveTo(x - 4, y - 4); c.lineTo(x + 4, y + 4); c.stroke(); return }
+  c.fillStyle = m === 'flip' ? '#6e2526' : future ? '#efe5cf' : '#14100d'; c.strokeStyle = '#efe5cf';
+  c.beginPath(); c.arc(x, y, m === 'flip' ? 6 : 4.5, 0, 7); c.fill(); c.stroke();
+}
+function poly(pts) { c.beginPath(); pts.forEach((p, k) => k ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath() }
+function ship(fr) {
+  const heel = Math.sin(performance.now() / 1300) * fr.thr * .05 + Math.sin(performance.now() / 2900) * .006;
+  c.save(); c.translate(CX, DECK_Y); c.rotate(heel); c.translate(-CX, -DECK_Y);
+  // steering oars
+  c.strokeStyle = '#14100d'; c.lineWidth = 5; c.lineCap = 'round';
+  for (const d of [0, 14]) { c.beginPath(); c.moveTo(hx(.9) + d, sheer(.9) - 10); c.lineTo(hx(1.02) + d, keel(.9) + 34); c.stroke() }
+  c.lineWidth = 9; c.beginPath(); c.moveTo(hx(1.02) + 7, keel(.9) + 28); c.lineTo(hx(1.03) + 7, keel(.9) + 44); c.stroke(); c.lineCap = 'butt';
+  // hull underlay
+  const hull = []; for (let k = 0; k <= 60; k++) hull.push([hx(k / 60), sheer(k / 60)]); for (let k = 60; k >= 0; k--) hull.push([hx(k / 60), keel(k / 60)]);
+  c.fillStyle = '#14100d'; poly(hull); c.fill();
+  // stern: swan's neck
+  c.fillStyle = '#14100d'; c.beginPath(); c.moveTo(hx(.96), sheer(.96)); c.bezierCurveTo(hx(1.06), sheer(1) - 20, hx(1.02), sheer(1) - 92, hx(.95), sheer(1) - 98);
+  c.bezierCurveTo(hx(.92), sheer(1) - 100, hx(.91), sheer(1) - 86, hx(.94), sheer(1) - 84); c.bezierCurveTo(hx(.99), sheer(1) - 80, hx(1.0), sheer(1) - 30, hx(.92), sheer(.92) + 4); c.closePath(); c.fill();
+  // bow: boar's head ram
+  c.beginPath(); c.moveTo(hx(.06), sheer(.06) + 6); c.lineTo(hx(-.02), sheer(0) + 10); c.quadraticCurveTo(hx(-.07), sheer(0) + 20, hx(-.085), keel(.02) + 6);
+  c.lineTo(hx(-.05), keel(.02) + 14); c.quadraticCurveTo(hx(0), keel(.03) + 16, hx(.06), keel(.06)); c.closePath(); c.fill();
+  c.fillStyle = '#d08a52'; c.beginPath(); c.arc(hx(-.035), sheer(0) + 22, 3.2, 0, 7); c.fill();
+  c.strokeStyle = '#d08a52'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(hx(-.07), keel(.02) + 2); c.quadraticCurveTo(hx(-.04), sheer(0) + 30, hx(-.01), keel(.02) + 10); c.stroke();
+  // planks
+  c.font = '600 8.5px "Gill Sans","Trebuchet MS",sans-serif'; c.textAlign = 'center';
+  for (const p of PL) {
+    const x = fr.X(NP + p.si), cc = fr.Cc(NP + p.si), k = sstep(.3, .7, x), pts = plankPoly(p);
+    c.fillStyle = mix(COL.gloss, COL.clay, k); poly(pts); c.fill();
+    c.strokeStyle = 'rgba(20,16,13,.9)'; c.lineWidth = 1.1; c.stroke();
+    // incised control: diagonal lines
+    const n = Math.floor(Math.max(0, cc - .38) * 11);
+    if (n > 0) { c.save(); poly(pts); c.clip(); c.strokeStyle = k > .5 ? 'rgba(20,16,13,.75)' : 'rgba(208,138,82,.65)'; c.lineWidth = .8;
+      const x0 = pts[0][0], x1 = pts[2][0], y0 = Math.min(pts[0][1], pts[2][1]) - 4, y1 = Math.max(pts[3][1], pts[5][1]) + 4, w = (x1 - x0) / (n + 1);
+      for (let q = 1; q <= n; q++) { c.beginPath(); c.moveTo(x0 + q * w - 5, y1); c.lineTo(x0 + q * w + 5, y0); c.stroke() } c.restore() }
+    if (everRepl[p.si]) { const mx = (pts[1][0] + pts[4][0]) / 2, my = (pts[1][1] + pts[4][1]) / 2 + 3; c.fillStyle = k > .5 ? '#14100d' : '#d08a52'; c.fillText(String(replYear[p.si]).slice(2), mx, my) }
+    if (flash[p.si] > 0) { c.strokeStyle = `rgba(239,229,207,${flash[p.si]})`; c.lineWidth = 2.2; poly(pts); c.stroke() }
+  }
+  // gunwale and keel lines
+  c.strokeStyle = '#14100d'; c.lineWidth = 4; c.beginPath(); for (let k = 0; k <= 60; k++) { const u = k / 60; k ? c.lineTo(hx(u), sheer(u)) : c.moveTo(hx(u), sheer(u)) } c.stroke();
+  // mast, yard, rigging
+  c.strokeStyle = '#14100d'; c.lineWidth = 7; c.beginPath(); c.moveTo(MAST_X, DECK_Y + 10); c.lineTo(MAST_X, YARD_Y - 26); c.stroke();
+  c.lineWidth = 5; c.beginPath(); c.moveTo(SAIL_L - 22, YARD_Y + 6); c.quadraticCurveTo(MAST_X, YARD_Y - 10, SAIL_R + 22, YARD_Y + 6); c.stroke();
+  c.lineWidth = 1.4; for (const [x2, y2] of [[hx(.03), sheer(.03)], [hx(.95), sheer(.95) - 6]]) { c.beginPath(); c.moveTo(MAST_X, YARD_Y - 20); c.lineTo(x2, y2); c.stroke() }
+  c.beginPath(); c.moveTo(SAIL_L - 18, YARD_Y + 6); c.lineTo(hx(.2), sheer(.2)); c.moveTo(SAIL_R + 18, YARD_Y + 6); c.lineTo(hx(.82), sheer(.82)); c.stroke();
+  sail(fr);
+  c.restore();
+}
+function sail(fr) {
+  let tot = 0; const w = PIDX.map(k => fr.G(k)); for (const v of w) tot += v;
+  // position of each power; 'all others' uses the output-weighted mean of the smaller states
+  let mw = 0, mx = 0; for (let s = 0; s < NS; s++) { mw += D.smalls[s][4]; mx += D.smalls[s][4] * fr.X(NP + s) }
+  const xs = PIDX.map(k => k === 6 ? mx / mw : fr.X(k));
+  const bow = y => 10 * Math.sin(Math.PI * (y - SAIL_TOP) / (SAIL_BOT - SAIL_TOP));
+  let x = SAIL_L; c.textAlign = 'center';
+  PIDX.forEach((k, n) => {
+    const ww = (SAIL_R - SAIL_L) * w[n] / tot, t = sstep(.25, .75, xs[n]);
+    c.fillStyle = mix(COL.gloss, COL.white, t);
+    c.beginPath(); c.moveTo(x, SAIL_TOP); c.lineTo(x + ww, SAIL_TOP); c.lineTo(x + ww + bow(SAIL_BOT) * .2, SAIL_BOT); c.quadraticCurveTo(x + ww / 2, SAIL_BOT + 12, x, SAIL_BOT); c.closePath(); c.fill();
+    // brails
+    c.strokeStyle = t > .5 ? 'rgba(20,16,13,.32)' : 'rgba(239,229,207,.22)'; c.lineWidth = .8;
+    for (let bx = x + 6; bx < x + ww - 2; bx += 9) { c.beginPath(); c.moveTo(bx, SAIL_TOP + 2); c.lineTo(bx, SAIL_BOT + 4); c.stroke() }
+    c.strokeStyle = '#14100d'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, SAIL_TOP); c.lineTo(x, SAIL_BOT); c.stroke();
+    // label, vertical where narrow
+    c.save(); c.fillStyle = t > .5 ? '#14100d' : '#efe5cf'; c.font = '600 10.5px "Gill Sans","Trebuchet MS",sans-serif';
+    if (c.measureText(PLAB[n]).width + 10 < ww) { c.fillText(PLAB[n], x + ww / 2, SAIL_BOT - 10) } else if (ww > 11) { c.translate(x + ww / 2 + 3.5, SAIL_BOT - 8); c.rotate(-Math.PI / 2); c.textAlign = 'left'; c.fillText(PLAB[n], 0, 0) }
+    c.restore();
+    x += ww;
+  });
+  c.strokeStyle = '#14100d'; c.lineWidth = 2; c.strokeRect(SAIL_L, SAIL_TOP, SAIL_R - SAIL_L, SAIL_BOT - SAIL_TOP);
+}
+function vineDraw(v, fr) {
+  const held = year - v.born, f = Math.min(1, held / 40), dying = v.dying ? Math.min(1, (year - v.dying) / 4) : 0;
+  c.save(); c.globalAlpha = 1 - dying;
+  const ink = v.dying ? '#3a2a22' : '#14100d';
+  const len = (arr, frac) => arr.slice(0, Math.max(2, Math.floor(arr.length * frac)));
+  const tr = len(VINE.trunk, Math.min(1, f * 4)), arms = f > .25 ? [len(VINE.L, (f - .25) / .75), len(VINE.Rt, (f - .25) / .75)] : [];
+  c.strokeStyle = ink; c.lineCap = 'round';
+  const stroke = (pts, w0) => { for (let k = 1; k < pts.length; k++) { c.lineWidth = Math.max(1.2, w0 * (1 - k / 90)); c.beginPath(); c.moveTo(pts[k - 1][0], pts[k - 1][1]); c.lineTo(pts[k][0], pts[k][1]); c.stroke() } };
+  stroke(tr, 5); for (const a of arms) stroke(a, 4);
+  // leaves and clusters
+  for (const a of arms) a.forEach((p, k) => {
+    if (k % 5 === 2 && k > 6) leaf(p[0], p[1] + (k % 10 === 2 ? -15 : 15), k, ink);
+    if (k % 18 === 12) cluster(p[0], p[1] + 14, v.side);
+  });
+  c.restore();
+}
+function leaf(x, y, k, ink) { c.fillStyle = ink; c.beginPath(); for (let q = 0; q < 5; q++) { const a = -Math.PI / 2 + (q - 2) * .7 + k * .3, r = q % 2 ? 10 : 16; c.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); c.lineTo(x + 3 * Math.cos(a + .35), y + 3 * Math.sin(a + .35)) } c.closePath(); c.fill() }
+function cluster(x, y, side) {
+  c.fillStyle = side > 0 ? '#efe5cf' : '#6e2526'; c.strokeStyle = '#14100d'; c.lineWidth = .8;
+  for (let r = 0; r < 5; r++) for (let q = 0; q <= 4 - r; q++) { c.beginPath(); c.arc(x + (q - (4 - r) / 2) * 8.6, y + r * 7.4, 4.5, 0, 7); c.fill(); c.stroke() }
+}
+function dolphinShape(x, y, ang, sc, dark, alpha) {
+  c.save(); c.translate(x, y); c.rotate(ang); c.scale(sc, sc); c.globalAlpha = alpha;
+  c.beginPath(); c.moveTo(.55, .02); c.quadraticCurveTo(.42, -.12, .2, -.13); c.quadraticCurveTo(.08, -.3, -.04, -.33); c.quadraticCurveTo(0, -.2, -.08, -.13);
+  c.quadraticCurveTo(-.25, -.1, -.38, -.04); c.quadraticCurveTo(-.5, -.18, -.58, -.2); c.quadraticCurveTo(-.52, -.02, -.58, .16); c.quadraticCurveTo(-.46, .1, -.38, .04);
+  c.quadraticCurveTo(-.1, .16, .2, .1); c.quadraticCurveTo(.38, .08, .55, .02); c.closePath();
+  c.fillStyle = dark ? '#14100d' : '#d08a52'; c.fill(); c.strokeStyle = '#14100d'; c.lineWidth = .03; c.stroke();
+  c.fillStyle = dark ? '#d08a52' : '#14100d'; c.beginPath(); c.arc(.33, -.04, .025, 0, 7); c.fill();
+  c.strokeStyle = dark ? 'rgba(208,138,82,.8)' : 'rgba(20,16,13,.8)'; c.lineWidth = .018; c.beginPath(); c.moveTo(.28, .05); c.quadraticCurveTo(0, .1, -.3, .03); c.stroke();
+  c.restore();
+}
+function dolphinsDraw() {
+  for (const d of dolphins) {
+    const a = d.age, fade = a > 12 ? 1 - (a - 12) / 2 : 1;
+    // orbit in the lower sea; democratising dolphins swim with the ship, the others against it
+    const phi = d.ph + d.dir * a * d.spd * 6, rx = 250 + 80 * d.band, ry = 80 + 50 * d.band;
+    let tx = CX + rx * Math.cos(phi), ty = 782 + ry * Math.sin(phi) * .45 - 30 * Math.abs(Math.sin(a * 2.3 + d.ph));
+    let x = tx, y = ty, ang;
+    if (a < 1.2) { const s = a / 1.2; x = d.x0 + (tx - d.x0) * s; y = d.y0 + (ty - d.y0) * s - 90 * Math.sin(Math.PI * s); ang = Math.atan2((ty - d.y0) - 90 * Math.PI * Math.cos(Math.PI * s), tx - d.x0) }
+    else { const vx = -rx * Math.sin(phi) * d.dir, vy = ry * .55 * Math.cos(phi) * d.dir; ang = Math.atan2(vy - 40 * Math.cos(a * 2.3 + d.ph), vx) }
+    const r = Math.hypot(x - CX, y - CY); if (r > RF - 20) { const k = (RF - 20) / r; x = CX + (x - CX) * k; y = CY + (y - CY) * k }
+    dolphinShape(x, y, ang, 62, d.dir < 0, Math.max(0, fade));
+  }
+}
+function arcText(str, r, mid, bottom, size, col) {
+  c.save(); c.font = `600 ${size}px "Gill Sans","Gill Sans MT","Trebuchet MS",sans-serif`; c.fillStyle = col; c.textAlign = 'center';
+  const chars = [...str.toUpperCase()], widths = chars.map(ch => c.measureText(ch).width + size * .08), total = widths.reduce((s, v) => s + v, 0);
+  let a = bottom ? mid + total / 2 / r : mid - total / 2 / r;
+  chars.forEach((ch, k) => { const da = widths[k] / r, ac = bottom ? a - da / 2 : a + da / 2;
+    c.save(); c.translate(CX + r * Math.cos(ac), CY + r * Math.sin(ac)); c.rotate(bottom ? ac - Math.PI / 2 : ac + Math.PI / 2); c.fillText(ch, 0, bottom ? size * .35 : size * .35); c.restore();
+    a += bottom ? -da : da });
+  c.restore();
+}
+function wrapArc(text, maxChars) { const words = text.split(' '), lines = []; let l = ''; for (const w of words) { if ((l + ' ' + w).trim().length > maxChars) { lines.push(l.trim()); l = w } else l += ' ' + w } if (l.trim()) lines.push(l.trim()); return lines }
+function captions() {
+  const cf = CF[voyage % CF.length];
+  arcText(String(Math.floor(year)), RF - 26, -Math.PI / 2, false, 28, '#14100d');
+  const prem = (voyage % CF.length === 0 ? 'As it happened' : 'This time: ' + cf[1]) + (mine.length ? '; changed on the rim: ' + mine.join('; ') : '');
+  wrapArc(prem, 70).slice(0, 2).forEach((l, k) => arcText(l, RF - 52 - k * 17, -Math.PI / 2, false, 13.5, '#14100d'));
+  if (caption && year - caption.t < 7) {
+    const alpha = Math.min(1, 1.6 - (year - caption.t) / 4.4);
+    const lines = wrapArc(caption.text, 58).slice(0, 2);
+    lines.forEach((l, k) => arcText(l, RF - 22 - (lines.length - 1 - k) * 19, Math.PI / 2, true, 15, `rgba(20,16,13,${Math.max(0, alpha)})`));
+  }
+  // region names under the keel
+  c.save(); c.font = '600 9.5px "Gill Sans","Trebuchet MS",sans-serif'; c.fillStyle = 'rgba(20,16,13,.75)'; c.textAlign = 'center';
+  RORD.forEach((rg, n) => { const ps = PL.filter(p => D.smalls[p.si][2] === rg); if (!ps.length) return; const u = (Math.min(...ps.map(p => p.ua)) + Math.max(...ps.map(p => p.ub))) / 2; c.fillText(REGN[rg], hx(u), keel(Math.min(.97, Math.max(.06, u))) + 17 + (n % 2) * 12) });
+  c.restore();
+}
+function hud(fr) {
+  let n = 0; for (let s = 0; s < NS; s++) n += everRepl[s];
+  document.getElementById('fPl').textContent = n;
+  document.getElementById('fO').textContent = Math.round(fr.O * 100) + ' per cent';
+}
+function finish(fr) {
+  let n = 0; for (let s = 0; s < NS; s++) n += everRepl[s];
+  const k = run.t.findIndex((t, i) => t > 1990 && run.O[i] < .5), cf = CF[voyage % CF.length];
+  const changed = Object.keys(states).filter(id => { const d = E.DECK.find(q => q.id === id); return states[id] !== (d.ev ? 'off' : 'on') || years[id] !== d.yr });
+  ledger.unshift(`${roman(ledger.length + 1)}. ${voyage % CF.length === 0 && changed.length === 0 ? 'As it happened' : esc(cf[1])}${mine.length ? ' (changed on the rim: ' + esc(mine.join('; ')) + ')' : ''}: by 2060 ${n} planks replaced; the order ${Math.round(fr.O * 100)} per cent; ${k < 0 ? 'it stays with the democracies' : 'it passes to the autocracies in ' + run.t[k]}.`);
+  document.getElementById('ledger').innerHTML = ledger.slice(0, 14).map(l => `<div>${l}</div>`).join('');
+}
+
+/* ---------- tapping the rim or a plank ---------- */
+function inside(pts, x, y) { let r = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) r = !r } return r }
+cv.addEventListener('click', ev => {
+  const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 1000, y = (ev.clientY - r.top) / r.height * 1000;
+  let best = null, bd = 26;
+  for (const k of E.DECK) { if (years[k.id] <= year + .3) continue; const [mx, my] = markPos(k), d = Math.hypot(mx - x, my - y); if (d < bd) { bd = d; best = k } }
+  if (!best) { const hit = PL.find(p => inside(plankPoly(p), x, y)); if (hit) { const st = D.smalls[hit.si], fr = frameAt(year), xv = fr.X(NP + hit.si);
+      caption = { text: st[1] + ' · ' + (everRepl[hit.si] ? 'replaced, last in ' + replYear[hit.si] : 'an original plank') + ' · now ' + (xv >= .5 ? 'democratic' : 'autocratic'), t: year } } return }
+  const cyc = best.alt ? ['on', 'off', 'flip'] : ['on', 'off'];
+  if (best.ev) { const evc = best.alt ? ['off', 'on', 'flip'] : ['off', 'on']; states[best.id] = evc[(evc.indexOf(states[best.id]) + 1) % evc.length] }
+  else states[best.id] = cyc[(cyc.indexOf(states[best.id]) + 1) % cyc.length];
+  const m = states[best.id];
+  mine = mine.filter(q => !q.startsWith(best.label)); if (m !== (best.ev ? 'off' : 'on')) mine.push(best.label + (m === 'off' ? ' (off)' : m === 'flip' ? ' (instead, ' + best.alt + ')' : ''));
+  showVoy();
+  caption = { text: 'Changed: ' + best.label + ' — ' + (m === 'off' ? 'off' : m === 'flip' ? 'instead, ' + best.alt : best.ev ? 'on' : 'as it happened'), t: year };
+  simulate(); // same seed: everything before this moment is unchanged
+  logIdx = run.log.findIndex(l => l[0] > year); if (logIdx < 0) logIdx = run.log.length;
+});
+
+/* ---------- loop ---------- */
+let last = performance.now();
+const SPEED = 0.75; // years per second
+function frame(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (year >= 2060) { holdT += dt; if (holdT > 14) { voyage++; startVoyage() } }
+  else { advance(dt * SPEED); if (year >= 2060) finish(frameAt(2060)) }
+  const fr = frameAt(year);
+  c.setTransform(SC, 0, 0, SC, 0, 0);
+  ground(); rim();
+  c.save(); c.beginPath(); c.arc(CX, CY, RF, 0, 7); c.clip();
+  for (const v of vines) vineDraw(v, fr);
+  dolphinsDraw(); ship(fr); captions();
+  c.restore();
+  hud(fr);
+  requestAnimationFrame(frame);
+}
+resize(); startVoyage(); requestAnimationFrame(frame);
+window.__ship = { setYear: y => { while (year < y - .01) advance(Math.min(.25, y - year)) }, get year() { return year }, startVoyage: v => { voyage = v; startVoyage() } };
+}
+</script>
+</body>
+</html>

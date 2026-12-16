@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Authoritarian Century: system workbench</title>
+<meta name="claude:search" content="A test bench for a simulation of world politics from 1950 to 2060, after a book on the rise of authoritarianism. Historical events are cards that can be switched off, moved or replaced by the other choice; many runs are drawn as lines against the V-Dem democracy record. Later the engine will drive an artwork.">
+<style>
+:root{--ink:#1d1b18;--mute:#6b665d;--line:#d9d4c9;--bg:#f6f3ec;--card:#fffdf8;--red:#b23a2a;--blue:#2c4f8f;--gold:#a9802a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+main{max-width:980px;margin:0 auto;padding:14px 14px 60px}
+h1{font-size:20px;margin:4px 0 2px}
+h2{font-size:15px;margin:22px 0 6px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+p{margin:6px 0}
+.small{font-size:13px;color:var(--mute)}
+canvas{width:100%;display:block;background:var(--card);border:1px solid var(--line);border-radius:6px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);border-radius:5px;padding:6px 10px;color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.flip{background:var(--red);color:#fff;border-color:var(--red)}
+button:disabled{opacity:.4}
+.read{font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.read b{font-variant-numeric:tabular-nums}
+.deck{display:flex;flex-direction:column;gap:6px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;display:grid;grid-template-columns:86px 1fr;gap:4px 10px;align-items:center}
+.row.off{opacity:.55}
+.row.after{border-style:dashed}
+.yr{display:flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+.yr button{padding:2px 7px}
+.lab{font-size:14px}
+.pg{font-size:12px;color:var(--mute)}
+.st{grid-column:2;display:flex;gap:6px;flex-wrap:wrap}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mute);margin:6px 2px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+table{border-collapse:collapse;width:100%;font-size:13px;background:var(--card)}
+td,th{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+details{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+#log{font-size:13px;font-variant-numeric:tabular-nums;white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;max-height:240px;overflow:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>The authoritarian century as a system</h1>
+<p class="small">After Chris Ogden, <i>The Authoritarian Century</i> (Bristol University Press, 2022). A working test page for the engine behind the artwork. The world starts in 1950 as V-Dem records it. History arrives as dated events that act on the running system; what each event does depends on the state of the world when it arrives. After 2026 the system runs on its own rules. Change, move or remove an event and run again.</p>
+
+<div class="bar">
+ <button id="run" class="on">Run</button>
+ <span class="small">Runs:</span>
+ <button data-n="8">8</button><button data-n="16" class="on">16</button><button data-n="32">32</button>
+ <button id="reset">Reset to history</button>
+ <span id="prog" class="small"></span>
+</div>
+
+<canvas id="cO" height="300"></canvas>
+<div class="legend">
+ <span><i style="background:#1d1b18"></i>The order: output-weighted democracy of all states (one line per run)</span>
+ <span><i style="background:#a9802a"></i>Average of the 146 smaller states</span>
+ <span>● V-Dem record (order to 2019, average to 2025)</span>
+</div>
+<div id="read" class="read"></div>
+
+<h2>The six powers (median of runs; dots are V-Dem)</h2>
+<canvas id="cP" height="230"></canvas>
+<div class="legend" id="plegend"></div>
+
+<h2>History as events</h2>
+<p class="small">Tap a state to change it: <b>as happened</b>, <b>off</b>, or the <b>other choice</b> where the event was a decision. Use − and + to move an event by a year. Dashed cards happened after the book was written.</p>
+<div id="deck" class="deck"></div>
+
+<h2>Ogden’s eventualities and his remedy</h2>
+<p class="small">From the Conclusion (pp.154–161). Off unless you switch them on.</p>
+<div id="evs" class="deck"></div>
+
+<h2>What happened in run 1 after 2026</h2>
+<div id="log"></div>
+
+<h2>How the system works</h2>
+<details open><summary>Ogden’s five themes as update rules</summary>
+<table>
+<tr><th>Theme (Introduction, pp.15–16)</th><th>Rule in the engine</th><th>Pages</th></tr>
+<tr><td>Continuum</td><td>Each state is a set of five links, from Ogden’s list of authoritarian deficiencies: pluralism, rule of law, civil society, elections, freedom from control. All are continuous and move either way. A state counts as democratic only if every link holds (Schedler’s chain, as Ogden applies it).</td><td>pp.5–7, 15, 124, 140</td></tr>
+<tr><td>Facilitation</td><td>The order is the output-weighted average position of all states, so the largest economies set it. The same calculation on V-Dem data gives the dotted record.</td><td>pp.7–8, 60, 154</td></tr>
+<tr><td>Assimilation</td><td>Each smaller state moves towards the powers it depends on. Dependence follows each power’s size, its reach in that region and its openness (Deng’s reforms, WTO entry, Belt and Road). During the Cold War the US-led pull is discounted, because the US backed friendly regimes of any type. China takes economic practice from others but not political practice.</td><td>pp.13, 38, 72–79, 105, 122–123, 145, 147, 152–153</td></tr>
+<tr><td>Normalisation</td><td>Every state is pulled towards the pole that holds most output: when most output sits in democracies the reference point is democracy, when it sits in autocracies the reference point is authoritarianism. This is my reading of Ogden’s “reference point”.</td><td>p.16</td></tr>
+<tr><td>Longevity</td><td>The pull of the reference point grows the longer one pole has held, and restarts when the pole changes.</td><td>p.16</td></tr>
+</table>
+</details>
+<details><summary>Other mechanisms from the book</summary>
+<table>
+<tr><td>Demonstration effect</td><td>The legitimacy of each model follows the growth of the largest economies on each side, weighted by their size, minus a stock of hypocrisy (Iraq, Snowden, the Capitol) that fades over about 15 years.</td><td>pp.13, 73–74, 122, 147, 150–151</td></tr>
+<tr><td>Threat</td><td>Crises raise a threat level that pushes states with a stronger authoritarian predisposition towards control. Ogden draws this from Taub (2016), whose source is Stenner’s <i>The Authoritarian Dynamic</i> (2005).</td><td>pp.129, 147–148, 156, 161</td></tr>
+<tr><td>Surveillance</td><td>Surveillance technology spreads to every state and raises control; high control chills speech and association.</td><td>pp.6, 35–36, 130–142</td></tr>
+<tr><td>Political conditions on Chinese lending</td><td>Dependence on China lowers pluralism slightly (One China, silence on Xinjiang).</td><td>pp.77, 122–123</td></tr>
+<tr><td>China’s stability</td><td>Performance and control raise it; protest pressure and the errors of a centralised leadership lower it. After 2026 a low value can bring a crisis, which ends in tightening or collapse.</td><td>pp.19–20, 55–57, 155</td></tr>
+<tr><td>Strongmen</td><td>A strongman in office erodes the links towards electoral autocracy, faster when threat is high and institutions are weak. After 2026 strongmen can win office in the democratic powers, and reforming governments can win too.</td><td>pp.5, 124–130, 156–157, 161</td></tr>
+<tr><td>Thresholds</td><td>Smaller states change in episodes once pressure passes a threshold that differs from state to state (Granovetter 1978; Kuran 1991; episodes as in V-Dem’s ERT data).</td><td>—</td></tr>
+</table>
+</details>
+<details><summary>What is evidence and what is my setting</summary>
+<p><b>From sources:</b> the 1950 starting positions and the record lines (V-Dem v16 via the vdeminstitute/ERT repository on GitHub: electoral democracy index and the latent GDP estimate, which ends in 2019); every mechanism and event (page references above); the two events after the book (Russia’s invasion of Ukraine, Trump’s return), which are matters of record.</p>
+<p><b>My settings:</b> every rate and size in the engine; each power’s reach into each region; growth rates after 2019; the hazard rates after 2026; and the 50/50 split between tightening and collapse in a CCP crisis. Growth before 2019 is fitted to V-Dem’s output shares, which grow more slowly for China than the official rates Ogden quotes (p.71). The rates were set so the replay follows the record, which it does loosely: the order is about 0.04 low around 1990–2005.</p>
+<p><b>Left out because the book gives no basis:</b> what follows a war over Taiwan or the South China Sea, and what kind of regime follows a collapse of CCP rule.</p>
+</details>
+</main>
+<script>
+const REC={"smean":[0.215, 0.22, 0.223, 0.225, 0.226, 0.229, 0.239, 0.249, 0.251, 0.254, 0.266, 0.272, 0.276, 0.282, 0.28, 0.279, 0.275, 0.278, 0.279, 0.274, 0.274, 0.276, 0.274, 0.271, 0.271, 0.277, 0.279, 0.282, 0.286, 0.295, 0.304, 0.305, 0.308, 0.311, 0.317, 0.326, 0.331, 0.335, 0.344, 0.35, 0.398, 0.416, 0.435, 0.454, 0.46, 0.468, 0.474, 0.479, 0.482, 0.482, 0.486, 0.49, 0.503, 0.511, 0.51, 0.515, 0.519, 0.517, 0.523, 0.524, 0.524, 0.529, 0.53, 0.524, 0.527, 0.526, 0.525, 0.523, 0.522, 0.518, 0.511, 0.501, 0.494, 0.492, 0.486, 0.487],"O":[0.446,0.458,0.476,0.482,0.482,0.484,0.487,0.489,0.495,0.502,0.518,0.528,0.527,0.532,0.531,0.527,0.529,0.53,0.529,0.525,0.532,0.531,0.533,0.538,0.537,0.535,0.533,0.55,0.564,0.567,0.571,0.572,0.57,0.573,0.581,0.584,0.59,0.6,0.611,0.62,0.644,0.653,0.67,0.671,0.671,0.671,0.673,0.676,0.68,0.684,0.684,0.672,0.668,0.67,0.664,0.655,0.648,0.646,0.64,0.631,0.623,0.617,0.612,0.601,0.588,0.578,0.568,0.556,0.552,0.543],"mean":[0.232,0.235,0.241,0.245,0.245,0.249,0.258,0.268,0.27,0.273,0.284,0.289,0.293,0.299,0.297,0.296,0.292,0.294,0.295,0.291,0.291,0.29,0.288,0.287,0.287,0.291,0.292,0.296,0.301,0.31,0.318,0.32,0.321,0.324,0.33,0.338,0.343,0.348,0.355,0.36,0.408,0.424,0.442,0.462,0.467,0.473,0.48,0.485,0.487,0.487,0.491,0.493,0.505,0.512,0.512,0.516,0.52,0.516,0.52,0.522,0.523,0.527,0.528,0.524,0.524,0.522,0.521,0.519,0.519,0.518,0.511,0.503,0.496,0.493,0.485,0.483],"libdem":[15,15,16,16,16,16,17,17,17,17,17,17,17,17,17,17,18,18,18,19,20,20,20,20,20,20,22,23,23,23,23,23,23,24,24,26,26,26,26,27,28,30,30,33,33,33,36,36,36,38,39,39,39,40,41,42,42,43,43,45,44,44,44,40,41,41,39,39,39,38,35,35,37,34,30,31],"pw":{"USA":[0.585,0.612,0.611,0.606,0.608,0.609,0.616,0.62,0.625,0.625,0.649,0.666,0.668,0.679,0.678,0.672,0.693,0.7,0.7,0.689,0.718,0.724,0.736,0.758,0.765,0.782,0.791,0.831,0.834,0.832,0.844,0.855,0.856,0.861,0.86,0.856,0.857,0.863,0.862,0.859,0.863,0.867,0.872,0.867,0.867,0.868,0.869,0.871,0.871,0.868,0.867,0.828,0.829,0.86,0.862,0.856,0.862,0.897,0.9,0.9,0.9,0.896,0.896,0.905,0.901,0.9,0.885,0.834,0.824,0.818,0.815,0.821,0.833,0.857,0.843,0.735],"EUR":[0.762,0.762,0.758,0.763,0.761,0.764,0.768,0.772,0.774,0.773,0.778,0.78,0.781,0.789,0.79,0.794,0.793,0.796,0.793,0.799,0.813,0.813,0.811,0.816,0.817,0.82,0.822,0.824,0.825,0.825,0.829,0.834,0.835,0.835,0.838,0.838,0.837,0.838,0.841,0.841,0.851,0.853,0.854,0.854,0.853,0.851,0.854,0.855,0.856,0.863,0.865,0.865,0.867,0.866,0.866,0.87,0.875,0.877,0.878,0.878,0.876,0.879,0.882,0.877,0.875,0.872,0.873,0.877,0.873,0.863,0.866,0.861,0.854,0.846,0.826,0.802],"JPN":[0.375,0.376,0.616,0.777,0.777,0.812,0.816,0.816,0.824,0.829,0.829,0.831,0.831,0.831,0.831,0.831,0.831,0.83,0.83,0.83,0.836,0.837,0.836,0.832,0.832,0.832,0.833,0.838,0.838,0.838,0.835,0.835,0.835,0.836,0.838,0.838,0.836,0.834,0.834,0.834,0.835,0.835,0.835,0.837,0.839,0.839,0.838,0.837,0.837,0.837,0.838,0.838,0.838,0.838,0.838,0.841,0.849,0.849,0.846,0.854,0.852,0.852,0.848,0.815,0.815,0.817,0.817,0.821,0.832,0.83,0.831,0.824,0.823,0.826,0.822,0.819],"RUS":[0.102,0.103,0.103,0.103,0.105,0.105,0.105,0.105,0.106,0.106,0.106,0.106,0.095,0.092,0.092,0.092,0.092,0.092,0.092,0.092,0.101,0.109,0.108,0.108,0.107,0.107,0.107,0.107,0.107,0.107,0.107,0.107,0.107,0.107,0.106,0.109,0.117,0.144,0.145,0.176,0.234,0.255,0.498,0.48,0.477,0.477,0.461,0.456,0.456,0.461,0.403,0.374,0.354,0.339,0.321,0.32,0.322,0.316,0.302,0.309,0.306,0.299,0.278,0.276,0.264,0.265,0.263,0.261,0.264,0.259,0.255,0.245,0.206,0.19,0.171,0.17],"CHN":[0.075,0.075,0.075,0.075,0.074,0.074,0.074,0.069,0.069,0.069,0.069,0.07,0.07,0.07,0.07,0.07,0.071,0.071,0.071,0.069,0.068,0.068,0.068,0.07,0.07,0.07,0.07,0.069,0.076,0.092,0.098,0.098,0.098,0.098,0.098,0.098,0.102,0.104,0.104,0.1,0.093,0.094,0.096,0.101,0.102,0.102,0.102,0.102,0.102,0.102,0.1,0.102,0.102,0.103,0.102,0.094,0.094,0.095,0.095,0.094,0.094,0.094,0.094,0.086,0.084,0.082,0.08,0.078,0.076,0.075,0.075,0.077,0.075,0.074,0.073,0.072],"IND":[0.272,0.312,0.596,0.661,0.661,0.661,0.661,0.668,0.67,0.67,0.67,0.67,0.655,0.653,0.65,0.644,0.645,0.66,0.665,0.665,0.664,0.618,0.612,0.612,0.57,0.39,0.381,0.494,0.652,0.656,0.646,0.643,0.641,0.641,0.642,0.658,0.668,0.668,0.664,0.665,0.693,0.713,0.726,0.731,0.738,0.738,0.741,0.742,0.746,0.737,0.735,0.735,0.739,0.736,0.731,0.723,0.721,0.721,0.721,0.683,0.671,0.671,0.659,0.65,0.617,0.543,0.524,0.488,0.482,0.43,0.39,0.398,0.384,0.374,0.381,0.377]},"gdp":{"USA":[0.2945,0.296,0.2948,0.2922,0.2864,0.2838,0.279,0.2744,0.2699,0.2709,0.271,0.2695,0.2698,0.269,0.2679,0.2689,0.2694,0.2666,0.2638,0.2578,0.2499,0.2448,0.2422,0.2387,0.2336,0.2299,0.2293,0.2295,0.2304,0.2294,0.2271,0.2264,0.2238,0.2259,0.2294,0.2312,0.2316,0.2318,0.2318,0.2323,0.2261,0.2262,0.2271,0.2277,0.2284,0.2277,0.2277,0.2296,0.2325,0.2341,0.2328,0.2305,0.2269,0.2238,0.2205,0.2164,0.2105,0.2041,0.1978,0.1923,0.187,0.1828,0.1804,0.1789,0.1781,0.1783,0.178,0.1784,0.1786,0.18],"EUR":[0.1655,0.1663,0.1665,0.1678,0.1695,0.1707,0.1713,0.1724,0.1737,0.176,0.1811,0.1839,0.1845,0.184,0.1823,0.1799,0.1777,0.1766,0.1759,0.1754,0.1746,0.1733,0.1723,0.1706,0.1693,0.1671,0.1658,0.1646,0.1639,0.1638,0.1626,0.1602,0.1586,0.1564,0.1537,0.1522,0.1522,0.1522,0.1527,0.1531,0.1507,0.1531,0.1527,0.1506,0.1492,0.1474,0.1453,0.1439,0.1436,0.1424,0.1408,0.1396,0.138,0.135,0.1314,0.1277,0.1245,0.1215,0.1181,0.1142,0.1108,0.1081,0.1055,0.1033,0.1015,0.0996,0.0987,0.0981,0.097,0.0961],"JPN":[0.0294,0.0306,0.0319,0.0328,0.0336,0.0344,0.0353,0.0364,0.0382,0.0407,0.0451,0.0484,0.0509,0.0527,0.0544,0.0556,0.0577,0.0606,0.0637,0.0667,0.0686,0.0697,0.071,0.0715,0.0712,0.0716,0.072,0.0728,0.0738,0.0744,0.075,0.0757,0.0761,0.076,0.0758,0.0761,0.0771,0.0783,0.0799,0.0814,0.0816,0.084,0.084,0.0837,0.0828,0.0817,0.0801,0.0779,0.0755,0.0735,0.0718,0.0698,0.0677,0.0658,0.0638,0.0615,0.059,0.0567,0.0547,0.0528,0.0514,0.0498,0.0485,0.0473,0.0462,0.0455,0.0445,0.0437,0.0429,0.0423],"RUS":[0.1159,0.1145,0.1144,0.1142,0.1148,0.1163,0.1188,0.1199,0.1198,0.1149,0.1047,0.1016,0.0993,0.097,0.0973,0.0975,0.0976,0.0981,0.0982,0.0979,0.0992,0.0971,0.0958,0.0965,0.0952,0.0946,0.0939,0.0928,0.0913,0.0894,0.0883,0.0881,0.0889,0.089,0.0876,0.0861,0.0846,0.0821,0.0791,0.0752,0.0658,0.0552,0.0483,0.0428,0.0376,0.0343,0.0317,0.0301,0.0285,0.0283,0.0293,0.0302,0.0313,0.0325,0.0337,0.0349,0.0361,0.0374,0.0382,0.0372,0.0371,0.0375,0.0375,0.037,0.0359,0.0342,0.0331,0.0325,0.0322,0.0319],"CHN":[0.0561,0.0577,0.0601,0.0618,0.0611,0.0616,0.0621,0.0617,0.0602,0.0566,0.0519,0.0459,0.0441,0.0449,0.0468,0.0484,0.0486,0.0476,0.0463,0.0472,0.049,0.0497,0.0493,0.0494,0.0493,0.0498,0.049,0.0493,0.0506,0.052,0.0532,0.0548,0.0575,0.0604,0.0639,0.0671,0.069,0.0709,0.0717,0.0711,0.0671,0.0694,0.0733,0.0781,0.0828,0.0869,0.0901,0.0923,0.094,0.096,0.0988,0.1026,0.1067,0.1106,0.1145,0.1195,0.125,0.1308,0.1367,0.1449,0.1514,0.157,0.1617,0.1663,0.1708,0.1743,0.1768,0.1792,0.1821,0.1861],"IND":[0.0459,0.0438,0.0425,0.0419,0.0412,0.0405,0.04,0.0394,0.0396,0.0391,0.0386,0.0384,0.0377,0.0374,0.0367,0.035,0.0338,0.0336,0.0331,0.0329,0.0324,0.0317,0.031,0.0304,0.0303,0.0308,0.0305,0.0305,0.03,0.0292,0.0294,0.0299,0.0304,0.0309,0.031,0.0312,0.0315,0.0322,0.0333,0.0344,0.035,0.0361,0.037,0.0381,0.0393,0.0406,0.0418,0.0428,0.0442,0.0454,0.0459,0.0469,0.0477,0.0491,0.0506,0.0523,0.0541,0.056,0.0579,0.0611,0.0635,0.0653,0.0671,0.0688,0.0714,0.0747,0.0773,0.0788,0.0804,0.0813]},"smalls":[["MEX","Mexico",2,0.196,0.01046,0.684,0.469],["SUR","Suriname",2,0.497,0,0.741,0.781],["SWE","Sweden",5,0.77,0.00823,0.899,0.889],["CHE","Switzerland",5,0.617,0.00594,0.902,0.882],["GHA","Ghana",4,0.106,0.00114,0.718,0.711],["ZAF","South Africa",4,0.199,0.00669,0.727,0.743],["MMR","Burma/Myanmar",6,0.223,0.00143,0.421,0.08],["ALB","Albania",1,0.17,0.00021,0.511,0.484],["EGY","Egypt",3,0.175,0.00365,0.174,0.187],["YEM","Yemen",3,0.018,0.00071,0.117,0.127],["COL","Colombia",2,0.142,0.00454,0.651,0.679],["POL","Poland",1,0.172,0.01017,0.682,0.768],["BRA","Brazil",2,0.387,0.01224,0.691,0.784],["PRT","Portugal",5,0.12,0.003,0.886,0.822],["SLV","El Salvador",2,0.137,0.0004,0.599,0.321],["YMD","South Yemen",3,0.049,0,null,null],["BOL","Bolivia",2,0.165,0.00072,0.456,0.605],["HTI","Haiti",2,0.094,0.0007,0.421,0.238],["HND","Honduras",2,0.246,0.00034,0.368,0.511],["MLI","Mali",4,0.109,0.00037,0.516,0.164],["PAK","Pakistan",6,0.198,0.00465,0.368,0.302],["PER","Peru",2,0.119,0.00241,0.801,0.667],["SEN","Senegal",4,0.244,0.00066,0.697,0.633],["SDN","Sudan",4,0.107,0.00122,0.193,0.13],["VNM","Vietnam",6,0.254,0,0.211,0.146],["VDR","Republic of Vietnam",6,0.161,0,null,null],["AFG","Afghanistan",6,0.099,0.0017,0.329,0.069],["ARG","Argentina",2,0.348,0.01438,0.779,0.69],["ETH","Ethiopia",4,0.014,0.00128,0.329,0.257],["KEN","Kenya",4,0.085,0.00096,0.501,0.563],["PRK","North Korea",6,0.096,0.00057,0.083,0.083],["KOR","South Korea",6,0.253,0.00263,0.842,0.819],["LBN","Lebanon",3,0.318,0.00075,0.429,0.419],["NGA","Nigeria",4,0.144,0.0055,0.52,0.505],["PHL","Philippines",6,0.342,0.00356,0.428,0.392],["TZA","Tanzania",4,0.052,0.00095,0.383,0.365],["TWN","Taiwan",6,0.074,0.00142,0.834,0.801],["THA","Thailand",6,0.131,0.00248,0.208,0.424],["UGA","Uganda",4,0.063,0.0007,0.284,0.253],["VEN","Venezuela",2,0.096,0.00347,0.209,0.181],["BEN","Benin",4,0.049,0.00028,0.452,0.493],["BTN","Bhutan",6,0.033,4e-05,0.598,0.566],["BFA","Burkina Faso",4,0.14,0.00048,0.657,0.134],["KHM","Cambodia",6,0.071,0.00034,0.194,0.183],["IDN","Indonesia",6,0.222,0.01104,0.596,0.462],["MOZ","Mozambique",4,0.026,0.00062,0.397,0.279],["NPL","Nepal",6,0.027,0.00073,0.606,0.656],["NIC","Nicaragua",2,0.139,0.0003,0.215,0.151],["NER","Niger",4,0.031,0.00041,0.528,0.227],["ZMB","Zambia",4,0.096,0.00028,0.358,0.497],["ZWE","Zimbabwe",4,0.258,0.00039,0.304,0.268],["GIN","Guinea",4,0.105,0.00024,0.36,0.187],["CIV","Ivory Coast",4,0.108,0.00058,0.534,0.394],["MRT","Mauritania",4,0.123,9e-05,0.407,0.328],["CAN","Canada",5,0.744,0.0193,0.85,0.84],["AUS","Australia",5,0.804,0.01157,0.825,0.844],["BWA","Botswana",4,0.034,4e-05,0.656,0.665],["BDI","Burundi",4,0.023,0.00019,0.159,0.185],["CPV","Cape Verde",4,0.022,2e-05,0.79,0.745],["CAF","Central African Republic",4,0.125,0.00019,0.379,0.293],["CHL","Chile",2,0.414,0.00372,0.829,0.839],["CRI","Costa Rica",2,0.564,0.00031,0.893,0.862],["TLS","Timor-Leste",6,0.016,0,0.703,0.736],["ECU","Ecuador",2,0.37,0.00106,0.617,0.607],["GTM","Guatemala",2,0.381,0.00093,0.597,0.637],["IRN","Iran",3,0.156,0.0046,0.181,0.159],["IRQ","Iraq",3,0.144,0.00172,0.393,0.369],["IRL","Ireland",5,0.777,0.00174,0.887,0.887],["JOR","Jordan",3,0.129,0.00016,0.26,0.282],["LSO","Lesotho",4,0.052,5e-05,0.621,0.661],["LBR","Liberia",4,0.245,0.00013,0.623,0.597],["MWI","Malawi",4,0.013,0.00022,0.48,0.557],["MDV","Maldives",6,0.13,0,0.57,0.556],["MNG","Mongolia",1,0.075,7e-05,0.653,0.535],["MAR","Morocco",3,0.05,0.00255,0.257,0.259],["NLD","Netherlands",5,0.778,0.00951,0.866,0.832],["PAN","Panama",2,0.326,0.00024,0.731,0.728],["PNG","Papua New Guinea",6,0.11,0,0.462,0.467],["QAT","Qatar",3,0.013,0.00015,0.04,0.034],["SLE","Sierra Leone",4,0.079,0.0003,0.554,0.471],["ESP","Spain",5,0.069,0.01294,0.871,0.822],["SYR","Syria",3,0.244,0.00109,0.136,0.128],["TUN","Tunisia",3,0.035,0.00074,0.725,0.395],["TUR","T\u00fcrkiye",3,0.335,0.00547,0.289,0.293],["URY","Uruguay",2,0.78,0.00155,0.896,0.862],["DZA","Algeria",3,0.094,0.00209,0.293,0.265],["AGO","Angola",4,0.008,0.00084,0.347,0.344],["TCD","Chad",4,0.138,0.00033,0.27,0.242],["COD","Democratic Republic of the Congo",4,0.009,0.00204,0.344,0.306],["COG","Republic of the Congo",4,0.1,0.00015,0.25,0.243],["DJI","Djibouti",4,0.046,4e-05,0.251,0.25],["DOM","Dominican Republic",2,0.151,0.00048,0.569,0.735],["ERI","Eritrea",4,0.118,0,0.07,0.069],["GAB","Gabon",4,0.096,0.00019,0.377,0.302],["GMB","The Gambia",4,0.158,4e-05,0.524,0.641],["GNB","Guinea-Bissau",4,0.007,3e-05,0.529,0.252],["JAM","Jamaica",2,0.306,0.00035,0.81,0.805],["LAO","Laos",6,0.187,0.00015,0.127,0.135],["MDG","Madagascar",4,0.05,0.00065,0.478,0.361],["NAM","Namibia",4,0.057,0.00021,0.647,0.633],["RWA","Rwanda",4,0.016,0.00023,0.227,0.193],["SOM","Somalia",4,0.067,0,0.148,0.165],["LKA","Sri Lanka",6,0.677,0.00152,0.564,0.783],["SWZ","Eswatini",4,0.049,2e-05,0.133,0.128],["TGO","Togo",4,0.065,0.00013,0.395,0.351],["TTO","Trinidad and Tobago",2,0.302,0.00038,0.787,0.786],["DDR","German Democratic Republic",1,0.172,0.00886,null,null],["PSG","Palestine/Gaza",3,0.041,0,0.117,0.128],["SML","Somaliland",4,0.072,0,0.395,0.445],["AUT","Austria",5,0.768,0.00406,0.862,0.839],["BHR","Bahrain",3,0.021,5e-05,0.132,0.139],["BRB","Barbados",2,0.165,0.0001,0.792,0.797],["BEL","Belgium",5,0.72,0.00824,0.901,0.889],["BGR","Bulgaria",1,0.165,0.00241,0.609,0.599],["COM","Comoros",4,0.059,1e-05,0.305,0.293],["CUB","Cuba",2,0.418,0.00205,0.181,0.176],["CYP","Cyprus",5,0.087,0.00018,0.84,0.773],["CZE","Czechia",1,0.186,0.00852,0.8,0.849],["DNK","Denmark",5,0.904,0.00483,0.916,0.913],["GNQ","Equatorial Guinea",4,0.019,2e-05,0.178,0.172],["FJI","Fiji",6,0.212,4e-05,0.391,0.507],["FIN","Finland",5,0.812,0.00291,0.881,0.852],["GRC","Greece",5,0.306,0.00288,0.864,0.741],["GUY","Guyana",2,0.239,0,0.64,0.515],["HKG","Hong Kong",6,0.148,0,0.3,0.151],["ISL","Iceland",5,0.798,0.00013,0.859,0.807],["ISR","Israel",3,0.593,0.00073,0.708,0.694],["KWT","Kuwait",3,0.088,0.00084,0.323,0.138],["LUX","Luxembourg",5,0.826,0.0004,0.872,0.869],["MYS","Malaysia",6,0.069,0.00179,0.47,0.504],["MLT","Malta",5,0.671,6e-05,0.767,0.783],["MUS","Mauritius",4,0.317,0.00021,0.694,0.738],["NZL","New Zealand",5,0.8,0.00253,0.885,0.849],["NOR","Norway",5,0.781,0.00334,0.889,0.89],["OMN","Oman",3,0.008,8e-05,0.176,0.175],["PRY","Paraguay",2,0.154,0.00031,0.585,0.581],["ROU","Romania",1,0.134,0.00207,0.75,0.605],["STP","Sao Tome and Principe",4,0.028,1e-05,0.67,0.632],["SAU","Saudi Arabia",3,0.008,0.00183,0.015,0.016],["SRB","Serbia",1,0.094,0.00275,0.365,0.3],["SYC","Seychelles",4,0.13,2e-05,0.621,0.76],["SGP","Singapore",6,0.193,0.00035,0.403,0.434],["SLB","Solomon Islands",6,0.054,0,0.656,0.696],["VUT","Vanuatu",6,0.08,0,0.779,0.729],["HUN","Hungary",1,0.118,0.00361,0.466,0.421],["ZZB","Zanzibar",4,0.047,0,0.272,0.309]]};
+if(typeof module!=="undefined")module.exports=REC;
+
+// Engine: Ogden's five themes as update rules; history as dated perturbations.
+// Every page reference is to Ogden (2022) The Authoritarian Century. Every number marked SET is Claude's setting.
+const ENGINE = (() => {
+const US = 0, EU = 1, JP = 2, RU = 3, CN = 4, IN = 5, NP = 6;
+const PNAME = ['United States', 'Europe', 'Japan', 'USSR / Russia', 'China', 'India'];
+const PRESENT = 2026, T0 = 1950, T1 = 2060, DT = 0.25;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
+
+// Reach of each power into each V-Dem region (1 E.Europe/C.Asia, 2 Latin America, 3 MENA, 4 Sub-Saharan Africa, 5 W.Europe/N.America, 6 Asia-Pacific). SET.
+const REACH = [
+  [0, .5, 1, .6, .5, 1, .8],   // US
+  [0, .3, .3, .8, .9, 1, .4],   // Europe (colonial ties to Africa, MENA)
+  [0, .05, .1, .1, .1, .2, .6],  // Japan
+  [0, 1, .1, .25, .2, .05, .2], // USSR
+  [0, .4, .3, .3, .4, .15, 1],  // China (scaled by openness and BRI)
+  [0, .05, .05, .2, .25, .05, .3] // India
+];
+// Starting dependence in 1950 by region (colonial and post-war ties). SET.
+const D50 = {1: [.1, .1, 0, .6, 0, 0], 2: [.6, .15, 0, 0, 0, 0], 3: [.25, .4, 0, .05, 0, 0], 4: [.05, .65, 0, 0, 0, 0], 5: [.45, .35, 0, 0, 0, 0], 6: [.3, .25, .05, .05, .05, .02]};
+
+const PAR = { // global settings, fitted loosely to the V-Dem record 1950-2025. SET.
+  alpha: 0.03,   // assimilation rate (p.15-16, p.147)
+  nu: 0.006,      // normalisation rate (p.16)
+  nuPow: 0.25,    // powers feel normalisation at this fraction
+  width: 0.08,    // how sharply the reference point follows the order (reading of p.16)
+  delta: 0.01,   // demonstration effect (p.73-74, p.122, p.147)
+  theta: 0.03,    // threat activation (p.156 via Taub/Stenner; p.129; p.161)
+  silence: 0.01,  chill: 0.02,  // chilling effect of surveillance (p.132-133, p.138)
+  // political conditions on Chinese lending (p.77, p.122-123)
+  epRate: 0.9,    // episode hazard scale (Granovetter/Kuran thresholds; V-Dem ERT episodes)
+  epHalf: 0.012,
+  depRate: 0.06,  // how fast dependence follows reach and size
+  coldWar: 0.2,   // Cold War discount on the US-led pull (p.13, p.38, p.105)
+  asianValues: 1  // Ogden p.103-104: higher predisposition in Asia-Pacific (contested; switchable)
+};
+
+// Base real growth by power and era (per year), fitted to V-Dem e_gdp shares 1950-2019; after 2019 SET.
+function baseGrowth(p, t) {
+  switch (p) {
+    case US: return t < 1973 ? .036 : t < 2000 ? .032 : t < 2020 ? .028 : .02;
+    case EU: return t < 1973 ? .047 : t < 2000 ? .021 : t < 2020 ? .023 : .013;
+    case JP: return t < 1973 ? .085 : t < 1991 ? .04 : t < 2020 ? .015 : .007;
+    case RU: return t < 1973 ? .044 : t < 1990 ? .012 : t < 2009 ? .055 : t < 2020 ? .025 : .012;
+    case CN: return t < 2020 ? .046 : t < 2030 ? .035 : .028;   // reform boost added separately
+    case IN: return t < 1980 ? .033 : t < 2000 ? .053 : t < 2020 ? .062 : .058;
+  }
+}
+const ROWG = t => t < 1980 ? .048 : t < 2000 ? .03 : t < 2020 ? .042 : .035;
+
+function init(REC, seed, par) {
+  const R = rng(seed), P = Object.assign({}, PAR, par || {});
+  const A = [];
+  const pw50 = ['USA', 'EUR', 'JPN', 'RUS', 'CHN', 'IND'].map(k => REC.pw[k][0]);
+  const g50 = ['USA', 'EUR', 'JPN', 'RUS', 'CHN', 'IND'].map(k => REC.gdp[k][0]);
+  for (let p = 0; p < NP; p++) {
+    const x = pw50[p];
+    A.push({ p: true, id: PNAME[p], reg: 0, L: [x, x, x, x], c: .1 + .55 * (1 - x), cOff: 0, a: .4, R: [.45, .4, .3, .1, .1, .15][p], D: new Float32Array(NP), g: g50[p], prog: [], ep: null });
+  }
+  let rowShare = 1 - g50.reduce((s, v) => s + v, 0), sg = 0;
+  for (const s of REC.smalls) sg += s[4];
+  for (const s of REC.smalls) {
+    const [id, name, reg, x50, g] = s, j = () => (R() - .5) * .04;
+    const d0 = D50[reg] || [.2, .2, 0, 0, 0, 0];
+    A.push({ p: false, id, name, reg, L: [x50 + j(), x50 + j(), x50 + j(), x50 + j()].map(v => clamp(v, .01, .99)), c: .1 + .5 * (1 - x50), cOff: 0,
+      a: .4 + (R() - .5) * .2 + (reg === 6 ? .1 * P.asianValues : 0), R: .15 + R() * .15, D: Float32Array.from(d0.map(v => v * (.8 + .4 * R()))),
+      w: sg > 0 ? g / sg : 0, thr: .5 + R(), prog: [], ep: null, x50 });
+  }
+  return { t: T0, R, P, A, rowShare, Lam: .45, hyp: 0, threat: .1, tech: .05, techOff: 0,
+    cnReform: 0, access: .85, cnReach: .6, bri: 0, Scn: .6, kcn: 0, Ecn: 0, shockG: new Float32Array(NP + 1), shockUntil: new Float32Array(NP + 1),
+    growthEMA: { dem: .03, aut: .03 }, O: .45, side: 1, T: 5, log: [], deck: null, events: [], seed };
+}
+
+const pos = a => (a.L[0] + a.L[1] + a.L[2] + a.L[3]) / 4;
+const schedler = a => Math.min(a.L[0], a.L[1], a.L[2], a.L[3], 1 - a.c) >= .5; // p.7, p.124: one broken link is enough
+
+// programmes: ongoing domestic pressure in one actor, e.g. a reform or a strongman's term
+// trade and political ties between powers: blocs during the Cold War, China's ties grow with access (p.72, p.123). SET.
+function tie(S, p, q) {
+  const t = S.t, west = k => k === US || k === EU || k === JP || k === IN;
+  if (p === CN || q === CN) return S.cnReform ? .1 + .9 * S.access * Math.min(1, (t - 1978) / 25) : .1;
+  if (west(p) !== west(q)) return t < 1991 ? .1 : .6;
+  return 1;
+}
+function addProg(S, i, kind, amt, yrs, opt = {}) { S.A[i].prog.push(Object.assign({ kind, amt, yrs, from: S.t, until: S.t + yrs, comp: 1, links: [1, 1, 1, 1] }, opt)) }
+
+function step(S) {
+  const { A, P, R } = S, t = S.t, dt = DT;
+  // ---- economy: shares by growth (p.60: economic dominance is the core factor)
+  const cnBoost = S.cnReform * (.036 * S.access) * (.4 + .6 * S.Scn) * (t < 2011 ? 1 : t < 2020 ? .75 : t < 2030 ? .3 : 0);
+  let tot = 0;
+  const gr = new Float32Array(NP);
+  for (let p = 0; p < NP; p++) {
+    let r = baseGrowth(p, t) + (p === CN ? cnBoost : 0) + (t < S.shockUntil[p] ? S.shockG[p] : 0);
+    gr[p] = r; A[p].g *= Math.exp(r * dt); tot += A[p].g;
+  }
+  const rg = ROWG(t) + (t < S.shockUntil[NP] ? S.shockG[NP] : 0);
+  S.rowShare *= Math.exp(rg * dt); tot += S.rowShare;
+  for (let p = 0; p < NP; p++) A[p].g /= tot; S.rowShare /= tot;
+  // ---- facilitation: the order is the output-weighted position of all actors (p.7-8)
+  let O = 0; for (let p = 0; p < NP; p++) O += A[p].g * pos(A[p]);
+  for (let i = NP; i < A.length; i++) O += S.rowShare * A[i].w * pos(A[i]);
+  S.O = O;
+  // ---- longevity: the reference point's pull grows the longer one pole holds (p.16)
+  const side = O >= .5 ? 1 : -1; if (side !== S.side) { S.side = side; S.T = 0 } else S.T += dt;
+  const nref = .5 + .5 * Math.tanh((O - .5) / P.width), nuT = P.nu * (.5 + Math.min(S.T, 50) / 50);
+  // ---- demonstration effect: performance of the largest regimes on each side (p.73-74, p.122, p.147)
+  let gd = 0, wd = 0, ga = 0, wa = 0;
+  for (let p = 0; p < NP; p++) { const w = A[p].g; if (pos(A[p]) >= .5) { gd += w * gr[p]; wd += w } else { ga += w * gr[p]; wa += w } }
+  const k = 1 - Math.exp(-dt / 8);
+  S.growthEMA.dem += k * ((wd ? gd / wd : .02) - S.growthEMA.dem); S.growthEMA.aut += k * ((wa ? ga / wa : .02) - S.growthEMA.aut);
+  const autSize = wa / (wa + wd + 1e-9);
+  const lamT = clamp(.55 - 9 * (S.growthEMA.aut - S.growthEMA.dem) * (.4 + autSize) - S.hyp, -1, 1);
+  S.Lam += (1 - Math.exp(-dt / 6)) * (lamT - S.Lam);
+  S.hyp *= Math.exp(-dt / 15);
+  // ---- threat: shocks decay; loss of confidence adds a standing threat (Stenner via Ogden p.156)
+  S.threat *= Math.exp(-dt / 3);
+  const thr = S.threat + .3 * Math.max(0, .35 - S.Lam);
+  // ---- surveillance technology spreads everywhere (p.130-142)
+  S.tech = clamp(.05 + .85 / (1 + Math.exp(-(t - 2012) / 7)) + S.techOff, 0, 1);
+  // ---- China's internal stability (p.19-20, p.155)
+  if (t >= 1950) {
+    const perf = (gr[CN] - .05) * 3, pressure = S.cnReform * Math.min(.25, (t - 1978) * .006);
+    S.Ecn += dt * (.05 * S.kcn - .08 * S.Ecn);
+    S.Scn = clamp(S.Scn + dt * .12 * (perf + .25 * A[CN].c - pressure - .5 * S.Ecn + .05), 0, 1);
+  }
+  // ---- dependence follows size, reach and openness (p.72, p.75-77, p.122-123)
+  for (let i = NP; i < A.length; i++) {
+    const a = A[i]; let s = 0; const tgt = new Float32Array(NP);
+    for (let p = 0; p < NP; p++) {
+      let reach = REACH[p][a.reg];
+      if (p === CN) reach *= S.cnReach * (1 + S.bri * (a.reg === 5 ? .2 : 1));
+      if (p === RU && S.ruReach !== undefined) reach *= S.ruReach;
+      tgt[p] = Math.pow(A[p].g, .8) * reach; s += tgt[p];
+    }
+    for (let p = 0; p < NP; p++) a.D[p] += dt * P.depRate * (.8 * tgt[p] / (s || 1) - a.D[p]);
+  }
+  // ---- regime drift
+  for (let i = 0; i < A.length; i++) {
+    const a = A[i], x = pos(a);
+    let assim = 0;
+    if (a.p) { for (let q = 0; q < NP; q++) if (q !== i) assim += A[q].g * tie(S, i, q) * (pos(A[q]) - x); assim *= .6 * P.alpha }
+    else { const cw = t < 1989.9 ? P.coldWar : 1; // Cold War: the US backed friendly regimes of any type (p.13, p.38, p.105)
+      for (let p = 0; p < NP; p++) assim += a.D[p] * (pos(A[p]) - x) * (p <= JP ? cw : 1); assim *= P.alpha }
+    const norm = nuT * (a.p ? P.nuPow : 1) * (nref - x);
+    const demo = P.delta * S.Lam * (a.p ? .3 : 1);
+    const act = -P.theta * thr * a.a;
+    let net = assim + norm + demo + act;
+    if (net < 0) net *= (1 - a.R);
+    else net *= (1 - a.c) * (1 - a.c) * (i === CN ? .15 : 1); // a control apparatus limits change (p.6); China takes economic practices, not political ones (p.72-73, p.145, p.152-153)
+    // smooth part
+    for (let l = 0; l < 4; l++) a.L[l] += dt * net * .5;
+    if (!a.p) a.L[0] -= dt * P.silence * a.D[CN] * (1 - a.R);
+    // surveillance chills speech and association: self-censorship (p.132-133, p.138)
+    const chill = P.chill * Math.max(0, a.c - .35) * (1 - a.R);
+    a.L[0] -= dt * chill; a.L[2] -= dt * chill;
+    // threshold episodes for small states (Granovetter 1978; Kuran 1991; V-Dem ERT)
+    if (!a.p) {
+      if (a.ep) { for (let l = 0; l < 4; l++) a.L[l] += a.ep.dir * a.ep.rate * dt; if (t > a.ep.until) a.ep = null }
+      else { const pr = P.epRate * Math.abs(net) / (Math.abs(net) + P.epHalf) * .06 * (1 / a.thr);
+        if (R() < pr * dt) { const dir = Math.sign(net) || 1, yrs = 2 + R() * 4, size = .1 + R() * .22;
+          if (!(dir > 0 && x > .85) && !(dir < 0 && x < .08)) { a.ep = { dir, rate: size / yrs, until: t + yrs }; S.events.push([t, i, dir]) } } }
+    }
+    // programmes (domestic events from the deck, and post-present hazards)
+    for (const g of a.prog) {
+      if (t < g.from || t > g.until) continue;
+      let d;
+      if (g.kind === 'reform') d = g.amt / g.yrs;
+      else d = -.06 * g.comp * (1 - a.R) * (.5 + thr) * Math.max(0, x - .3); // strongman: erosion towards electoral autocracy (p.5, p.124-130, p.156-157)
+      for (let l = 0; l < 4; l++) a.L[l] += dt * d * g.links[l];
+      if (g.kind === 'strong') a.cOff += dt * .01 * g.comp;
+    }
+    a.prog = a.prog.filter(g => t <= g.until);
+    // control and surveillance (p.6, p.130-142)
+    const cT = clamp(S.tech * (.4 + .6 * (1 - x)) + .25 * (1 - x) + .35 * thr * a.a + a.cOff, 0, 1);
+    a.c += dt * .12 * (cT - a.c);
+    for (let l = 0; l < 4; l++) a.L[l] = clamp(a.L[l], .01, .99);
+  }
+  // ---- hazards after the present: elections of strongmen, CCP crises, shocks
+  if (t >= PRESENT && S.hazards) {
+    for (const p of [US, EU, JP, IN]) {
+      const a = A[p]; if (a.prog.some(g => g.kind === 'strong')) continue;
+      const h = .05 * (.3 + thr) * a.a / .4 * (1 - a.R) * (1 + Math.max(0, -S.Lam));
+      if (R() < h * dt) { addProg(S, p, 'strong', 0, p === US ? 4 : 5, { comp: .6 + R() * 1.6 }); S.log.push([t, PNAME[p] + ': a strongman wins office']) }
+    }
+    // renewal: a reforming government restores what was eroded (Ogden's 'virtuous leaders', p.161). SET.
+    for (const p of [US, EU, JP, IN]) {
+      const a = A[p], x = pos(a); if (x > .8 || a.prog.some(g => g.kind === 'strong')) continue;
+      const h = .04 * Math.max(0, 1 - thr) * Math.max(0, .5 + S.Lam) * a.R / .3;
+      if (R() < h * dt) { addProg(S, p, 'reform', Math.min(.15, .82 - x), 5); a.cOff = Math.max(0, a.cOff - .05); S.log.push([t, PNAME[p] + ': a reforming government']) }
+    }
+    if (S.Scn < .3 && R() < (.3 - S.Scn) * 1.5 * dt) ccpCrisis(S, R() < S.P.tighten);
+    if (R() < .06 * dt) { S.threat += .3; for (let q = 0; q <= NP; q++) { S.shockG[q] = -.02; S.shockUntil[q] = t + 1.5 } S.log.push([t, 'a global shock']) }
+  }
+  S.t += dt;
+}
+
+function ccpCrisis(S, tighten) {
+  const c = S.A[CN];
+  if (tighten) { c.cOff += .15; for (let l = 0; l < 4; l++) c.L[l] -= .03; S.Scn = .55; S.shockG[CN] = -.02; S.shockUntil[CN] = S.t + 3; S.log.push([S.t, 'CCP crisis: tightening']) }
+  else { S.shockG[CN] = -.08; S.shockUntil[CN] = S.t + 4; S.Scn = .6; S.kcn = 0; S.Ecn = 0; S.cnReach *= .5; S.log.push([S.t, 'CCP crisis: collapse of party rule']) }
+}
+
+// ---------------- the deck: history as perturbations ----------------
+// state: 'on' (as happened), 'off', 'flip' (the other choice, where there is one). Eventualities default 'off'.
+const DECK = [
+ { id: 'in50', yr: 1950.1, label: 'India: constitution and first general election', pg: 'p.151', apply: (S, m) => m === 'on' && addProg(S, IN, 'reform', .34, 2.2) },
+ { id: 'kor', yr: 1950.5, label: 'Korean War', pg: 'p.12', apply: (S, m) => m === 'on' && (S.threat += .25) },
+ { id: 'jp52', yr: 1951, label: 'Japan: 1947 constitution, occupation ends', pg: 'p.151', apply: (S, m) => m === 'on' && addProg(S, JP, 'reform', .44, 7) },
+ { id: 'cointel', yr: 1956, label: 'US: COINTELPRO surveillance', pg: 'p.132', apply: (S, m) => m === 'on' && (S.A[US].cOff += .08) },
+ { id: 'glf', yr: 1958.5, label: 'China: Great Leap Forward', pg: 'p.69', apply: (S, m) => { if (m === 'on') { S.shockG[CN] = -.09; S.shockUntil[CN] = S.t + 3; S.Scn -= .15 } } },
+ { id: 'vra', yr: 1965.5, label: 'US: Voting Rights Act', pg: 'p.151', apply: (S, m) => m === 'on' && addProg(S, US, 'reform', .24, 9, { links: [.6, .8, .8, 1.8] }) },
+ { id: 'cr', yr: 1966.4, label: 'China: Cultural Revolution', pg: 'p.69', apply: (S, m) => { if (m === 'on') { S.shockG[CN] = -.03; S.shockUntil[CN] = S.t + 4; S.Scn -= .2 } } },
+ { id: 'un71', yr: 1971.8, label: 'PRC takes China’s UN seat', pg: 'p.96', apply: (S, m) => m === 'on' && (S.cnReach *= 1.15) },
+ { id: 'oil', yr: 1973.8, label: 'Oil crisis and stagflation', pg: 'p.65', apply: (S, m) => { if (m === 'on') { S.threat += .25; for (const q of [US, EU, JP]) { S.shockG[q] = -.025; S.shockUntil[q] = S.t + 2 } } } },
+ { id: 'emerg', yr: 1975.5, label: 'India: the Emergency', pg: 'p.129', alt: 'the Emergency is not lifted', apply: (S, m) => {
+     if (m === 'off') return; const a = S.A[IN]; for (let l = 0; l < 4; l++) a.L[l] -= .3; a.cOff += .1;
+     if (m === 'on') { a.prog.push({ kind: 'reform', amt: .3, yrs: .6, from: 1977.2, until: 1977.8, comp: 1, links: [1, 1, 1, 1] }); S.pendingCoff = 1 }
+     else addProg(S, IN, 'strong', 0, 40, { comp: .8 }) } },
+ { id: 'deng', yr: 1978.9, label: 'China: Deng’s reforms and opening', pg: 'p.69-70', alt: 'no reform', apply: (S, m) => { if (m === 'on') { S.cnReform = 1; S.cnReach *= 1.4 } } },
+ { id: 'neolib', yr: 1980, label: 'Neoliberal turn; Washington Consensus', pg: 'p.65-66', apply: (S, m) => { if (m === 'on') { addProg(S, US, 'reform', -.04, 20, { links: [0, 0, 1, 0] }); addProg(S, EU, 'reform', -.03, 20, { links: [0, 0, 1, 0] }); S.P.alpha *= 1.15 } } },
+ { id: 'tian', yr: 1989.4, label: 'Tiananmen; the West does not sanction', pg: 'p.72', alt: 'the West imposes sanctions', apply: (S, m) => { if (m === 'off') return; const c = S.A[CN]; for (let l = 0; l < 4; l++) c.L[l] -= .02; if (m === 'flip') { S.access = .5; S.sanctions = 1 } } },
+ { id: 'ussr', yr: 1990.9, label: 'Soviet collapse; ‘end of history’', pg: 'p.12, p.152', alt: 'the Soviet Union reforms and survives', apply: (S, m) => {
+     if (m === 'off') return;
+     if (m === 'on') { S.shockG[RU] = -.13; S.shockUntil[RU] = S.t + 7; S.ruReach = .25; addProg(S, RU, 'reform', .3, 4.5); S.Lam += .3 }
+     else { addProg(S, RU, 'reform', .12, 6); S.Lam += .1 } } },
+ { id: 'afc', yr: 1997.6, label: 'Asian financial crisis; China holds its currency', pg: 'p.110', apply: (S, m) => { if (m === 'on') { S.cnReach *= 1.1; S.Lam -= .05; S.threat += .1 } } },
+ { id: 'putin', yr: 2000, label: 'Russia: Putin; rule extended to 2036', pg: 'p.125-126', apply: (S, m) => m === 'on' && addProg(S, RU, 'strong', 0, 60, { comp: 1.5 }) },
+ { id: 'wto', yr: 2001.9, label: 'China joins the WTO', pg: 'p.72, p.88', alt: 'China is kept out', apply: (S, m) => { if (m === 'on') { S.access = S.sanctions ? .85 : 1; S.cnReach *= 1.25 } } },
+ { id: 'nine', yr: 2001.7, label: '9/11 and the Patriot Act', pg: 'p.13, p.132-133', apply: (S, m) => { if (m === 'on') { S.threat += .5; S.A[US].cOff += .15; S.A[EU].cOff += .05 } } },
+ { id: 'iraq', yr: 2003.2, label: 'Iraq invasion outside the UN', pg: 'p.13, p.86', apply: (S, m) => m === 'on' && (S.hyp += .25) },
+ { id: 'gfc', yr: 2008.7, label: 'Financial crisis; China keeps growing', pg: 'p.13, p.67, p.73', apply: (S, m) => { if (m === 'on') { for (const q of [US, EU, JP]) { S.shockG[q] = -.045; S.shockUntil[q] = S.t + 1.5 } S.shockG[NP] = -.02; S.shockUntil[NP] = S.t + 1; S.hyp += .1; S.threat += .3 } } },
+ { id: 'imf', yr: 2010.9, label: 'US Congress blocks IMF reform', pg: 'p.90', alt: 'the IMF reform passes', apply: (S, m) => { if (m === 'on') S.cnReach *= 1.1; S.imfReform = m === 'flip' } },
+ { id: 'cms', yr: 2011, label: 'India: Central Monitoring System', pg: 'p.137', apply: (S, m) => m === 'on' && (S.A[IN].cOff += .1) },
+ { id: 'ruNet', yr: 2012, label: 'Russia: internet and media laws', pg: 'p.135-136', apply: (S, m) => m === 'on' && (S.A[RU].cOff += .2) },
+ { id: 'xi', yr: 2012.9, label: 'China: Xi Jinping; term limit removed 2018', pg: 'p.55-57', apply: (S, m) => { if (m === 'on') S.kcn = .8 } },
+ { id: 'bri', yr: 2013.7, label: 'Belt and Road Initiative', pg: 'p.75-77', apply: (S, m) => { if (m === 'on') { S.bri = .5; S.P.silence *= 1.5 } } },
+ { id: 'snow', yr: 2013.4, label: 'Snowden revelations', pg: 'p.133-134', apply: (S, m) => m === 'on' && (S.hyp += .12) },
+ { id: 'modi', yr: 2014.4, label: 'India: Modi elected (re-elected 2019, 2024)', pg: 'p.125-130', apply: (S, m) => m === 'on' && addProg(S, IN, 'strong', 0, 12, { comp: 2.5 }) },
+ { id: 'aiib', yr: 2015.5, label: 'AIIB founded; European states join', pg: 'p.90-93', apply: (S, m) => { if (m === 'on') { S.cnReach *= S.imfReform ? 1.05 : 1.12; S.A[EU].D[CN] += .03 } } },
+ { id: 'trump', yr: 2017, label: 'US: Trump; UK: Brexit vote', pg: 'p.2, p.124-131', apply: (S, m) => { if (m === 'on') { addProg(S, US, 'strong', 0, 4, { comp: 1 }); S.threat += .15 } } },
+ { id: 'covid', yr: 2020.2, label: 'COVID-19: ‘hyper-crisis’; social credit launched', pg: 'p.35-36, p.147-149', apply: (S, m) => { if (m === 'on') { S.threat += .6; S.Lam -= .1; S.A[CN].cOff += .1; for (const q of [US, EU, JP, IN]) { S.shockG[q] = -.04; S.shockUntil[q] = S.t + 1 } } } },
+ { id: 'cap', yr: 2021, label: 'US Capitol stormed; Afghanistan withdrawal', pg: 'p.3, p.13, p.127', apply: (S, m) => m === 'on' && (S.hyp += .15) },
+ { id: 'ukr', yr: 2022.15, label: 'Russia invades Ukraine', pg: 'after the book', after: 1, apply: (S, m) => { if (m === 'on') { S.threat += .3; const r = S.A[RU]; for (let l = 0; l < 4; l++) r.L[l] -= .06; r.cOff += .1; S.shockG[RU] = -.03; S.shockUntil[RU] = S.t + 1 } } },
+ { id: 'tr24', yr: 2025.05, label: 'US: Trump returns', pg: 'after the book; Ogden’s ‘competent demagogue’ p.156-157', after: 1, apply: (S, m) => m === 'on' && addProg(S, US, 'strong', 0, 4, { comp: 3 }) },
+ // ---- Ogden's eventualities (Conclusion), off until switched on
+ { id: 'e_ccp', yr: 2029, ev: 1, label: 'CCP crisis', pg: 'p.155', alt: 'the crisis brings collapse', apply: (S, m) => { if (m !== 'off') ccpCrisis(S, m === 'on') } },
+ { id: 'e_dem', yr: 2027, ev: 1, label: 'A competent demagogue dismantles US democracy', pg: 'p.156-157', apply: (S, m) => m === 'on' && addProg(S, US, 'strong', 0, 25, { comp: 3 }) },
+ { id: 'e_pan', yr: 2030, ev: 1, label: 'Global panopticon', pg: 'p.157-159', apply: (S, m) => { if (m === 'on') { S.techOff += .3; for (const a of S.A) a.cOff += .08 } } },
+ { id: 'e_ind', yr: 2028, ev: 1, label: 'India takes the helm of the Asian century', pg: 'p.155-156', apply: (S, m) => { if (m === 'on') { S.shockG[IN] = .02; S.shockUntil[IN] = 2060 } } },
+ { id: 'e_shock', yr: 2031, ev: 1, label: 'US stock market collapse; global depression', pg: 'p.155, p.161', apply: (S, m) => { if (m === 'on') { S.threat += .7; for (let q = 0; q <= NP; q++) { S.shockG[q] = q === CN ? -.03 : -.06; S.shockUntil[q] = S.t + 2 } S.hyp += .1 } } },
+ { id: 'e_conf', yr: 2027, ev: 1, label: 'Democracies confront China and reduce dependence', pg: 'p.160', apply: (S, m) => { if (m === 'on') { S.cnReach *= .7; S.access *= .8 } } },
+ { id: 'e_res', yr: 2027, ev: 1, label: 'Resistance and re-learning: civic education, virtuous leaders', pg: 'p.160-161', apply: (S, m) => { if (m === 'on') { for (const a of S.A) if (pos(a) >= .5) a.R = Math.min(.85, a.R + .4); S.hyp = Math.max(0, S.hyp - .3); S.Lam += .15; for (const p of [US, EU, JP, IN]) S.A[p].prog = S.A[p].prog.filter(g => g.kind !== 'strong') } } },
+];
+
+function run(REC, opts = {}) {
+  const S = init(REC, opts.seed || 1, opts.par);
+  S.P.tighten = opts.tighten ?? .5;
+  S.hazards = opts.hazards !== false;
+  const states = opts.states || {}, years = opts.years || {};
+  const deck = DECK.map(c => ({ c, yr: years[c.id] ?? c.yr, m: states[c.id] ?? (c.ev ? 'off' : 'on') })).sort((a, b) => a.yr - b.yr);
+  let di = 0; const out = { t: [], O: [], mean: [], P: [], sched: [], Lam: [], Scn: [], dem: [], X: [], C: [], G: [], T: [], side: [], thr: [], log: S.log, events: S.events };
+  while (S.t < (opts.until || T1) - 1e-9) {
+    while (di < deck.length && deck[di].yr <= S.t + 1e-9) { const d = deck[di++]; if (d.m !== 'off') { d.c.apply(S, d.m); S.log.push([S.t, d.m === 'flip' ? 'Instead: ' + d.c.alt : d.c.label, d.c.pg, d.c.id]) } }
+    if (S.pendingCoff && S.t > 1977.8) { S.A[IN].cOff -= .1; S.pendingCoff = 0 }
+    step(S);
+    if (Math.abs(S.t * 4 - Math.round(S.t * 4)) < 1e-6 && Math.abs(S.t - Math.round(S.t)) < 1e-6) {
+      let m = 0, n = 0, dc = 0; for (let i = NP; i < S.A.length; i++) { m += pos(S.A[i]); n++; if (schedler(S.A[i])) dc++ }
+      out.t.push(Math.round(S.t)); out.O.push(S.O); out.mean.push(m / n); out.P.push(S.A.slice(0, NP).map(pos)); out.sched.push(dc); out.Lam.push(S.Lam); out.Scn.push(S.Scn);
+      out.dem.push(S.A.slice(0, NP).map(schedler));
+      if (opts.full) { out.X.push(Float32Array.from(S.A, pos)); out.C.push(Float32Array.from(S.A, a => a.c)); out.G.push(Float32Array.from([...S.A.slice(0, NP).map(a => a.g), S.rowShare]));
+        out.T.push(S.T); out.side.push(S.side); out.thr.push(S.threat + .3 * Math.max(0, .35 - S.Lam)) }
+    }
+  }
+  out.final = S; return out;
+}
+return { run, DECK, PNAME, PAR, PRESENT, T0, T1, pos, schedler };
+})();
+if (typeof module !== 'undefined') module.exports = ENGINE;
+
+(() => {
+const E = ENGINE, REC_ = REC;
+const st = {}, yrs = {};
+let N = 16, results = [], busy = false, token = 0;
+const PCOL = ['#2c4f8f', '#6f8fbf', '#4f8a6b', '#7a2f4a', '#b23a2a', '#c98a1e'];
+const PKEY = ['USA', 'EUR', 'JPN', 'RUS', 'CHN', 'IND'];
+function defaults() { for (const c of E.DECK) { st[c.id] = c.ev ? 'off' : 'on'; yrs[c.id] = c.yr } }
+defaults();
+const fmtY = y => (Math.round(y * 10) / 10).toFixed(y % 1 ? 1 : 0);
+function cardRow(c) {
+  const d = document.createElement('div'); d.className = 'row' + (st[c.id] === 'off' ? ' off' : '') + (c.after ? ' after' : '');
+  const y = document.createElement('div'); y.className = 'yr';
+  const minus = document.createElement('button'); minus.textContent = '−'; minus.onclick = () => { yrs[c.id] = Math.max(1950.1, yrs[c.id] - 1); render(); schedule() };
+  const plus = document.createElement('button'); plus.textContent = '+'; plus.onclick = () => { yrs[c.id] = Math.min(2059, yrs[c.id] + 1); render(); schedule() };
+  const lab = document.createElement('span'); lab.textContent = Math.floor(yrs[c.id]);
+  y.append(minus, lab, plus);
+  const t = document.createElement('div'); t.innerHTML = '<div class="lab"></div><div class="pg"></div>';
+  t.firstChild.textContent = c.label; t.lastChild.textContent = c.pg;
+  const s = document.createElement('div'); s.className = 'st';
+  const opts = [['on', c.ev ? 'on' : 'as happened'], ['off', 'off']]; if (c.alt) opts.push(['flip', c.ev && c.id === 'e_ccp' ? c.alt : 'instead: ' + c.alt]);
+  if (c.id === 'e_ccp') opts[0][1] = 'the crisis brings tightening';
+  for (const [k, l] of opts) { const b = document.createElement('button'); b.textContent = l; if (st[c.id] === k) b.className = k === 'flip' ? 'flip' : 'on'; b.onclick = () => { st[c.id] = k; render(); schedule() }; s.append(b) }
+  d.append(y, t, s); return d;
+}
+function render() {
+  const deck = document.getElementById('deck'), evs = document.getElementById('evs'); deck.innerHTML = ''; evs.innerHTML = '';
+  for (const c of [...E.DECK].sort((a, b) => yrs[a.id] - yrs[b.id])) (c.ev ? evs : deck).append(cardRow(c));
+}
+let timer = null; function schedule() { clearTimeout(timer); timer = setTimeout(go, 350) }
+function go() {
+  const my = ++token; results = []; const states = Object.assign({}, st), years = Object.assign({}, yrs);
+  let s = 1; const prog = document.getElementById('prog');
+  const next = () => {
+    if (my !== token) return;
+    const t0 = performance.now();
+    while (s <= N && performance.now() - t0 < 60) { results.push(E.run(REC_, { seed: s, states, years })); s++ }
+    prog.textContent = s <= N ? `running ${s - 1} of ${N}` : '';
+    draw();
+    if (s <= N) setTimeout(next, 0);
+  };
+  next();
+}
+function setup(cv) { const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, h = +(cv.dataset.h || (cv.dataset.h = cv.getAttribute('height'))); cv.width = r.width * dpr; cv.height = h * dpr; cv.style.height = h + 'px'; const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); return { c, W: r.width, H: h } }
+function axes(c, W, H, m) {
+  c.fillStyle = '#fffdf8'; c.fillRect(0, 0, W, H);
+  const X = y => m.l + (y - 1950) / 110 * (W - m.l - m.r), Y = v => m.t + (1 - v) * (H - m.t - m.b);
+  c.strokeStyle = '#e6e1d6'; c.lineWidth = 1; c.font = '11px -apple-system,Helvetica,Arial'; c.fillStyle = '#6b665d';
+  for (let y = 1950; y <= 2060; y += 10) { c.beginPath(); c.moveTo(X(y), Y(1)); c.lineTo(X(y), Y(0)); c.stroke(); if (W > 500 || y % 20 === 10) c.fillText(y, X(y) - 13, H - 6) }
+  for (const v of [0, .25, .5, .75, 1]) { c.beginPath(); c.moveTo(X(1950), Y(v)); c.lineTo(X(2060), Y(v)); c.strokeStyle = v === .5 ? '#bdb6a6' : '#e6e1d6'; c.stroke(); c.fillText(v.toFixed(2), 2, Y(v) + 4) }
+  c.fillStyle = 'rgba(29,27,24,.05)'; c.fillRect(X(E.PRESENT), Y(1), X(2060) - X(E.PRESENT), Y(0) - Y(1));
+  c.fillStyle = '#6b665d'; c.fillText('2026: rules only', X(E.PRESENT) + 4, Y(1) + 12);
+  return { X, Y };
+}
+function line(c, X, Y, ts, vs, col, w, a) { c.strokeStyle = col; c.globalAlpha = a; c.lineWidth = w; c.beginPath(); vs.forEach((v, i) => i ? c.lineTo(X(ts[i]), Y(v)) : c.moveTo(X(ts[i]), Y(v))); c.stroke(); c.globalAlpha = 1 }
+function dots(c, X, Y, y0, vs, col, r) { c.fillStyle = col; vs.forEach((v, i) => { if (v == null) return; c.beginPath(); c.arc(X(y0 + i), Y(v), r, 0, 7); c.fill() }) }
+function median(a) { const b = [...a].sort((x, y) => x - y); return b[b.length >> 1] }
+function draw() {
+  if (!results.length) return;
+  { const { c, W, H } = setup(document.getElementById('cO')); const { X, Y } = axes(c, W, H, { l: 30, r: 8, t: 8, b: 20 });
+    const a = Math.max(.12, Math.min(.6, 3 / results.length));
+    for (const r of results) line(c, X, Y, r.t, r.mean, '#a9802a', 1, a);
+    for (const r of results) line(c, X, Y, r.t, r.O, '#1d1b18', 1.2, a);
+    dots(c, X, Y, 1950, REC_.smean, '#a9802a', 1.8); dots(c, X, Y, 1950, REC_.O, '#1d1b18', 2);
+    // event ticks
+    for (const ce of E.DECK) { if (st[ce.id] === 'off') continue; c.fillStyle = st[ce.id] === 'flip' ? '#b23a2a' : '#8a8478'; c.fillRect(X(yrs[ce.id]) - .5, Y(0) - 7, 1.5, 7) }
+  }
+  { const { c, W, H } = setup(document.getElementById('cP')); const { X, Y } = axes(c, W, H, { l: 30, r: 8, t: 8, b: 20 });
+    const ts = results[0].t;
+    for (let p = 0; p < 6; p++) { const med = ts.map((_, i) => median(results.map(r => r.P[i][p]))); line(c, X, Y, ts, med, PCOL[p], 2, .95); dots(c, X, Y, 1950, REC_.pw[PKEY[p]], PCOL[p], 1.6) }
+  }
+  document.getElementById('plegend').innerHTML = E.PNAME.map((n, p) => `<span><i style="background:${PCOL[p]}"></i>${n}</span>`).join('');
+  const last = results.map(r => r.O[r.O.length - 1]), below = last.filter(v => v < .5).length;
+  const i25 = results[0].t.indexOf(2026), m25 = median(results.map(r => r.O[i25]));
+  const cross = results.map(r => { const k = r.O.findIndex((v, i) => r.t[i] > 1990 && v < .5); return k < 0 ? null : r.t[k] }).filter(v => v);
+  document.getElementById('read').innerHTML =
+    `Runs finished: <b>${results.length}</b> of ${N}. The order in 2026: <b>${m25.toFixed(2)}</b> (median). In 2060: <b>${median(last).toFixed(2)}</b>, range ${Math.min(...last).toFixed(2)}–${Math.max(...last).toFixed(2)}.<br>` +
+    `Runs in which the order ends below 0.5, that is, most output sits in autocracies: <b>${below} of ${results.length}</b>.` +
+    (cross.length ? ` The order first falls below 0.5 in <b>${median(cross)}</b> (median of the runs where it does).` : ' In no run does it fall below 0.5.');
+  const lg = results[0].log.filter(l => l[0] >= E.PRESENT).map(l => Math.floor(l[0]) + '  ' + l[1]);
+  document.getElementById('log').textContent = lg.length ? lg.join('\n') : 'No events after 2026 in this run.';
+}
+document.getElementById('run').onclick = go;
+document.getElementById('reset').onclick = () => { defaults(); render(); go() };
+document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { N = +b.dataset.n; document.querySelectorAll('[data-n]').forEach(x => x.className = x === b ? 'on' : ''); go() });
+addEventListener('resize', () => { clearTimeout(window.__r); window.__r = setTimeout(draw, 150) });
+render(); go();
+})();
+</script>
+</body>
+</html>

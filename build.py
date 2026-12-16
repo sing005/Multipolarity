@@ -1,0 +1,9 @@
+"""Assemble the three self-contained pages in play/ from the templates and modules in src/."""
+from pathlib import Path
+S = Path(__file__).parent / "src"
+P = Path(__file__).parent / "play"
+r = lambda n: (S / n).read_text(encoding="utf-8")
+P.joinpath("workbench.html").write_text(r("workbench_template.html").replace("/*__DATA__*/", r("record_data.js")).replace("/*__ENGINE__*/", r("engine.js")), encoding="utf-8")
+P.joinpath("ship.html").write_text(r("ship_template.html").replace("/*__DATA__*/", r("record_data.js")).replace("/*__ENGINE__*/", r("engine.js")), encoding="utf-8")
+P.joinpath("game.html").write_text(r("game_template.html").replace("/*__DATA__*/", r("record_data.js")).replace("/*__GRID__*/", r("grid_data.js")).replace("/*__ENGINE__*/", r("engine2.js")).replace("/*__CA__*/", r("ca.js")), encoding="utf-8")
+print("built play/workbench.html, play/ship.html, play/game.html")

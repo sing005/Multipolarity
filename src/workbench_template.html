@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Authoritarian Century: system workbench</title>
+<meta name="claude:search" content="A test bench for a simulation of world politics from 1950 to 2060, after a book on the rise of authoritarianism. Historical events are cards that can be switched off, moved or replaced by the other choice; many runs are drawn as lines against the V-Dem democracy record. Later the engine will drive an artwork.">
+<style>
+:root{--ink:#1d1b18;--mute:#6b665d;--line:#d9d4c9;--bg:#f6f3ec;--card:#fffdf8;--red:#b23a2a;--blue:#2c4f8f;--gold:#a9802a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+main{max-width:980px;margin:0 auto;padding:14px 14px 60px}
+h1{font-size:20px;margin:4px 0 2px}
+h2{font-size:15px;margin:22px 0 6px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+p{margin:6px 0}
+.small{font-size:13px;color:var(--mute)}
+canvas{width:100%;display:block;background:var(--card);border:1px solid var(--line);border-radius:6px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);border-radius:5px;padding:6px 10px;color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.flip{background:var(--red);color:#fff;border-color:var(--red)}
+button:disabled{opacity:.4}
+.read{font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.read b{font-variant-numeric:tabular-nums}
+.deck{display:flex;flex-direction:column;gap:6px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;display:grid;grid-template-columns:86px 1fr;gap:4px 10px;align-items:center}
+.row.off{opacity:.55}
+.row.after{border-style:dashed}
+.yr{display:flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+.yr button{padding:2px 7px}
+.lab{font-size:14px}
+.pg{font-size:12px;color:var(--mute)}
+.st{grid-column:2;display:flex;gap:6px;flex-wrap:wrap}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mute);margin:6px 2px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+table{border-collapse:collapse;width:100%;font-size:13px;background:var(--card)}
+td,th{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+details{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+#log{font-size:13px;font-variant-numeric:tabular-nums;white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;max-height:240px;overflow:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>The authoritarian century as a system</h1>
+<p class="small">After Chris Ogden, <i>The Authoritarian Century</i> (Bristol University Press, 2022). A working test page for the engine behind the artwork. The world starts in 1950 as V-Dem records it. History arrives as dated events that act on the running system; what each event does depends on the state of the world when it arrives. After 2026 the system runs on its own rules. Change, move or remove an event and run again.</p>
+
+<div class="bar">
+ <button id="run" class="on">Run</button>
+ <span class="small">Runs:</span>
+ <button data-n="8">8</button><button data-n="16" class="on">16</button><button data-n="32">32</button>
+ <button id="reset">Reset to history</button>
+ <span id="prog" class="small"></span>
+</div>
+
+<canvas id="cO" height="300"></canvas>
+<div class="legend">
+ <span><i style="background:#1d1b18"></i>The order: output-weighted democracy of all states (one line per run)</span>
+ <span><i style="background:#a9802a"></i>Average of the 146 smaller states</span>
+ <span>● V-Dem record (order to 2019, average to 2025)</span>
+</div>
+<div id="read" class="read"></div>
+
+<h2>The six powers (median of runs; dots are V-Dem)</h2>
+<canvas id="cP" height="230"></canvas>
+<div class="legend" id="plegend"></div>
+
+<h2>History as events</h2>
+<p class="small">Tap a state to change it: <b>as happened</b>, <b>off</b>, or the <b>other choice</b> where the event was a decision. Use − and + to move an event by a year. Dashed cards happened after the book was written.</p>
+<div id="deck" class="deck"></div>
+
+<h2>Ogden’s eventualities and his remedy</h2>
+<p class="small">From the Conclusion (pp.154–161). Off unless you switch them on.</p>
+<div id="evs" class="deck"></div>
+
+<h2>What happened in run 1 after 2026</h2>
+<div id="log"></div>
+
+<h2>How the system works</h2>
+<details open><summary>Ogden’s five themes as update rules</summary>
+<table>
+<tr><th>Theme (Introduction, pp.15–16)</th><th>Rule in the engine</th><th>Pages</th></tr>
+<tr><td>Continuum</td><td>Each state is a set of five links, from Ogden’s list of authoritarian deficiencies: pluralism, rule of law, civil society, elections, freedom from control. All are continuous and move either way. A state counts as democratic only if every link holds (Schedler’s chain, as Ogden applies it).</td><td>pp.5–7, 15, 124, 140</td></tr>
+<tr><td>Facilitation</td><td>The order is the output-weighted average position of all states, so the largest economies set it. The same calculation on V-Dem data gives the dotted record.</td><td>pp.7–8, 60, 154</td></tr>
+<tr><td>Assimilation</td><td>Each smaller state moves towards the powers it depends on. Dependence follows each power’s size, its reach in that region and its openness (Deng’s reforms, WTO entry, Belt and Road). During the Cold War the US-led pull is discounted, because the US backed friendly regimes of any type. China takes economic practice from others but not political practice.</td><td>pp.13, 38, 72–79, 105, 122–123, 145, 147, 152–153</td></tr>
+<tr><td>Normalisation</td><td>Every state is pulled towards the pole that holds most output: when most output sits in democracies the reference point is democracy, when it sits in autocracies the reference point is authoritarianism. This is my reading of Ogden’s “reference point”.</td><td>p.16</td></tr>
+<tr><td>Longevity</td><td>The pull of the reference point grows the longer one pole has held, and restarts when the pole changes.</td><td>p.16</td></tr>
+</table>
+</details>
+<details><summary>Other mechanisms from the book</summary>
+<table>
+<tr><td>Demonstration effect</td><td>The legitimacy of each model follows the growth of the largest economies on each side, weighted by their size, minus a stock of hypocrisy (Iraq, Snowden, the Capitol) that fades over about 15 years.</td><td>pp.13, 73–74, 122, 147, 150–151</td></tr>
+<tr><td>Threat</td><td>Crises raise a threat level that pushes states with a stronger authoritarian predisposition towards control. Ogden draws this from Taub (2016), whose source is Stenner’s <i>The Authoritarian Dynamic</i> (2005).</td><td>pp.129, 147–148, 156, 161</td></tr>
+<tr><td>Surveillance</td><td>Surveillance technology spreads to every state and raises control; high control chills speech and association.</td><td>pp.6, 35–36, 130–142</td></tr>
+<tr><td>Political conditions on Chinese lending</td><td>Dependence on China lowers pluralism slightly (One China, silence on Xinjiang).</td><td>pp.77, 122–123</td></tr>
+<tr><td>China’s stability</td><td>Performance and control raise it; protest pressure and the errors of a centralised leadership lower it. After 2026 a low value can bring a crisis, which ends in tightening or collapse.</td><td>pp.19–20, 55–57, 155</td></tr>
+<tr><td>Strongmen</td><td>A strongman in office erodes the links towards electoral autocracy, faster when threat is high and institutions are weak. After 2026 strongmen can win office in the democratic powers, and reforming governments can win too.</td><td>pp.5, 124–130, 156–157, 161</td></tr>
+<tr><td>Thresholds</td><td>Smaller states change in episodes once pressure passes a threshold that differs from state to state (Granovetter 1978; Kuran 1991; episodes as in V-Dem’s ERT data).</td><td>—</td></tr>
+</table>
+</details>
+<details><summary>What is evidence and what is my setting</summary>
+<p><b>From sources:</b> the 1950 starting positions and the record lines (V-Dem v16 via the vdeminstitute/ERT repository on GitHub: electoral democracy index and the latent GDP estimate, which ends in 2019); every mechanism and event (page references above); the two events after the book (Russia’s invasion of Ukraine, Trump’s return), which are matters of record.</p>
+<p><b>My settings:</b> every rate and size in the engine; each power’s reach into each region; growth rates after 2019; the hazard rates after 2026; and the 50/50 split between tightening and collapse in a CCP crisis. Growth before 2019 is fitted to V-Dem’s output shares, which grow more slowly for China than the official rates Ogden quotes (p.71). The rates were set so the replay follows the record, which it does loosely: the order is about 0.04 low around 1990–2005.</p>
+<p><b>Left out because the book gives no basis:</b> what follows a war over Taiwan or the South China Sea, and what kind of regime follows a collapse of CCP rule.</p>
+</details>
+</main>
+<script>
+/*__DATA__*/
+/*__ENGINE__*/
+(() => {
+const E = ENGINE, REC_ = REC;
+const st = {}, yrs = {};
+let N = 16, results = [], busy = false, token = 0;
+const PCOL = ['#2c4f8f', '#6f8fbf', '#4f8a6b', '#7a2f4a', '#b23a2a', '#c98a1e'];
+const PKEY = ['USA', 'EUR', 'JPN', 'RUS', 'CHN', 'IND'];
+function defaults() { for (const c of E.DECK) { st[c.id] = c.ev ? 'off' : 'on'; yrs[c.id] = c.yr } }
+defaults();
+const fmtY = y => (Math.round(y * 10) / 10).toFixed(y % 1 ? 1 : 0);
+function cardRow(c) {
+  const d = document.createElement('div'); d.className = 'row' + (st[c.id] === 'off' ? ' off' : '') + (c.after ? ' after' : '');
+  const y = document.createElement('div'); y.className = 'yr';
+  const minus = document.createElement('button'); minus.textContent = '−'; minus.onclick = () => { yrs[c.id] = Math.max(1950.1, yrs[c.id] - 1); render(); schedule() };
+  const plus = document.createElement('button'); plus.textContent = '+'; plus.onclick = () => { yrs[c.id] = Math.min(2059, yrs[c.id] + 1); render(); schedule() };
+  const lab = document.createElement('span'); lab.textContent = Math.floor(yrs[c.id]);
+  y.append(minus, lab, plus);
+  const t = document.createElement('div'); t.innerHTML = '<div class="lab"></div><div class="pg"></div>';
+  t.firstChild.textContent = c.label; t.lastChild.textContent = c.pg;
+  const s = document.createElement('div'); s.className = 'st';
+  const opts = [['on', c.ev ? 'on' : 'as happened'], ['off', 'off']]; if (c.alt) opts.push(['flip', c.ev && c.id === 'e_ccp' ? c.alt : 'instead: ' + c.alt]);
+  if (c.id === 'e_ccp') opts[0][1] = 'the crisis brings tightening';
+  for (const [k, l] of opts) { const b = document.createElement('button'); b.textContent = l; if (st[c.id] === k) b.className = k === 'flip' ? 'flip' : 'on'; b.onclick = () => { st[c.id] = k; render(); schedule() }; s.append(b) }
+  d.append(y, t, s); return d;
+}
+function render() {
+  const deck = document.getElementById('deck'), evs = document.getElementById('evs'); deck.innerHTML = ''; evs.innerHTML = '';
+  for (const c of [...E.DECK].sort((a, b) => yrs[a.id] - yrs[b.id])) (c.ev ? evs : deck).append(cardRow(c));
+}
+let timer = null; function schedule() { clearTimeout(timer); timer = setTimeout(go, 350) }
+function go() {
+  const my = ++token; results = []; const states = Object.assign({}, st), years = Object.assign({}, yrs);
+  let s = 1; const prog = document.getElementById('prog');
+  const next = () => {
+    if (my !== token) return;
+    const t0 = performance.now();
+    while (s <= N && performance.now() - t0 < 60) { results.push(E.run(REC_, { seed: s, states, years })); s++ }
+    prog.textContent = s <= N ? `running ${s - 1} of ${N}` : '';
+    draw();
+    if (s <= N) setTimeout(next, 0);
+  };
+  next();
+}
+function setup(cv) { const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, h = +(cv.dataset.h || (cv.dataset.h = cv.getAttribute('height'))); cv.width = r.width * dpr; cv.height = h * dpr; cv.style.height = h + 'px'; const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); return { c, W: r.width, H: h } }
+function axes(c, W, H, m) {
+  c.fillStyle = '#fffdf8'; c.fillRect(0, 0, W, H);
+  const X = y => m.l + (y - 1950) / 110 * (W - m.l - m.r), Y = v => m.t + (1 - v) * (H - m.t - m.b);
+  c.strokeStyle = '#e6e1d6'; c.lineWidth = 1; c.font = '11px -apple-system,Helvetica,Arial'; c.fillStyle = '#6b665d';
+  for (let y = 1950; y <= 2060; y += 10) { c.beginPath(); c.moveTo(X(y), Y(1)); c.lineTo(X(y), Y(0)); c.stroke(); if (W > 500 || y % 20 === 10) c.fillText(y, X(y) - 13, H - 6) }
+  for (const v of [0, .25, .5, .75, 1]) { c.beginPath(); c.moveTo(X(1950), Y(v)); c.lineTo(X(2060), Y(v)); c.strokeStyle = v === .5 ? '#bdb6a6' : '#e6e1d6'; c.stroke(); c.fillText(v.toFixed(2), 2, Y(v) + 4) }
+  c.fillStyle = 'rgba(29,27,24,.05)'; c.fillRect(X(E.PRESENT), Y(1), X(2060) - X(E.PRESENT), Y(0) - Y(1));
+  c.fillStyle = '#6b665d'; c.fillText('2026: rules only', X(E.PRESENT) + 4, Y(1) + 12);
+  return { X, Y };
+}
+function line(c, X, Y, ts, vs, col, w, a) { c.strokeStyle = col; c.globalAlpha = a; c.lineWidth = w; c.beginPath(); vs.forEach((v, i) => i ? c.lineTo(X(ts[i]), Y(v)) : c.moveTo(X(ts[i]), Y(v))); c.stroke(); c.globalAlpha = 1 }
+function dots(c, X, Y, y0, vs, col, r) { c.fillStyle = col; vs.forEach((v, i) => { if (v == null) return; c.beginPath(); c.arc(X(y0 + i), Y(v), r, 0, 7); c.fill() }) }
+function median(a) { const b = [...a].sort((x, y) => x - y); return b[b.length >> 1] }
+function draw() {
+  if (!results.length) return;
+  { const { c, W, H } = setup(document.getElementById('cO')); const { X, Y } = axes(c, W, H, { l: 30, r: 8, t: 8, b: 20 });
+    const a = Math.max(.12, Math.min(.6, 3 / results.length));
+    for (const r of results) line(c, X, Y, r.t, r.mean, '#a9802a', 1, a);
+    for (const r of results) line(c, X, Y, r.t, r.O, '#1d1b18', 1.2, a);
+    dots(c, X, Y, 1950, REC_.smean, '#a9802a', 1.8); dots(c, X, Y, 1950, REC_.O, '#1d1b18', 2);
+    // event ticks
+    for (const ce of E.DECK) { if (st[ce.id] === 'off') continue; c.fillStyle = st[ce.id] === 'flip' ? '#b23a2a' : '#8a8478'; c.fillRect(X(yrs[ce.id]) - .5, Y(0) - 7, 1.5, 7) }
+  }
+  { const { c, W, H } = setup(document.getElementById('cP')); const { X, Y } = axes(c, W, H, { l: 30, r: 8, t: 8, b: 20 });
+    const ts = results[0].t;
+    for (let p = 0; p < 6; p++) { const med = ts.map((_, i) => median(results.map(r => r.P[i][p]))); line(c, X, Y, ts, med, PCOL[p], 2, .95); dots(c, X, Y, 1950, REC_.pw[PKEY[p]], PCOL[p], 1.6) }
+  }
+  document.getElementById('plegend').innerHTML = E.PNAME.map((n, p) => `<span><i style="background:${PCOL[p]}"></i>${n}</span>`).join('');
+  const last = results.map(r => r.O[r.O.length - 1]), below = last.filter(v => v < .5).length;
+  const i25 = results[0].t.indexOf(2026), m25 = median(results.map(r => r.O[i25]));
+  const cross = results.map(r => { const k = r.O.findIndex((v, i) => r.t[i] > 1990 && v < .5); return k < 0 ? null : r.t[k] }).filter(v => v);
+  document.getElementById('read').innerHTML =
+    `Runs finished: <b>${results.length}</b> of ${N}. The order in 2026: <b>${m25.toFixed(2)}</b> (median). In 2060: <b>${median(last).toFixed(2)}</b>, range ${Math.min(...last).toFixed(2)}–${Math.max(...last).toFixed(2)}.<br>` +
+    `Runs in which the order ends below 0.5, that is, most output sits in autocracies: <b>${below} of ${results.length}</b>.` +
+    (cross.length ? ` The order first falls below 0.5 in <b>${median(cross)}</b> (median of the runs where it does).` : ' In no run does it fall below 0.5.');
+  const lg = results[0].log.filter(l => l[0] >= E.PRESENT).map(l => Math.floor(l[0]) + '  ' + l[1]);
+  document.getElementById('log').textContent = lg.length ? lg.join('\n') : 'No events after 2026 in this run.';
+}
+document.getElementById('run').onclick = go;
+document.getElementById('reset').onclick = () => { defaults(); render(); go() };
+document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { N = +b.dataset.n; document.querySelectorAll('[data-n]').forEach(x => x.className = x === b ? 'on' : ''); go() });
+addEventListener('resize', () => { clearTimeout(window.__r); window.__r = setTimeout(draw, 150) });
+render(); go();
+})();
+</script>
+</body>
+</html>

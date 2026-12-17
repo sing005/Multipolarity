@@ -12,11 +12,11 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 ui-monosp
 #stage{height:100vh;height:100dvh;display:flex;flex-direction:column}
 #screen{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
 canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:manipulation;cursor:crosshair}
-#bar{flex:none;height:clamp(44px,7vh,68px);display:flex;align-items:stretch;background:var(--box);border-top:3px solid var(--edge);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+#bar{flex:none;height:clamp(34px,7vh,68px);display:flex;align-items:stretch;background:var(--box);border-top:3px solid var(--edge);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 #tag{flex:none;max-width:34vw;background:var(--acc);color:#000;padding:0 12px;display:flex;flex-direction:column;justify-content:center;line-height:1.15}
 #lvlN{font-size:clamp(13px,2vh,18px)}
 #lvlT{font-size:clamp(10px,1.4vh,13px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#tick{position:relative;flex:1;overflow:hidden;font-size:clamp(15px,2.6vh,24px)}
+#tick{position:relative;flex:1;overflow:hidden;font-size:clamp(14px,2.6vh,24px)}
 #tick .it{position:absolute;left:0;top:50%;white-space:nowrap;padding-right:3em;will-change:transform}
 #tick .it::before{content:"\25A0";color:var(--acc);margin-right:.7em}
 #tick .ev{color:#fff1e8}#tick .op{color:#29adff}#tick .dem{color:#ffccaa}#tick .aut{color:#ff77a8}#tick .you,#tick .over{color:#ffec27}#tick .stat{color:#c2c3c7}
@@ -70,8 +70,11 @@ body.kiosk .notes,body.kiosk #fs,body.kiosk #turn{display:none!important}
 const E = ENGINE; window.ENGINEREF = E;
 if (location.hash === '#kiosk') document.body.classList.add('kiosk');
 const REC2 = Object.assign({}, REC, { smalls: GRID.smalls });
-const cv = document.getElementById('cv'), c = cv.getContext('2d'), SW = 256, SH = 136, img = c.createImageData(SW, SH), D = img.data;
-const MX = 0, MY = 14, TLY = 113;
+const cv = document.getElementById('cv'), c = cv.getContext('2d'), SW = 256, MX = 0;
+let SH, MY, TLY, img, D, layout = '';
+function setLayout(m) { layout = m; if (m === 'stack') { SH = 136; MY = 14; TLY = 113 } else { SH = 100; MY = 0; TLY = 86 }
+  cv.height = SH; img = c.createImageData(SW, SH); D = img.data }
+setLayout('stack');
 const COL = { sea: [29, 43, 83], sea2: [38, 56, 104], dem: [255, 241, 232], aut: [126, 37, 83], watchA: [58, 16, 40], watchD: [194, 195, 199], none: [95, 87, 79], ink: [255, 241, 232], acc: [255, 236, 39], dim: [95, 87, 79], track: [131, 118, 156], trackD: [205, 196, 228], opOn: [41, 173, 255], opDone: [29, 96, 150] };
 const PCOL = [[41, 173, 255], [0, 228, 54], [255, 163, 0], [171, 82, 54], [255, 0, 77], [255, 119, 168]];
 const PCODE = ['US', 'EU', 'JP', 'RU', 'CN', 'IN'];
@@ -171,7 +174,7 @@ function trackCross() { const S = sim.S; if (S.O >= .5) wasAbove = true; if (was
 cv.addEventListener('click', ev => {
   const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * SW, y = (ev.clientY - r.top) / r.height * SH, S = sim.S;
   if (over) return;
-  if (y >= TLY - 3 && y <= TLY + 14) { // timelines: events above, US covert operations below
+  if (y >= TLY - 1 && y <= TLY + 14) { // timelines: events above, US covert operations below
     const opRow = y > TLY + 7;
     let best = null, bd = 4; for (const k of E.DECK) { if (!!k.op !== opRow) continue; const yr = sim.yr(k.id); if (yr <= S.t + .2 || sim.fired.has(k.id)) continue; const d = Math.abs(tlx(yr) - x); if (d < bd) { bd = d; best = k } }
     if (!best) return; const cyc = best.ev ? (best.alt ? ['off', 'on', 'flip'] : ['off', 'on']) : (best.alt ? ['on', 'off', 'flip'] : ['on', 'off']);
@@ -218,13 +221,15 @@ function draw(now) {
   for (let p = 0; p < 6; p++) { const [x, y] = PL[p]; text(PCODE[p], MX + x, MY + y, PCOL[p]) }
   // popups: states that crossed over
   popups = popups.filter(q => (q.age += 1 / 60) < 2.6); for (const q of popups) { const yy = MY + q.y - 4 - q.age * 5, s = q.text.length > 12 ? q.text.split(' ')[0].slice(0, 12) : q.text; text(s, MX + q.x - tw(s) / 2, yy, q.dir > 0 ? COL.dem : [255, 119, 168]) }
-  // top bar
-  text(String(Math.floor(S.t)), 2, 2, COL.ink, 2);
-  const bx = 40, bw = 70; for (let k = 0; k < bw; k++) for (let j = 0; j < 5; j++) px(bx + k, 4 + j, k < S.O * bw ? COL.dem : COL.aut); for (let j = 2; j < 8; j++) px(bx + bw / 2, j + 1, COL.acc);
-  text('ORDER ' + Math.round(S.O * 100) + '%', bx + bw + 4, 4, COL.ink);
-  text((S.side > 0 ? 'D' : 'A') + '-ORDER ' + Math.floor(S.T) + 'Y', bx + bw + 52, 4, S.side > 0 ? COL.dem : [255, 119, 168]);
+  // top bar: above the map, or over the Arctic rows when the screen is short
+  const ov = layout === 'over', hy = ov ? 1 : 4;
+  if (ov) { for (let y = 0; y < 8; y++) for (let x = 0; x < SW; x++) px(x, y, [0, 0, 0], .55); for (let y = TLY - 1; y < SH; y++) for (let x = 0; x < SW; x++) px(x, y, [0, 0, 0], .55) }
+  text(String(Math.floor(S.t)), 2, ov ? 1 : 2, COL.ink, ov ? 1 : 2);
+  const bx = ov ? 22 : 40, bw = ov ? 60 : 70; for (let k = 0; k < bw; k++) for (let j = 0; j < (ov ? 4 : 5); j++) px(bx + k, hy + j, k < S.O * bw ? COL.dem : COL.aut); for (let j = ov ? 0 : 2; j < (ov ? 6 : 8); j++) px(bx + bw / 2, j + 1, COL.acc);
+  text('ORDER ' + Math.round(S.O * 100) + '%', bx + bw + 4, hy, COL.ink);
+  text((S.side > 0 ? 'D' : 'A') + '-ORDER ' + Math.floor(S.T) + 'Y', bx + bw + (ov ? 44 : 52), hy, S.side > 0 ? COL.dem : [255, 119, 168]);
   let nd = 0, n = 0; for (let a = 6; a < S.A.length; a++) if (S.A[a].active) { n++; if (E.pos(S.A[a]) >= .5) nd++ }
-  text(nd + '/' + n + ' DEM', SW - tw(nd + '/' + n + ' DEM') - 2, 4, COL.ink);
+  text(nd + '/' + n + ' DEM', SW - tw(nd + '/' + n + ' DEM') - 2, hy, COL.ink);
   // timeline
   for (let x = 8; x < SW - 8; x++) { const y = 1950 + (x - 8) / (SW - 16) * 110; px(x, TLY + 3, y < S.t ? COL.acc : COL.dim); }
   const xp = tlx(E.PRESENT); for (let j = 0; j < 7; j++) px(xp, TLY + j, COL.ink, .6);
@@ -235,13 +240,15 @@ function draw(now) {
     const col = m === 'off' ? COL.dim : m === 'flip' ? [255, 0, 77] : fired ? [255, 163, 0] : COL.ink;
     for (let j = 1; j <= 5; j++) px(x, TLY + j, col); if (m === 'off') { px(x - 1, TLY + 2, COL.ink); px(x + 1, TLY + 4, COL.ink) } }
   const xc = tlx(S.t); for (let j = -1; j <= 13; j++) px(xc, TLY + j, [255, 255, 255]);
-  text('1950', 8, TLY + 15, COL.dim, 1, false); text('2060', SW - 24, TLY + 15, COL.dim, 1, false); text('US OPS', 104, TLY + 15, COL.opDone, 1, false);
-  if (over) { const s = 'GAME OVER'; for (let y = 50; y < 66; y++) for (let x = 70; x < 186; x++) px(x, y, [0, 0, 0], .7); text(s, 128 - tw(s, 2) / 2, 53, COL.acc, 2) }
+  if (ov) text('US', 0, TLY + 9, COL.opDone, 1, false); else { text('1950', 8, TLY + 15, COL.dim, 1, false); text('2060', SW - 24, TLY + 15, COL.dim, 1, false); text('US OPS', 104, TLY + 15, COL.opDone, 1, false) }
+  if (over) { const s = 'GAME OVER', gy = ov ? 38 : 50; for (let y = gy; y < gy + 16; y++) for (let x = 70; x < 186; x++) px(x, y, [0, 0, 0], .7); text(s, 128 - tw(s, 2) / 2, gy + 3, COL.acc, 2) }
   c.putImageData(img, 0, 0);
 }
 /* full screen: the map fills the space above the ticker */
 const screenEl = document.getElementById('screen');
-function fit() { const k = Math.min(screenEl.clientWidth / SW, screenEl.clientHeight / SH); cv.style.width = Math.floor(SW * k) + 'px'; cv.style.height = Math.floor(SH * k) + 'px' }
+function fit() { const W = screenEl.clientWidth, H = screenEl.clientHeight, kStack = Math.min(W / 256, H / 136), kOver = Math.min(W / 256, H / 100);
+  const m = kOver > kStack * 1.04 ? 'over' : 'stack'; if (m !== layout) setLayout(m); // the layout that gives the larger map
+  const k = Math.min(W / SW, H / SH); cv.style.width = Math.floor(SW * k) + 'px'; cv.style.height = Math.floor(SH * k) + 'px' }
 const fitObs = new ResizeObserver(fit); fitObs.observe(screenEl); fit();
 const fsb = document.getElementById('fs');
 if (document.fullscreenEnabled) { fsb.hidden = false;

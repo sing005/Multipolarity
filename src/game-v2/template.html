@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Authoritarian Century: the game, version 2</title>
+<meta name="claude:search" content="Version 2 of a retro pixel-game world map run as a cellular automaton from 1950 to 2060. Langton's ants sent by six powers walk the map: US covert operations from a published dataset, surveillance installed by Chinese and US ants, and Belt and Road track that raises dependence on China. Tapping the map or a coming event changes the history, and each level replays the record with one change.">
+<style>
+:root{--bg:#000;--ink:#fff1e8;--mute:#c2c3c7;--box:#1d2b53;--edge:#fff1e8;--acc:#ffec27}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 ui-monospace,"SFMono-Regular",Menlo,Consolas,"Courier New",monospace;overflow-x:clip}
+main{max-width:1280px;margin:0 auto;padding:8px 10px 30px;display:flex;flex-direction:column;align-items:center;gap:10px}
+canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;width:100%;max-width:calc((100vh - 190px) * 256 / 136);touch-action:manipulation;cursor:crosshair}
+#box{width:100%;max-width:calc((100vh - 190px) * 256 / 136);min-width:min(100%,520px);background:var(--box);border:3px solid var(--edge);box-shadow:0 0 0 3px #000,0 0 0 6px #5f574f;padding:10px 14px;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+#lvl{color:var(--acc);font-size:14px}
+#msg{min-height:3.1em;font-size:15px;margin:6px 0}
+#stats{color:var(--mute);font-size:12px;display:flex;flex-wrap:wrap;gap:4px 16px}
+#board{color:var(--mute);font-size:12px;margin-top:6px;white-space:pre-wrap}
+.notes{max-width:900px;color:#c2c3c7;font-size:13px;line-height:1.5}
+.notes h2{font-size:13px;color:#ffec27;margin:18px 0 6px;text-transform:uppercase;letter-spacing:.06em}
+.notes p{margin:6px 0}
+.key{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px 10px;align-items:start}
+.sw{width:18px;height:12px;margin-top:3px;border:1px solid #5f574f}
+body.kiosk .notes{display:none}
+</style>
+</head>
+<body>
+<main>
+<canvas id="cv" width="256" height="136" aria-label="Pixel world map from 1950 to 2060: democratic and autocratic cells, ants of six powers, and a timeline of events"></canvas>
+<div id="box"><div id="lvl"></div><div id="msg"></div><div id="stats"></div><div id="board"></div></div>
+<div class="notes">
+ <h2>How to play</h2>
+ <p>Tap the map to flip a cross of five cells. Tap a mark on the upper timeline before the year reaches it to switch that event off, then to the other choice, then back. The lower timeline holds the US covert operations, and tapping one switches it off or back on. Each level replays history from 1950 with one change, and the table records how each level ended.</p>
+ <h2>Key</h2>
+ <div class="key">
+  <div class="sw" style="background:#fff1e8"></div><div>Democratic cell. Each state is a patch of cells; its share of light cells is its position on Ogden’s continuum.</div>
+  <div class="sw" style="background:#7e2553"></div><div>Autocratic cell.</div>
+  <div class="sw" style="background:repeating-linear-gradient(90deg,#7e2553 0 2px,#3a1028 2px 4px)"></div><div>Watched cell: surveillance installed by a Chinese ant, a US ant or the spread of the technology. It leans towards autocracy.</div>
+  <div class="sw" style="background:linear-gradient(90deg,#cdc4e4 50%,#83769c 50%)"></div><div>Belt and Road track, laid by Chinese ants from 2013, light on democratic cells and dark on autocratic ones. It raises the state’s dependence on China.</div>
+  <div class="sw" style="background:linear-gradient(90deg,#29adff,#00e436,#ffa300,#ab5236,#ff004d,#ff77a8)"></div><div>Ants of the six powers: United States, Europe, Japan, USSR/Russia, China, India. Their number follows each power’s share of world output.</div>
+  <div class="sw" style="background:linear-gradient(90deg,#29adff 60%,#ffec27 60%)"></div><div>A US ant with a yellow head is on a covert operation.</div>
+ </div>
+ <h2>Rules</h2>
+ <p><b>Neighbours.</b> Every land cell looks at its four nearest neighbours (von Neumann’s neighbourhood) and counts, as in Conway’s Life. An autocratic cell turns democratic when three of the four are democratic; a democratic cell turns autocratic when three are autocratic. The count needed falls to two, or one, when the world leans that way: when most output sits on that side (normalisation and longevity, p.16), when that side’s model is more legitimate (pp.73–74, 147), under threat (p.156) or surveillance (pp.132–133). A neighbour across a border counts less often than one inside the same state.</p>
+ <p><b>Ants.</b> Each power sends Langton’s ants to the states that depend on it (pp.72–79, 122–123). An ant turns right on a democratic cell and left on an autocratic one, then moves. Ants other than China’s pull cells towards their own power’s side, and the pull is stronger when that side’s model has more legitimacy. During the Cold War the pull of US ants is cut to a fifth, which is the discount the engine applies to the US pull in those years, because the US backed friendly regimes of any type (pp.13, 38, 105). Chinese ants change no regimes (p.160).</p>
+ <p><b>US covert operations.</b> The US Cold War interventions come from Lindsey O’Rourke’s dataset in <i>Covert Regime Change</i> (2018), which Ogden cites. The game has the 25 operations she codes as successful, from 1947 to 1989, as Alexander Downes lists them in the supplementary materials to <i>Catastrophic Success</i>. Each operation sends US ants to its target for the years it ran. In the operation’s last year they move the target’s cells towards the level V-Dem records for it in the year after the operation ended. Operations in France, Italy and Japan show ants but change no cells, because those countries are part of the powers. The 39 operations she codes as failures and the 6 overt ones are not in the game, because her full case list was not available.</p>
+ <p><b>Surveillance.</b> Chinese and US ants both install surveillance, once the technology exists. US ants do it at about half China’s rate, because Steven Feldstein (2019), whom Ogden cites, found AI surveillance supplied by US firms in 32 countries and by Chinese firms in 63 (Ogden pp.135, 140). Surveillance also spreads without the ants as the technology spreads (pp.130–142).</p>
+ <p><b>Belt and Road.</b> From 2013 Chinese ants lay track on some of the cells they cross. The more track a state has, the more it depends on China (pp.75–79). More Chinese ants then go there, and the political conditions on Chinese lending (p.77) weigh more on it.</p>
+ <p><b>The powers</b> are not run by the automaton: their territory follows the calibrated engine and the dated events from the book. The order is their output-weighted average with all other states (pp.7–8).</p>
+ <h2>Evidence and settings</h2>
+ <p>Map: Natural Earth 1:50m countries (world-atlas on npm), on a 256 × 100 grid. Starting positions and the record: V-Dem v16 (vdeminstitute/ERT on GitHub). Operations: O’Rourke (2018), from Downes’s supplementary Table 1.1A. Surveillance counts: Feldstein (2019), Carnegie AI Global Surveillance Index. The rates and thresholds are settings fitted in version 1, unchanged except for the new ones: the chance that an operation ant moves a cell (0.5), one operation ant for every 25 cells of the target, the chance that a Chinese ant lays track (0.1) and how far track raises dependence. In three test runs the replay follows the V-Dem average of states: 0.26 in 1960, 0.42 in 1990 and 0.52 in 2019, against V-Dem’s 0.27, 0.40 and 0.52. The output-weighted order runs 0.06 to 0.08 below V-Dem’s from 1990 to 2019. Switching off all the operations changes the world average by about 0.01, and their effect shows in the target countries. Chile, for example, falls from 0.45 in 1972 to 0.09 in 1975 and rises to 0.70 by 1991, and V-Dem records 0.07 for 1974 and 0.72 for 1990. Switching off the Belt and Road makes no difference to the world average that three test runs can separate from chance. The third wave of 1974–1990 is a card from the record and from Huntington (1991), not from Ogden. A state with more cells has its cells updated faster, so that area alone does not slow it.</p>
+</div>
+</main>
+<script>
+/*__DATA__*/
+/*__GRID__*/
+/*__ENGINE__*/
+/*__CA__*/
+{
+const E = ENGINE; window.ENGINEREF = E;
+if (location.hash === '#kiosk') document.body.classList.add('kiosk');
+const REC2 = Object.assign({}, REC, { smalls: GRID.smalls });
+const cv = document.getElementById('cv'), c = cv.getContext('2d'), SW = 256, SH = 136, img = c.createImageData(SW, SH), D = img.data;
+const MX = 0, MY = 14, TLY = 113;
+const COL = { sea: [29, 43, 83], sea2: [38, 56, 104], dem: [255, 241, 232], aut: [126, 37, 83], watchA: [58, 16, 40], watchD: [194, 195, 199], none: [95, 87, 79], ink: [255, 241, 232], acc: [255, 236, 39], dim: [95, 87, 79], track: [131, 118, 156], trackD: [205, 196, 228], opOn: [41, 173, 255], opDone: [29, 96, 150] };
+const PCOL = [[41, 173, 255], [0, 228, 54], [255, 163, 0], [171, 82, 54], [255, 0, 77], [255, 119, 168]];
+const PCODE = ['US', 'EU', 'JP', 'RU', 'CN', 'IN'];
+/* 3x5 pixel font */
+const F = {"A":".#.#.#####.##.#","B":"##.#.###.#.###.","C":".###..#..#...##","D":"##.#.##.##.###.","E":"####..##.#..###","F":"####..##.#..#..","G":".###..#.##.#.##","H":"#.##.#####.##.#","I":"###.#..#..#.###","J":"..#..#..##.#.#.","K":"#.##.###.#.##.#","L":"#..#..#..#..###","M":"#.########.##.#","N":"##.#.##.##.##.#","O":"####.##.##.####","P":"##.#.###.#..#..","Q":".#.#.##.###..##","R":"##.#.###.#.##.#","S":".###...#...###.","T":"###.#..#..#..#.","U":"#.##.##.##.####","V":"#.##.##.##.#.#.","W":"#.##.########.#","X":"#.##.#.#.#.##.#","Y":"#.##.#.#..#..#.","Z":"###..#.#.#..###","0":"####.##.##.####","1":".#.##..#..#.###","2":"##...#.#.#..###","3":"##...#.#...###.","4":"#.##.####..#..#","5":"####..##...###.","6":".###..####.####","7":"###..#.#..#..#.","8":"####.#####.####","9":"####.####..###.",".":".............#.",",":"..........#.#..","-":"......###......",":":"....#.....#....","/":"..#..#.#.#..#..","'":".#..#..........","(":".#.#..#..#...#.",")":".#...#..#..#.#.","!":".#..#..#.....#.","?":"##...#.#.....#.","%":"#....#.#.#....#","+":"....#.###.#....","|":".#..#..#..#..#."," ":"..............."};
+function px(x, y, col, a = 1) { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= SW || y >= SH) return; const o = (y * SW + x) * 4; D[o] = D[o] * (1 - a) + col[0] * a; D[o + 1] = D[o + 1] * (1 - a) + col[1] * a; D[o + 2] = D[o + 2] * (1 - a) + col[2] * a; D[o + 3] = 255 }
+function text(s, x, y, col, sc = 1, sh = true) { s = String(s).toUpperCase().replace(/[‘’]/g, "'").replace(/[–—·]/g, '-'); let cx = x;
+  for (const ch of s) { const g = F[ch] || F['?']; for (let r = 0; r < 5; r++) for (let q = 0; q < 3; q++) if (g[r * 3 + q] === '#') for (let a = 0; a < sc; a++) for (let b = 0; b < sc; b++) { if (sh) px(cx + q * sc + a + 1, y + r * sc + b + 1, [0, 0, 0]); px(cx + q * sc + a, y + r * sc + b, col) } cx += 4 * sc } return cx }
+const tw = (s, sc = 1) => String(s).length * 4 * sc;
+
+/* ---------- levels: each replays history with one event altered ---------- */
+const CF = [
+ [{}, 'As it happened'],
+ [Object.fromEntries(E.DECK.filter(k => k.op).map(k => [k.id, 'off'])), 'No US covert operations'],
+ [{ bri: 'off' }, 'No Belt and Road'],
+ [{ deng: 'flip' }, 'China does not reform in 1978'],
+ [{ tian: 'flip' }, 'The West imposes sanctions after Tiananmen'],
+ [{ e_res: 'on' }, 'From 2027 democracies take up Ogden’s remedy'],
+ [{ wave: 'off' }, 'No third wave of democratisation'],
+ [{ ussr: 'flip' }, 'The Soviet Union reforms and survives'],
+ [{ e_res: 'on' }, 'Ogden’s remedy begins in 2010', { e_res: 2010 }],
+ [{ wto: 'flip' }, 'China is kept out of the WTO'],
+ [{ iraq: 'off' }, 'No invasion of Iraq'],
+ [{ gfc: 'off' }, 'No financial crisis in 2008'],
+ [{ e_ccp: 'flip' }, 'Communist Party rule collapses in 2029'],
+ [{ e_pan: 'on' }, 'A global panopticon from 2030'],
+];
+let level = 0, sim, ca, mine = [], board = [], popups = [], flash = new Float32Array(GRID.W * GRID.H), msgQ = [], msg = { text: '', t: 0, shown: 0 }, over = 0, lastFlip = 0, prevDem;
+const cfOf = () => CF[level % CF.length];
+function startLevel() {
+  const cf = cfOf(), states = Object.assign({}, cf[0]), years = Object.assign({}, cf[2] || {});
+  sim = E.makeSim(REC2, { seed: 1 + level, states, years, par: { dt: 1 / 16 }, ca: CAMOD.make(GRID) });
+  ca = sim.S.ca; mine = []; popups = []; msgQ = []; over = 0; lastFlip = 0; prevDem = ca.dem.slice(); flash.fill(0);
+  say(level % CF.length === 0 ? 'Level ' + (level + 1) + '. History as it happened, from 1950. Tap the map to perturb it.' : 'Level ' + (level + 1) + '. This time: ' + cf[1] + '.');
+  showLevel();
+}
+function showLevel() { const cf = cfOf(); document.getElementById('lvl').textContent = `Level ${level + 1} · ${level % CF.length === 0 ? 'As it happened' : cf[1]}` + (mine.length ? ` · changed by you: ${mine.join('; ')}` : '') }
+function say(t) { msgQ.push(t) }
+// country centroids for popups
+const CENT = (() => { const s = {}; for (let i = 0; i < GRID.cells.length; i++) { const k = GRID.cells[i]; if (k < 0) continue; const o = s[k] || (s[k] = [0, 0, 0]); o[0] += i % GRID.W; o[1] += (i / GRID.W) | 0; o[2]++ } for (const k in s) { s[k][0] /= s[k][2]; s[k][1] /= s[k][2] } return s })();
+const NAMEOF = id => { const k = GRID.countries.findIndex(cn => cn[0] === id); return k < 0 ? [id, null] : [GRID.countries[k][1], CENT[k]] };
+
+/* ---------- stepping ---------- */
+const SPEED = 0.75; let acc = 0, logIdx = 0;
+function advance(dt) {
+  if (over) return; const S = sim.S; acc += dt * SPEED;
+  while (acc >= 1 / 16 && S.t < 2060 - 1e-9) {
+    acc -= 1 / 16; sim.step();
+    while (logIdx < S.log.length) { const l = S.log[logIdx++]; if (l[0] < 1950.6) continue; const pg = l[2] ? (String(l[2]).startsWith('p.') ? ' (Ogden ' + l[2] + ')' : ' (' + l[2] + ')') : ''; say(Math.floor(l[0]) + ': ' + l[1] + pg) }
+    while (lastFlip < ca.flips.length) { const [t, a, dir] = ca.flips[lastFlip++]; const st = S.A[a]; const [nm, ce] = NAMEOF(st.id); if (ce) { popups.push({ text: nm, x: ce[0], y: ce[1], dir, age: 0 }); if (popups.length > 3) popups.shift() } }
+  }
+  // flashes for cells that changed
+  const dm = ca.dem; for (let i = 0; i < dm.length; i++) { if (dm[i] !== prevDem[i]) flash[i] = 1; else if (flash[i] > 0) flash[i] = Math.max(0, flash[i] - dt * 2.2) } prevDem.set(dm);
+  if (S.t >= 2060 - 1e-9 && !over) finishLevel();
+}
+function finishLevel() {
+  over = performance.now(); const S = sim.S; let nd = 0, n = 0; for (let a = 6; a < S.A.length; a++) if (S.A[a].active) { n++; if (E.pos(S.A[a]) >= .5) nd++ }
+  const cr = crossYear(); const cf = cfOf();
+  board.unshift(`${String(level + 1).padStart(2, '0')}  ${(level % CF.length === 0 && !mine.length ? 'As it happened' : cf[1] + (mine.length ? ' + your changes' : '')).toUpperCase().slice(0, 44).padEnd(44, ' ')}  ORDER ${Math.round(S.O * 100)}%  ${nd}/${n} STATES DEM  ${cr ? 'PASSED ' + cr : 'HELD'}`);
+  say(`2060. Game over. The order stands at ${Math.round(S.O * 100)} per cent; ${nd} of ${n} states are democratic. ` + (cr ? `Most output passed to the autocracies in ${cr}.` : 'Most output stays with the democracies.'));
+}
+let crossT = null, wasAbove = false;
+function crossYear() { return crossT }
+function trackCross() { const S = sim.S; if (S.O >= .5) wasAbove = true; if (wasAbove && S.O < .5 && crossT == null && S.t > 1990) crossT = Math.floor(S.t); if (S.O >= .5 && S.t > 1990) crossT = null }
+
+/* ---------- input ---------- */
+cv.addEventListener('click', ev => {
+  const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * SW, y = (ev.clientY - r.top) / r.height * SH, S = sim.S;
+  if (over) return;
+  if (y >= TLY - 3 && y <= TLY + 14) { // timelines: events above, US covert operations below
+    const opRow = y > TLY + 7;
+    let best = null, bd = 4; for (const k of E.DECK) { if (!!k.op !== opRow) continue; const yr = sim.yr(k.id); if (yr <= S.t + .2 || sim.fired.has(k.id)) continue; const d = Math.abs(tlx(yr) - x); if (d < bd) { bd = d; best = k } }
+    if (!best) return; const cyc = best.ev ? (best.alt ? ['off', 'on', 'flip'] : ['off', 'on']) : (best.alt ? ['on', 'off', 'flip'] : ['on', 'off']);
+    const m = cyc[(cyc.indexOf(sim.mode(best.id)) + 1) % cyc.length]; sim.states[best.id] = m;
+    mine = mine.filter(q => !q.startsWith(best.label)); if (m !== (best.ev ? 'off' : 'on')) mine.push(best.label + (m === 'off' ? ' (off)' : m === 'flip' ? ' (instead: ' + best.alt + ')' : ''));
+    say('Changed: ' + best.label + ' - ' + (m === 'off' ? 'off' : m === 'flip' ? 'instead, ' + best.alt : best.ev ? 'on' : 'as it happened') + '.'); showLevel(); return;
+  }
+  const gx = Math.floor(x - MX), gy = Math.floor(y - MY); if (gx < 0 || gy < 0 || gx >= GRID.W || gy >= GRID.H) return;
+  const i0 = gy * GRID.W + gx; if (ca.home[i0] < 0) { say('Sea. Tap land to perturb it.'); return }
+  const to = ca.dem[i0] ^ 1; let n = 0;
+  for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const xx = (gx + dx + GRID.W) % GRID.W, yy = gy + dy; if (yy < 0 || yy >= GRID.H) continue; const i = yy * GRID.W + xx; if (ca.home[i] >= 0 && ca.owner[i] >= 6) { ca.dem[i] = to; flash[i] = 1; n++ } }
+  const own = ca.owner[i0], nm = own >= 6 ? NAMEOF(S.A[own].id)[0] : E.PNAME[own];
+  if (!n) say(nm + ' is a power: its politics come from the record, not from the map.');
+  else { say(`You flipped ${n} cells in ${nm} to ${to ? 'democratic' : 'autocratic'}.`); if (!mine.includes('cells flipped on the map')) { mine.push('cells flipped on the map'); showLevel() } }
+});
+
+/* ---------- drawing ---------- */
+const tlx = y => 8 + (y - 1950) / 110 * (SW - 16);
+function hash(x, y) { let h = x * 374761393 + y * 668265263; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296 }
+function draw(now) {
+  const S = sim.S, W = GRID.W, H = GRID.H, tt = now / 1000;
+  for (let k = 0; k < D.length; k += 4) { D[k] = 0; D[k + 1] = 0; D[k + 2] = 0; D[k + 3] = 255 }
+  // map
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, h = ca.home[i];
+    let col;
+    if (GRID.cells[i] < 0) col = hash(x + ((tt * 2) | 0), y) > .985 ? COL.sea2 : COL.sea;
+    else if (h < 0) col = COL.none;
+    else { const d = ca.dem[i], w = ca.watched[i] && ((x + y) & 1); col = d ? (w ? COL.watchD : COL.dem) : (w ? COL.watchA : COL.aut);
+      // borders between states
+      const r = x < W - 1 ? i + 1 : i, dn = y < H - 1 ? i + W : i; if ((GRID.cells[r] >= 0 && GRID.cells[r] !== GRID.cells[i]) || (GRID.cells[dn] >= 0 && GRID.cells[dn] !== GRID.cells[i])) col = col.map(v => v * .72);
+      const o = ca.owner[i]; if (o < 6 && o >= 0) { // power territory: edge in the power's colour
+        const edge = [i - 1, i + 1, i - W, i + W].some(j => j < 0 || j >= W * H || ca.owner[j] !== o); if (edge) col = PCOL[o] } }
+    px(MX + x, MY + y, col);
+    if (h >= 0 && ca.track[i]) px(MX + x, MY + y, ca.dem[i] ? COL.trackD : COL.track);
+    if (flash[i] > 0) px(MX + x, MY + y, COL.acc, flash[i] * .9);
+  }
+  // ants
+  for (const t of ca.ants) { if (t.cell < 0) continue; const col = PCOL[t.p];
+    t.trail.forEach((ci, k) => px(MX + ci % W, MY + ((ci / W) | 0), col, .25 + .5 * k / t.trail.length)); px(MX + t.cell % W, MY + ((t.cell / W) | 0), t.op ? COL.acc : [255, 255, 255]);
+    const hx = t.cell % W, hy = (t.cell / W) | 0; px(MX + hx + 1, MY + hy, col); }
+  // power labels
+  const PL = { 0: [53, 30], 1: [129, 21], 2: [224, 32], 3: [186, 12], 4: [196, 34], 5: [176, 44] };
+  for (let p = 0; p < 6; p++) { const [x, y] = PL[p]; text(PCODE[p], MX + x, MY + y, PCOL[p]) }
+  // popups: states that crossed over
+  popups = popups.filter(q => (q.age += 1 / 60) < 2.6); for (const q of popups) { const yy = MY + q.y - 4 - q.age * 5, s = q.text.length > 12 ? q.text.split(' ')[0].slice(0, 12) : q.text; text(s, MX + q.x - tw(s) / 2, yy, q.dir > 0 ? COL.dem : [255, 119, 168]) }
+  // top bar
+  text(String(Math.floor(S.t)), 2, 2, COL.ink, 2);
+  const bx = 40, bw = 70; for (let k = 0; k < bw; k++) for (let j = 0; j < 5; j++) px(bx + k, 4 + j, k < S.O * bw ? COL.dem : COL.aut); for (let j = 2; j < 8; j++) px(bx + bw / 2, j + 1, COL.acc);
+  text('ORDER ' + Math.round(S.O * 100) + '%', bx + bw + 4, 4, COL.ink);
+  text((S.side > 0 ? 'D' : 'A') + '-ORDER ' + Math.floor(S.T) + 'Y', bx + bw + 52, 4, S.side > 0 ? COL.dem : [255, 119, 168]);
+  let nd = 0, n = 0; for (let a = 6; a < S.A.length; a++) if (S.A[a].active) { n++; if (E.pos(S.A[a]) >= .5) nd++ }
+  text(nd + '/' + n + ' DEM', SW - tw(nd + '/' + n + ' DEM') - 2, 4, COL.ink);
+  // timeline
+  for (let x = 8; x < SW - 8; x++) { const y = 1950 + (x - 8) / (SW - 16) * 110; px(x, TLY + 3, y < S.t ? COL.acc : COL.dim); }
+  const xp = tlx(E.PRESENT); for (let j = 0; j < 7; j++) px(xp, TLY + j, COL.ink, .6);
+  for (let x = 8; x < SW - 8; x++) px(x, TLY + 10, COL.dim, .5);
+  for (const k of E.DECK) { const m = sim.mode(k.id), yr = sim.yr(k.id), x = tlx(yr), fired = sim.fired.has(k.id);
+    if (k.op) { const col = m === 'off' ? COL.dim : fired ? COL.opDone : COL.opOn; for (let j = 9; j <= 12; j++) px(x, TLY + j, col); if (m === 'off') { px(x - 1, TLY + 9, COL.ink); px(x + 1, TLY + 11, COL.ink) } continue }
+    if (k.ev && m === 'off') { px(x, TLY + 1, COL.dim); px(x, TLY + 5, COL.dim); continue }
+    const col = m === 'off' ? COL.dim : m === 'flip' ? [255, 0, 77] : fired ? [255, 163, 0] : COL.ink;
+    for (let j = 1; j <= 5; j++) px(x, TLY + j, col); if (m === 'off') { px(x - 1, TLY + 2, COL.ink); px(x + 1, TLY + 4, COL.ink) } }
+  const xc = tlx(S.t); for (let j = -1; j <= 13; j++) px(xc, TLY + j, [255, 255, 255]);
+  text('1950', 8, TLY + 15, COL.dim, 1, false); text('2060', SW - 24, TLY + 15, COL.dim, 1, false); text('US OPS', 104, TLY + 15, COL.opDone, 1, false);
+  if (over) { const s = 'GAME OVER'; for (let y = 50; y < 66; y++) for (let x = 70; x < 186; x++) px(x, y, [0, 0, 0], .7); text(s, 128 - tw(s, 2) / 2, 53, COL.acc, 2) }
+  c.putImageData(img, 0, 0);
+}
+/* dialog box with typewriter text */
+function dialog(dt) {
+  if (msg.shown >= msg.text.length && msgQ.length && performance.now() - msg.t > 1600) { msg = { text: msgQ.shift(), t: performance.now(), shown: 0 }; if (msgQ.length > 4) msgQ.splice(0, msgQ.length - 4) }
+  if (msg.shown < msg.text.length) { msg.shown = Math.min(msg.text.length, msg.shown + dt * 60); document.getElementById('msg').textContent = msg.text.slice(0, Math.ceil(msg.shown)); if (msg.shown >= msg.text.length) msg.t = performance.now() }
+  const S = sim.S, wv = [0, 0, 0, 0]; let nw = 0, tk = 0; for (let i = 0; i < ca.watched.length; i++) if (ca.home[i] >= 0 && ca.owner[i] >= 6) { nw++; wv[ca.watched[i]]++; tk += ca.track[i] }
+  const pc = v => Math.round(v / nw * 100), live = ca.ops.filter(o => S.t < o.until).map(o => o.name);
+  document.getElementById('stats').innerHTML = `<span>Year ${Math.floor(S.t)}</span><span>Order ${Math.round(S.O * 100)}%</span><span>Watched ${pc(wv[1] + wv[2] + wv[3])}% (China ${pc(wv[1])}, US ${pc(wv[2])}, spread ${pc(wv[3])})</span><span>Track ${pc(tk)}%</span><span>Threat ${S.threat > .4 ? 'high' : S.threat > .15 ? 'raised' : 'low'}</span>` + (live.length ? `<span>US operation: ${live.join(', ')}</span>` : '');
+  document.getElementById('board').textContent = board.length ? 'HIGH SCORES\n' + board.slice(0, 8).join('\n') : '';
+}
+let last = performance.now();
+function frame(now) { const dt = Math.min(.1, (now - last) / 1000); last = now; advance(dt); trackCross(); draw(now); dialog(dt);
+  if (over && now - over > 14000) { level++; crossT = null; wasAbove = false; logIdx = 0; startLevel() }
+  requestAnimationFrame(frame) }
+startLevel(); requestAnimationFrame(frame);
+window.__game = { to: y => { while (sim.S.t < y - 1e-6) { advance(.25) } }, get S() { return sim.S } };
+}
+</script>
+</body>
+</html>

@@ -6,11 +6,12 @@ Works after Chris Ogden, *The Authoritarian Century: China's Rise and the Demise
 
 ## The pieces
 
-All three are single self-contained HTML files in `play/`. They need no network connection and run in Chromium kiosk mode on a Raspberry Pi.
+All four are single self-contained HTML files in `play/`. They need no network connection and run in Chromium kiosk mode on a Raspberry Pi.
 
 | File | Version | What it is |
 |---|---|---|
-| `play/game.html` | v7 | Retro pixel game. A world map run as a cellular automaton (von Neumann neighbourhood, Life-style counts), with Langton's ants for six powers. Tap the map to flip cells; tap a coming event on the timeline to change it. Each level replays history with one event altered, and a high-score table records the outcomes. Add `#kiosk` to the URL to hide the notes. |
+| `play/game-v2.html` | game version 2 | The game with three changes to the ants: US covert operations from O'Rourke's dataset, surveillance installed by US ants as well as Chinese ones, and Belt and Road track that raises dependence on China. US operations sit on a second timeline and can be switched off one by one. Add `#kiosk` to hide the notes. |
+| `play/game.html` | v7, game version 1 | Retro pixel game. A world map run as a cellular automaton (von Neumann neighbourhood, Life-style counts), with Langton's ants for six powers. Tap the map to flip cells; tap a coming event on the timeline to change it. Each level replays history with one event altered, and a high-score table records the outcomes. Add `#kiosk` to the URL to hide the notes. |
 | `play/ship.html` | v6 | The Ship of Theseus, after Exekias's Dionysus cup. Planks are states, the sail is cut by economic output, the vine is longevity, dolphins are states that changed, and the rim is a timeline with events you can tap. Add `#kiosk` to hide the tap hint. |
 | `play/workbench.html` | v5 | Plain test page for the engine: many runs against the V-Dem record, with every event switchable. |
 
@@ -40,19 +41,32 @@ In the game (`src/engine2.js` and `src/ca.js`) the smaller states are run by the
   - The game's output-weighted order runs 0.04 to 0.06 below V-Dem's between 1990 and 2019.
 - **Left out, because the book gives no basis:** what follows a war over Taiwan or the South China Sea, and what kind of regime follows a collapse of Communist Party rule.
 
+## Game version 2
+
+Version 2 (`src/game-v2/`) keeps every setting of version 1 and changes three things about the ants.
+
+- **US covert operations.** In version 1 a US ant during the Cold War flipped cells either way at random. In version 2 the US interventions come from Lindsey O'Rourke's dataset in *Covert Regime Change: America's Secret Cold War* (Cornell University Press, 2018), which Ogden cites. The game has the 25 operations she codes as successful, from 1947 to 1989, as Alexander Downes lists them in the supplementary materials to *Catastrophic Success* (Table 1.1A, from O'Rourke 2018, pp.103, 109, 117). Each operation is a card on a second timeline. It sends US ants to its target for the years it ran, and in its last year they move the target's cells towards the V-Dem level for the year after it ended. Operations in France, Italy and Japan show ants but change no cells, because those countries are part of the powers. The 39 operations she codes as failures and the 6 overt ones are not included: her full case list is in replication files on Google Drive that could not be opened from the working session. Ordinary US ants pull cells towards democracy, at a fifth of the strength during the Cold War, which is the engine's own Cold War discount (Ogden pp.13, 38, 105).
+- **Surveillance by US ants.** Chinese and US ants both install surveillance once the technology exists. US ants do it at 32/63 of China's rate: Feldstein (2019), the source Ogden cites on pp.135 and 140, found AI surveillance supplied by US firms in 32 countries and by Chinese firms in 63.
+- **Belt and Road track.** From the Belt and Road card (2013) Chinese ants lay track on cells they cross. A state's dependence on China rises with its share of track (Ogden pp.75–79), so more Chinese ants go there and the conditions on Chinese lending (p.77) weigh more on it.
+
+In three test runs the replay follows V-Dem's average of states (0.26, 0.42 and 0.52 in 1960, 1990 and 2019, against 0.27, 0.40 and 0.52). The output-weighted order runs 0.06 to 0.08 below V-Dem's from 1990 to 2019. The operations change the world average by about 0.01 but move their targets close to the record: Chile falls from 0.45 in 1972 to 0.09 in 1975 and rises to 0.70 by 1991, and V-Dem records 0.07 for 1974 and 0.72 for 1990. Switching the Belt and Road off makes no difference to the world average that three runs can separate from chance. To check, run `cd tests && node game-v2-test.js`.
+
+The settings new in version 2 are mine: the chance that an operation ant moves a cell (0.5), one operation ant for every 25 cells of the target, the chance that a Chinese ant lays track (0.1), and how far track raises dependence (6).
+
 ## Layout
 
 ```
-play/    the three runnable pages (built)
+play/    the four runnable pages (built)
 src/     engine.js (v5, v6), engine2.js (v7, with automaton hooks), ca.js (automaton and ants),
          record_data.js (V-Dem series), grid_data.js (map grid and states), page templates
+         game-v2/ engine, automaton and template for game version 2
 tools/   data preparation: V-Dem extraction (Python, pyreadr), Natural Earth rasterising (Node)
 tests/   replay checks against the record, perturbation tests, the settings search for the automaton
 data/    intermediate JSON from the tools, and the fitted automaton settings (cabest.json)
 build.py assembles play/ from src/
 ```
 
-To rebuild the pages after editing `src/`, run `python3 build.py`. To check a replay, run `cd tests && node test.js`; for the automaton, run `node catest.js`.
+To rebuild the pages after editing `src/`, run `python3 build.py`. Version 1 of the game is also at commit `dbd6633`. To check a replay, run `cd tests && node test.js`; for the automaton, run `node catest.js`.
 
 The scripts in `tools/` were written in the working session and contain its absolute paths. They need the V-Dem data from the `vdeminstitute/ERT` repository (`data/vdem.RData`), the tile grid from `hrbrmstr/worldtilegrid`, and the npm packages `world-atlas@2`, `topojson-client@3` and `i18n-iso-countries@7`. Change the paths before running them.
 
@@ -61,4 +75,6 @@ The scripts in `tools/` were written in the working session and contain its abso
 - V-Dem (Varieties of Democracy) dataset version 16, through the R package and data in [vdeminstitute/ERT](https://github.com/vdeminstitute/ERT). Variables: `v2x_polyarchy`, `v2x_regime`, `e_gdp`, `e_regionpol_6C`. Cite V-Dem as its codebook asks, and follow its terms of use.
 - Country shapes: Natural Earth 1:50m, through the [world-atlas](https://www.npmjs.com/package/world-atlas) package.
 - World tile grid used to match countries: [hrbrmstr/worldtilegrid](https://github.com/hrbrmstr/worldtilegrid).
+- US covert operations: O'Rourke, L.A. (2018) *Covert Regime Change: America's Secret Cold War*, Cornell University Press; case list as given in Downes, A.B., *Catastrophic Success: Why Foreign-Imposed Regime Change Goes Wrong* (Cornell University Press, 2021), supplementary materials, Table 1.1A.
+- Surveillance supply: Feldstein, S. (2019) *The Global Expansion of AI Surveillance*, Carnegie Endowment for International Peace.
 - Ogden's book is not included.

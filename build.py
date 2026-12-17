@@ -7,3 +7,6 @@ P.joinpath("workbench.html").write_text(r("workbench_template.html").replace("/*
 P.joinpath("ship.html").write_text(r("ship_template.html").replace("/*__DATA__*/", r("record_data.js")).replace("/*__ENGINE__*/", r("engine.js")), encoding="utf-8")
 P.joinpath("game.html").write_text(r("game_template.html").replace("/*__DATA__*/", r("record_data.js")).replace("/*__GRID__*/", r("grid_data.js")).replace("/*__ENGINE__*/", r("engine2.js")).replace("/*__CA__*/", r("ca.js")), encoding="utf-8")
 print("built play/workbench.html, play/ship.html, play/game.html")
+V2 = S / "game-v2"
+P.joinpath("game-v2.html").write_text((V2 / "template.html").read_text(encoding="utf-8").replace("/*__DATA__*/", r("record_data.js")).replace("/*__GRID__*/", r("grid_data.js")).replace("/*__ENGINE__*/", (V2 / "engine.js").read_text(encoding="utf-8")).replace("/*__CA__*/", (V2 / "ca.js").read_text(encoding="utf-8")), encoding="utf-8")
+print("built play/game-v2.html")

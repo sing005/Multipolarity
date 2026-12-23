@@ -10,3 +10,7 @@ print("built play/workbench.html, play/ship.html, play/game.html")
 V2 = S / "game-v2"
 P.joinpath("game-v2.html").write_text((V2 / "template.html").read_text(encoding="utf-8").replace("/*__DATA__*/", r("record_data.js")).replace("/*__GRID__*/", r("grid_data.js")).replace("/*__ENGINE__*/", (V2 / "engine.js").read_text(encoding="utf-8")).replace("/*__CA__*/", (V2 / "ca.js").read_text(encoding="utf-8")), encoding="utf-8")
 print("built play/game-v2.html")
+A = S / "game-ascii"  # engine.js and ca.js here are made from version 2's by tools/ascii_rules.js
+a = lambda n: (A / n).read_text(encoding="utf-8")
+P.joinpath("game-ascii.html").write_text(a("template.html").replace("/*__DATA__*/", r("record_data.js")).replace("/*__GRID__*/", r("grid_data.js")).replace("/*__LIGHTS__*/", a("lights_data.js")).replace("/*__ENGINE__*/", a("engine.js")).replace("/*__CA__*/", a("ca.js")), encoding="utf-8")
+print("built play/game-ascii.html")

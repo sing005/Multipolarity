@@ -6,11 +6,12 @@ Works after Chris Ogden, *The Authoritarian Century: China's Rise and the Demise
 
 ## The pieces
 
-All four are single self-contained HTML files in `play/`. They need no network connection and run in Chromium kiosk mode on a Raspberry Pi.
+All five are single self-contained HTML files in `play/`. They need no network connection and run in Chromium kiosk mode on a Raspberry Pi.
 
 | File | Version | What it is |
 |---|---|---|
 | `play/game-v2.html` | game version 2 | The game with three changes to the ants: US covert operations from O'Rourke's dataset, surveillance installed by US ants as well as Chinese ones, and Belt and Road track that raises dependence on China. US operations sit on a second timeline and can be switched off one by one. The map fills the screen (on short, wide screens the year and the timelines lie over the Arctic and the Southern Ocean so the map can use the full height) and the news runs along the bottom as a ticker; history slows while news from the book is waiting, and older news of states is dropped so the ticker keeps up. Scroll down for the notes. Add `#kiosk` to hide the notes, the full-screen button and the hint to turn a phone sideways. |
+| `play/game-ascii.html` | ASCII version | Version 2 of the game drawn in text characters. Democratic land is drawn with curved characters, autocratic land with straight ones and watched land with digits. Brightness is economic output, spread over each state's land by city population. A code window prints the automaton's own source and counts how often each rule has changed a cell. The notes have a button that copies the whole map as plain ASCII text, 256 characters by 50 lines. Add `#kiosk` to hide the notes and the full-screen button. |
 | `play/game.html` | v7, game version 1 | Retro pixel game. A world map run as a cellular automaton (von Neumann neighbourhood, Life-style counts), with Langton's ants for six powers. Tap the map to flip cells; tap a coming event on the timeline to change it. Each level replays history with one event altered, and a high-score table records the outcomes. Add `#kiosk` to the URL to hide the notes. |
 | `play/ship.html` | v6 | The Ship of Theseus, after Exekias's Dionysus cup. Planks are states, the sail is cut by economic output, the vine is longevity, dolphins are states that changed, and the rim is a timeline with events you can tap. Add `#kiosk` to hide the tap hint. |
 | `play/workbench.html` | v5 | Plain test page for the engine: many runs against the V-Dem record, with every event switchable. |
@@ -53,6 +54,16 @@ In three test runs the replay follows V-Dem's average of states (0.26, 0.42 and 
 
 The settings new in version 2 are mine: the chance that an operation ant moves a cell (0.5), one operation ant for every 25 cells of the target, the chance that a Chinese ant lays track (0.1), and how far track raises dependence (6).
 
+## ASCII version
+
+`src/game-ascii/` uses version 2's engine and automaton. `tools/ascii_rules.js` makes its `engine.js` and `ca.js` from version 2's files. It adds counters for the code window and a running total of world output, and it lays the automaton's source out in short lines, because the page prints the source it runs. `tests/ascii-same.js` checks that both versions give the same results from the same seed.
+
+- **Land.** Natural Earth 1:50m, sampled at 2 x 3 zones for each character. The page measures the ink of each character in the same six zones and picks the character whose shape fits the light best.
+- **Brightness.** Each state's share of world output comes from the engine and is multiplied by total world output (1950 = 1). It is spread over the state's zones by the population of the GeoNames cities in them, on a logarithmic scale. The engine's world output grows 14.3 times by 2020, and V-Dem's `e_gdp` sums to 13.2 times by 2019.
+- **City populations are present-day** and are used for every year, because GeoNames holds no history.
+- **Settings of mine:** the ends of the brightness scale, and the 5 per cent of each state's output given evenly to all its land so that land without cities stays visible.
+- **The powers.** The automaton holds surveillance for the smaller states only. For the six powers, the share of land drawn in digits is the engine's level of control for that power multiplied by how far the technology has spread.
+
 ## Layout
 
 ```
@@ -60,6 +71,7 @@ play/    the four runnable pages (built)
 src/     engine.js (v5, v6), engine2.js (v7, with automaton hooks), ca.js (automaton and ants),
          record_data.js (V-Dem series), grid_data.js (map grid and states), page templates
          game-v2/ engine, automaton and template for game version 2
+         game-ascii/ template and data for the ASCII version; its engine and automaton are made from version 2's
 tools/   data preparation: V-Dem extraction (Python, pyreadr), Natural Earth rasterising (Node)
 tests/   replay checks against the record, perturbation tests, the settings search for the automaton
 data/    intermediate JSON from the tools, and the fitted automaton settings (cabest.json)
@@ -68,12 +80,13 @@ build.py assembles play/ from src/
 
 To rebuild the pages after editing `src/`, run `python3 build.py`. Version 1 of the game is also at commit `dbd6633`. To check a replay, run `cd tests && node test.js`; for the automaton, run `node catest.js`.
 
-The scripts in `tools/` were written in the working session and contain its absolute paths. They need the V-Dem data from the `vdeminstitute/ERT` repository (`data/vdem.RData`), the tile grid from `hrbrmstr/worldtilegrid`, and the npm packages `world-atlas@2`, `topojson-client@3` and `i18n-iso-countries@7`. Change the paths before running them.
+The scripts in `tools/` were written in the working session and contain its absolute paths. They need the V-Dem data from the `vdeminstitute/ERT` repository (`data/vdem.RData`), the tile grid from `hrbrmstr/worldtilegrid`, and the npm packages `world-atlas@2`, `topojson-client@3`, `i18n-iso-countries@7`, `all-the-cities@3` and `prettier@3`. Change the paths before running them.
 
 ## Data and credits
 
 - V-Dem (Varieties of Democracy) dataset version 16, through the R package and data in [vdeminstitute/ERT](https://github.com/vdeminstitute/ERT). Variables: `v2x_polyarchy`, `v2x_regime`, `e_gdp`, `e_regionpol_6C`. Cite V-Dem as its codebook asks, and follow its terms of use.
 - Country shapes: Natural Earth 1:50m, through the [world-atlas](https://www.npmjs.com/package/world-atlas) package.
+- City populations: [GeoNames](https://www.geonames.org/) cities of 1,000 people or more, CC BY 4.0, through the [all-the-cities](https://www.npmjs.com/package/all-the-cities) package.
 - World tile grid used to match countries: [hrbrmstr/worldtilegrid](https://github.com/hrbrmstr/worldtilegrid).
 - US covert operations: O'Rourke, L.A. (2018) *Covert Regime Change: America's Secret Cold War*, Cornell University Press; case list as given in Downes, A.B., *Catastrophic Success: Why Foreign-Imposed Regime Change Goes Wrong* (Cornell University Press, 2021), supplementary materials, Table 1.1A.
 - Surveillance supply: Feldstein, S. (2019) *The Global Expansion of AI Surveillance*, Carnegie Endowment for International Peace.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Authoritarian Century: Ogden’s words</title>
-<meta name="claude:search" content="World map written in words, run as a cellular automaton from 1950 to 2060. The land of each state is filled with the words that Chris Ogden uses about it in The Authoritarian Century, by frequency. Capitals are autocratic land, lower case democratic, a coloured background is surveillance, brightness is economic output. Ants of six powers cross it as arrows. Panels list the words with counts and page numbers. A reader can open their own copy of the book to run its sentences. ASCII, text art, concordance, game.">
+<meta name="claude:search" content="World map written in words, run as a cellular automaton from 1950 to 2060. In each state, the words that Chris Ogden uses about it in The Authoritarian Century scroll through its own land. Capitals are autocratic land, lower case democratic, a coloured background is surveillance, brightness is economic output. Ants of six powers cross it as arrows. Panels list the words with counts and page numbers. A reader can open their own copy of the book to run its sentences. ASCII, text art, concordance, game.">
 <style>
 :root{--bg:#000;--ink:#fff1e8;--mute:#9a9ba6;--dim:#5c5a66;--acc:#ffec27;--aut:#ff4d86;--us:#29adff;--line:#2a2a33}
 *{box-sizing:border-box;min-width:0}
@@ -64,22 +64,22 @@ body.kiosk .notes,body.kiosk #fs,body.kiosk #op,body.kiosk #zm{display:none!impo
 </div>
 <main class="notes" id="notes">
  <h2>What is written on the map</h2>
- <p>The words come from Chris Ogden, <i>The Authoritarian Century: China’s Rise and the Demise of the Liberal International Order</i> (Bristol University Press, 2022). For each state I took every sentence in the main text that mentions it and counted the words. The land of the state is filled with those words, and a word appears more often the more Ogden uses it. Common words such as “the” are left out, and so are words that he uses no more often about that state than in the rest of the book.</p>
- <p>China is mentioned in <span id="nCHN"></span> of the book’s <span id="nS"></span> sentences and the United States in <span id="nUSA"></span>. The main text does not mention <span id="nNo"></span> of the states on the map. Their land is written in the words that Ogden uses about their region, such as Africa, Latin America or Europe. Until 1991 the Soviet Union is written in the words of the sentences about the Soviet Union.</p>
+ <p>The words come from Chris Ogden, <i>The Authoritarian Century: China’s Rise and the Demise of the Liberal International Order</i> (Bristol University Press, 2022). For each state I took every sentence in the main text that mentions it and counted the words. Those words scroll through the land of that state and no other. They run from line to line and move to the left. A word appears more often the more Ogden uses it, and the state’s own name comes round every seven to ten words. Common words such as “the” are left out, and so are words that he uses no more often about that state than in the rest of the book.</p>
+ <p>China is mentioned in <span id="nCHN"></span> of the book’s <span id="nS"></span> sentences and the United States in <span id="nUSA"></span>. The main text does not mention <span id="nNo"></span> of the states on the map, so they have no words from the book and only their own name scrolls through their land. Until 1991 the Soviet Union has the words of the sentences about the Soviet Union.</p>
  <p>The page holds single words, their counts and page numbers. It does not hold the book’s sentences.</p>
  <h2>Running the sentences of the book</h2>
- <p>If you have the book as a PDF or a text file, you can open it here. The land of each state is then written with the sentences about that state, in the order of the book, and the ticker follows an event with a sentence from the page it is based on. The file is read in your browser and is not sent anywhere. Reading a PDF needs an internet connection, because the page fetches the program that reads PDFs.</p>
+ <p>If you have the book as a PDF or a text file, you can open it here. The sentences about each state then scroll through its land, in the order of the book, and the ticker follows an event with a sentence from the page it is based on. The file is read in your browser and is not sent anywhere. Reading a PDF needs an internet connection, because the page fetches the program that reads PDFs.</p>
  <p><input id="file" type="file" accept=".pdf,.txt,application/pdf,text/plain" hidden><button class="btn" id="open" type="button">Open your copy of the book</button> <button class="btn" id="forget" type="button" hidden>Go back to single words</button> <span id="bookSay" role="status"></span></p>
  <h2>How to read the map</h2>
  <div class="key">
   <span style="color:#fff1e8">party</span><div>Democratic land is in lower case.</div>
-  <span style="color:#ff4d86">PARTY</span><div>Autocratic land is in capitals. A word can be part lower case and part capitals, because each character follows its own piece of land.</div>
+  <span style="color:#ff4d86">PARTY</span><div>Autocratic land is in capitals. The case and the colour belong to the land, so a word changes as it moves from one kind of land to the other.</div>
   <span><b style="color:#ffc2d2;background:#6b2c3e">PARTY</b></span><div>Watched land has a coloured background. Surveillance makes a cell lean towards autocracy.</div>
   <span style="color:#cdb8ff">party</span><div>Belt and Road track, laid by Chinese ants from 2013, is lilac. It raises a state’s dependence on China.</div>
   <span><b style="color:#29adff">USUS</b>&gt;</span><div>An ant. The arrow is the way it is facing and the letters behind it are the power that sent it: US, EU, JP, RU, CN or IN. A yellow arrow is a US ant on a covert operation.</div>
  </div>
- <p>Brightness is economic output. Each state’s output comes from the engine and is spread over its land according to where its cities are. The state’s own name is written once on its land where there is room.</p>
- <p>Where the screen has room, panels under the map list the words for a power and for states that have just changed regime, with how often each word occurs and the first pages it is on.</p>
+ <p>Brightness is economic output. Each state’s output comes from the engine and is spread over its land according to where its cities are. The name of a state that is in the book is always bright.</p>
+ <p>Where the screen has room, panels under the map list the words for a power and for states that have just changed regime and are in the book, with how often each word occurs and the first pages it is on.</p>
  <h2>How to play</h2>
  <p>Tap the map to flip a cross of five cells. Tap a mark on the upper timeline before the year reaches it to switch that event off, then to the other choice, then back. The lower timeline holds the US covert operations, and tapping one switches it off or back on. Each level replays history from 1950 with one change. The + button makes the text larger, and you can then drag the map in any direction. On a phone held upright the world turns slowly.</p>
  <p><button class="btn" id="copy" type="button">Copy this moment as text</button> <span id="copied" role="status"></span></p>
@@ -218,47 +218,39 @@ function buildAtlas() { // 95 characters in regular weight, then the same in bol
 /* ---------- the words on the land ---------- */
 const ENT = GRID.countries.map(([id]) => ({ id })), SOV = ENT.push({ id: 'SOV' }) - 1; let recent = [], book = null;
 const lexOf = s => (s || '').split(' ').filter(Boolean).map(q => { const [w, c, p] = q.split(':'); return { w, c: +c, p: p ? p.split('.') : [] } });
-const byLen = L => { const o = []; for (const q of L) (o[q.w.length] = o[q.w.length] || []).push(q); return o };
-const REGS = {}; for (const k in BOOKWORDS.reg) { const L = lexOf(BOOKWORDS.reg[k].w); REGS[k] = { L, by: byLen(L), n: BOOKWORDS.reg[k].n } }
-const ALL = byLen(lexOf(BOOKWORDS.all));
-for (const e of ENT) { const b = BOOKWORDS.st[e.id]; if (!b) continue; e.on = true; e.name = b.name; e.n = b.n; e.reg = b.reg; e.L = lexOf(b.w); e.by = byLen(e.L); e.used = []; e.at = 0; e.letter = 0 }
-const TX = new Uint8Array(NCH), NM = new Uint8Array(NCH), entOf = new Int16Array(NCH).fill(-1); // the text, the letters of names, and whose land each character is
-const PLAIN = BOOKWORDS.st; let live = [], typedAt = new Set();
-function pick(e, room) { // a word that leaves either no room or room for another word
-  const fit = by => { const c = []; let s = 0; if (by) for (let l = 3; l < by.length; l++) { if (!by[l] || (l !== room && room - l < 4)) continue; for (const q of by[l]) if (!e.used.includes(q.w)) { s += q.c; c.push(q, s) } } if (!s) return null; let r = Math.random() * s; for (let i = 0; i < c.length; i += 2) if (c[i + 1] >= r) return c[i].w; return null };
-  return fit(e.by) || fit(REGS[e.reg] && REGS[e.reg].by) || fit(ALL) }
-function fill(e, n) { if (n < 3) { let s = ''; const nm = e.name.toLowerCase().replace(/[^a-z]/g, ''); while (s.length < n) s += nm[e.letter++ % nm.length]; return s }
-  for (let t = 0; t < 12; t++) { let s = ''; while (s.length < n) { const w = pick(e, n - s.length - (s ? 1 : 0)); if (!w) break; s += (s ? ' ' : '') + w; if (n - s.length < 4) break } if (s.length === n) { e.used.push(...s.split(' ')); const keep = Math.min(14, e.L.length >> 1); if (e.used.length > keep) e.used.splice(0, e.used.length - keep); return s } }
-  return fill(e, 2).padEnd(n, ' ') }
-function nextText(e, r) { // the text for one run of land: [characters, which belong to the name of the state]
-  if (!e.stream) { const nm = e.name.toLowerCase(), n = r.n; if (r !== e.home) return [fill(e, n), null]; let a = (n - nm.length) >> 1; if (a < 4) a = 0; const b = n - nm.length - a, s = (a ? fill(e, a - 1) + ' ' : '') + nm + (b >= 4 ? ' ' + fill(e, b - 1) : ' '.repeat(b)); return [s, [a, a + nm.length]] }
-  let s = '', hit = []; while (s.length < r.n) { const [w, h] = e.stream[e.at % e.stream.length], k = e.part || 0, left = r.n - s.length - (s && !k ? 1 : 0); if (left <= 0) { s = s.padEnd(r.n, ' '); break } const u = w.slice(k);
-    if (u.length > left && r.n >= 12 && !k) { s = s.padEnd(r.n, ' '); break } if (s && !k) s += ' '; const v = u.slice(0, left); if (h) hit.push(s.length, s.length + v.length); s += v; if (v.length < u.length) e.part = k + v.length; else { e.part = 0; e.at++ } }
-  return [s, hit] }
-const write = (r, k, s, hit) => { const c = r.c + k; TX[c] = s.charCodeAt(k); let h = 0; if (hit) for (let q = 0; q < hit.length; q += 2) if (k >= hit[q] && k < hit[q + 1]) h = 1; NM[c] = h };
-let laidFor = null; function layout(all) { // which state each character of land belongs to; run at the start of a level, in 1991, and when the text changes
-  const old = entOf.slice(), after = !!(ca.released), touched = new Set(); laidFor = after;
-  for (let c = 0; c < NCH; c++) { entOf[c] = -1; if (!landCh[c]) continue; const cx = c % MW, cy = (c / MW) | 0, v = {}; let best = -1, bn = 0; for (let k = 0; k < 6; k++) { const z = zcell[(cy * 3 + (k >> 1)) * ZW + cx * 2 + (k & 1)]; if (z < 0) continue; let e = GRID.cells[z]; if (!after && ca.owner[z] === 3) e = SOV; v[e] = (v[e] || 0) + 1; if (v[e] > bn) { bn = v[e]; best = e } } entOf[c] = best >= 0 && ENT[best].on ? best : -1; if (entOf[c] !== old[c]) { touched.add(old[c]); touched.add(entOf[c]) } }
-  for (const e of ENT) e.runs = []; for (let c = 0; c < NCH; c++) { const e = entOf[c]; if (e < 0) continue; const r = ENT[e].runs, l = r[r.length - 1]; if (l && l.c + l.n === c && c % MW) l.n++; else r.push({ c, n: 1 }) }
-  for (const e of ENT) for (const r of e.runs) if (r.n > 3 && (r.c + r.n) % MW && entOf[r.c + r.n] >= 0) { r.n--; TX[r.c + r.n] = 32; NM[r.c + r.n] = 0 }
-  live = ENT.filter((e, i) => { if (!e.runs.length) return false; e.size = e.runs.reduce((s, r) => s + r.n, 0); const long = Math.max(...e.runs.map(r => r.n)); const fits = e.runs.filter(r => r.n >= Math.min(long, e.name.length + 8)); e.home = long >= e.name.length ? fits[fits.length >> 1] : null;
-    if (all || touched.has(i) || e.fresh === undefined) { e.fresh = 1; e.ri = 0; e.buf = null; e.cur = -1; e.acc = 0; e.cps = clamp(e.size / 14, 7, 55); e.wait = Math.random() * 40; for (const r of e.runs) { const [s, h] = nextText(e, r); for (let k = 0; k < r.n; k++) write(r, k, s, h) } } return true }) }
-function typing(dt) { if (!!ca.released !== laidFor) layout(); if (RM) return; // each state is written over from its first line to its last, then rests
-  for (const e of live) { e.cur = -1; if (e.wait > 0) { e.wait -= dt; continue } e.acc += dt * e.cps; let r = e.runs[e.ri]; while (e.acc >= 1) { e.acc--; if (!e.buf) { e.buf = nextText(e, r); e.k = 0 } write(r, e.k, e.buf[0], e.buf[1]); e.k++; if (e.k >= r.n) { e.buf = null; if (++e.ri >= e.runs.length) { e.ri = 0; e.wait = 20 + Math.random() * 35; e.acc = 0; break } r = e.runs[e.ri] } } if (e.wait <= 0) e.cur = r.c + (e.buf ? e.k : 0) } }
+for (const e of ENT) { const b = BOOKWORDS.st[e.id]; if (!b) continue; e.on = true; e.name = b.name; e.n = b.n; e.L = lexOf(b.w); e.sum = e.L.reduce((s, q) => s + q.c, 0); e.used = []; e.at = 0; e.buf = []; e.pos = 0; e.since = 9; e.v = 2.6 + Math.random() * 1.6 } // v: characters a second
+const TX = new Uint8Array(NCH), TN = new Uint8Array(NCH), TO = new Uint8Array(NCH), NM = new Uint8Array(NCH), entOf = new Int16Array(NCH).fill(-1); // for each character of land: its letter, the letter following it, how far the text has moved, whether it is in a name, and whose land it is
+const PLAIN = BOOKWORDS.st; let live = [];
+function nextWord(e) { // [word, 1 if it is the state's name]
+  if (!e.n) return [e.name.toLowerCase(), 0]; // not in the book: its name and nothing else
+  if (e.stream) return e.stream[e.at++ % e.stream.length]; // the book is open: the sentences about this state, in order
+  if (e.since++ > 6 + Math.random() * 4 || !e.sum) { e.since = 0; return [e.name.toLowerCase(), 1] }
+  let w = null; for (let t = 0; t < 8; t++) { let r = Math.random() * e.sum; for (const q of e.L) if ((r -= q.c) <= 0) { w = q.w; break } if (w && !e.used.includes(w)) break }
+  w = w || e.L[0].w; e.used.push(w); if (e.used.length > Math.min(14, e.L.length >> 1)) e.used.shift(); return [w, 0] }
+function flow(dt) { // the text of a state runs through its land from line to line, and moves to the left
+  if (!!ca.released !== laidFor) layout();
+  for (const e of live) { if (!RM) e.pos += dt * e.v; const p0 = Math.floor(e.pos), need = p0 + e.cells.length + 2; while (e.buf.length < need) { const [w, h] = nextWord(e); for (let k = 0; k < w.length; k++) e.buf.push(w.charCodeAt(k) | h << 8); e.buf.push(32) }
+    const off = Math.min(cw - 1, Math.floor((e.pos - p0) * cw)); for (let j = 0; j < e.cells.length; j++) { const c = e.cells[j], a = e.buf[p0 + j], b = e.buf[p0 + j + 1]; TX[c] = a & 255; TN[c] = b & 255; TO[c] = off; NM[c] = (off * 2 < cw ? a : b) >> 8 }
+    if (p0 > 2000) { e.buf.splice(0, p0); e.pos -= p0 } } }
+let laidFor = null; function layout() { // whose land each character is; run at the start of a level and in 1991, when the Soviet republics become states
+  const after = !!(ca.released); laidFor = after; TX.fill(32); TN.fill(32); TO.fill(0); NM.fill(0);
+  for (let c = 0; c < NCH; c++) { entOf[c] = -1; if (!landCh[c]) continue; const cx = c % MW, cy = (c / MW) | 0, v = {}; let best = -1, bn = 0; for (let k = 0; k < 6; k++) { const z = zcell[(cy * 3 + (k >> 1)) * ZW + cx * 2 + (k & 1)]; if (z < 0) continue; let e = GRID.cells[z]; if (!after && ca.owner[z] === 3) e = SOV; v[e] = (v[e] || 0) + 1; if (v[e] > bn) { bn = v[e]; best = e } } entOf[c] = best >= 0 && ENT[best].on ? best : -1 }
+  for (const e of ENT) e.cells = []; for (let c = 0, n = 0; c < NCH; c++) { const e = entOf[c]; n = c % MW && entOf[c - 1] === e ? n + 1 : 1; if (e < 0) continue; const edge = (c + 1) % MW && entOf[c + 1] >= 0 && entOf[c + 1] !== e; if (!(edge && n > 3)) ENT[e].cells.push(c) } // a gap where one state's land meets another's
+  live = ENT.filter(e => e.cells.length) }
 
 /* ---------- composing the text ---------- */
-let rows = 50, pad = 0, G = new Uint8Array(MW * 50), D = new Uint8Array(MW * 50 * 4);
+let rows = 50, pad = 0, G = new Uint8Array(MW * 50), D = new Uint8Array(MW * 50 * 4), T = new Uint8Array(MW * 50 * 4); // T: the following letter and the offset
 const rnd = new Float32Array(MW * GRID.H).map(() => Math.random()), glowW = 64, glowH = 25, glow = new Float32Array(glowW * glowH * 3), glowT = new Float32Array(glowW * glowH * 3), glow8 = new Uint8Array(glowW * glowH * 4);
 const DEM = [[78, 70, 70], [184, 164, 150], [255, 250, 244]], AUT = [[104, 26, 66], [204, 30, 92], [255, 104, 142]], NONE = [58, 58, 66], TRK = [205, 184, 255];
 const ramp = (R, t, o) => { const k = t < .5 ? 0 : 1, u = (t - k * .5) * 2, a = R[k], b = R[k + 1]; o[0] = a[0] + (b[0] - a[0]) * u; o[1] = a[1] + (b[1] - a[1]) * u; o[2] = a[2] + (b[2] - a[2]) * u };
 const col = [0, 0, 0];
-function put(x, y, g, c, a = 1) { y += pad; if (y < 0 || y >= rows) return; x = ((x % MW) + MW) % MW; const i = y * MW + x, o = i * 4; G[i] = g; D[o] = (c[0] * a) & 254; D[o + 1] = c[1] * a; D[o + 2] = c[2] * a; D[o + 3] = g + 95 }
+function put(x, y, g, c, a = 1) { y += pad; if (y < 0 || y >= rows) return; x = ((x % MW) + MW) % MW; const i = y * MW + x, o = i * 4; G[i] = g; D[o] = (c[0] * a) & 254; D[o + 1] = c[1] * a; D[o + 2] = c[2] * a; D[o + 3] = g + 95; T[o + 1] = 0 }
 function compose(tt) {
   const S = sim.S, dem = ca.dem, wat = ca.watched, trk = ca.track, own = ca.owner, home = ca.home; light();
   const techF = Math.max(0, S.tech - .05) / .85, pw = []; for (let p = 0; p < 6; p++) pw[p] = clamp((S.A[p].c - .1) / .8, 0, 1) * techF; // powers: the engine's control, scaled by the technology
-  glowT.fill(0); const st = RM ? 0 : tt, curs = new Set(live.map(e => e.cur));
+  glowT.fill(0); const st = RM ? 0 : tt;
   for (let ry = 0; ry < rows; ry++) { const cy = ry - pad, inMap = cy >= 0 && cy < MH;
-    for (let cx = 0; cx < MW; cx++) { const c = cy * MW + cx, i = ry * MW + cx, o = i * 4;
+    for (let cx = 0; cx < MW; cx++) { const c = cy * MW + cx, i = ry * MW + cx, o = i * 4; T[o + 1] = 0;
       if (!inMap || !landCh[c]) { // sea: a slow swell, lit by the land near it
         const u = cx / MW * 6.2832, v = Math.sin(u * 5 + cy * .95 - st * .3 + 2.6 * Math.sin(u * 2 + cy * .13 + st * .06) + 1.2 * Math.sin(u * 7 - cy * .29 - st * .11)), sw = .5 + .5 * Math.sin(u * 4 - cy * .17 + st * .05 + 1.7 * Math.sin(u * 3 + cy * .1));
         const gi = (clamp(cy >> 1, 0, glowH - 1) * glowW + (cx >> 2)) * 3, b = v > 0 ? v * v * v * v * sw : 0, g = b > .5 ? 126 : b > .2 ? 45 : b > .09 ? 46 : 32, k = .25 + 1.1 * b;
@@ -268,13 +260,12 @@ function compose(tt) {
         if (ce >= 0) { const t = tone[z], w = t + .02, ow = own[ce]; if (dem[ce]) wD += w; else wA += w;
           if (ow >= 0 && ow < 6 ? rnd[ce] < pw[ow] : wat[ce]) wW += w; else wN += w; if (t > mx) mx = t; sm += t; if (flash[ce] > fl) fl = flash[ce]; if (trk[ce]) tr = 1 } }
       if (en < 0) { G[i] = 46; D[o] = NONE[0] & 254; D[o + 1] = NONE[1]; D[o + 2] = NONE[2]; D[o + 3] = 46; continue }
-      const isD = wD > wA, base = TX[c]; const isW = wW > wN; let g = !isD && base >= 97 && base <= 122 ? base - 32 : base, b = clamp(mx * .8 + sm / 6 * .45, 0, 1); if (NM[c]) b = Math.max(b, .86); // case: the regime of this piece of land
+      const isD = wD > wA, base = TX[c], nxt = TN[c], isW = wW > wN; let g = !isD && base >= 97 && base <= 122 ? base - 32 : base, g2 = !isD && nxt >= 97 && nxt <= 122 ? nxt - 32 : nxt, b = clamp(mx * .8 + sm / 6 * .45, 0, 1); if (NM[c]) b = Math.max(b, .8); // case: the regime of this piece of land
       ramp(isD ? DEM : AUT, b, col);
       if (tr) { const u = .4 + .6 * b, m = isD ? 1 : .8; col[0] = TRK[0] * u * m; col[1] = TRK[1] * u * m; col[2] = TRK[2] * u }
       const gk = (Math.min(glowH - 1, cy >> 1) * glowW + (cx >> 2)) * 3, gm = mx * mx; glowT[gk] += col[0] * gm; glowT[gk + 1] += col[1] * gm; glowT[gk + 2] += col[2] * gm;
       if (fl > 0) { const f = fl * .9; col[0] += (255 - col[0]) * f; col[1] += (236 - col[1]) * f; col[2] += (39 - col[2]) * f; }
-      if (curs.has(c)) { g = 95; col[0] = col[1] = col[2] = 255 }
-      G[i] = g; D[o] = (col[0] & 254) | (isW ? 1 : 0); D[o + 1] = col[1]; D[o + 2] = col[2]; D[o + 3] = b > .5 ? g + 95 : g } } // the last bit of red marks watched land
+      G[i] = g; D[o] = (col[0] & 254) | (isW ? 1 : 0); D[o + 1] = col[1]; D[o + 2] = col[2]; const bold = b > .5 ? 95 : 0; D[o + 3] = g + bold; T[o] = g2 + bold; T[o + 1] = TO[c] } } // the last bit of red marks watched land
   // light on the sea and behind the characters: the same colours, blurred
   for (let k = 0; k < glowT.length; k++) glowT[k] /= 8;
   for (let pass = 0; pass < 2; pass++) { for (let y = 0; y < glowH; y++) for (let x = 0; x < glowW; x++) for (let q = 0; q < 3; q++) { const f = (xx, yy) => yy < 0 || yy >= glowH ? 0 : glowT[(yy * glowW + (xx + glowW) % glowW) * 3 + q]; glow[(y * glowW + x) * 3 + q] = f(x, y) * .36 + (f(x - 1, y) + f(x + 1, y) + f(x, y - 1) + f(x, y + 1)) * .12 + (f(x - 1, y - 1) + f(x + 1, y + 1) + f(x - 1, y + 1) + f(x + 1, y - 1)) * .04 } if (!pass) glowT.set(glow) }
@@ -292,19 +283,19 @@ const glCv = $('gl'), ov = $('ov'), oc = ov.getContext('2d'); let gl = null, pro
 function initGL() { gl = glCv.getContext('webgl', { alpha: false, antialias: false }); if (!gl) { c2 = glCv.getContext('2d'); return }
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o };
   prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
-  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `precision highp float;uniform sampler2D uD,uA,uG;uniform vec2 uC,uN;uniform float uH,uS,uP,uV;
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `precision highp float;uniform sampler2D uD,uA,uG,uT;uniform vec2 uC,uN;uniform float uH,uS,uP,uV;
 void main(){vec2 q=vec2(gl_FragCoord.x-.5+uS,uH-gl_FragCoord.y+uV);q=floor(q+.01);vec2 c=floor(q/uC),f=q-c*uC;float cx=mod(c.x,uN.x);
-vec4 d=texture2D(uD,(vec2(cx,c.y)+.5)/uN);float g=floor(d.a*255.+.5)-32.;vec2 a=vec2(mod(g,16.),floor(g/16.));float k=texture2D(uA,(a*uC+f+.5)/(uC*vec2(16.,12.))).r;
+vec4 d=texture2D(uD,(vec2(cx,c.y)+.5)/uN);vec4 t=texture2D(uT,(vec2(cx,c.y)+.5)/uN);float g=floor(d.a*255.+.5)-32.;f.x+=floor(t.g*255.+.5);if(f.x>=uC.x){f.x-=uC.x;g=floor(t.r*255.+.5)-32.;}vec2 a=vec2(mod(g,16.),floor(g/16.));float k=texture2D(uA,(a*uC+f+.5)/(uC*vec2(16.,12.))).r;
 vec2 w=vec2(mod(q.x/uC.x,uN.x)/uN.x,(q.y/uC.y-uP)/50.);vec3 b=texture2D(uG,w).rgb*step(0.,w.y)*step(w.y,1.);float w1=mod(floor(d.r*255.+.5),2.);gl_FragColor=vec4(mix(d.rgb*.42*w1+b*.2*(1.-w1),mix(d.rgb,vec3(1.),.42*w1),k),1.);}`));
   gl.linkProgram(prog); gl.useProgram(prog); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const l = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
-  for (const n of ['uD', 'uA', 'uG', 'uC', 'uN', 'uH', 'uS', 'uP', 'uV']) uni[n] = gl.getUniformLocation(prog, n);
-  ['uD', 'uA', 'uG'].forEach((n, i) => { tex[n] = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[n]); const lin = n === 'uG' ? gl.LINEAR : gl.NEAREST; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, lin); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, lin); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.uniform1i(uni[n], i) });
+  for (const n of ['uD', 'uA', 'uG', 'uT', 'uC', 'uN', 'uH', 'uS', 'uP', 'uV']) uni[n] = gl.getUniformLocation(prog, n);
+  ['uD', 'uA', 'uG', 'uT'].forEach((n, i) => { tex[n] = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[n]); const lin = n === 'uG' ? gl.LINEAR : gl.NEAREST; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, lin); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, lin); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.uniform1i(uni[n], i) });
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false) }
 glCv.addEventListener('webglcontextlost', e => { e.preventDefault() }); glCv.addEventListener('webglcontextrestored', () => { initGL(); fit(true) });
 function sendAtlas() { if (!gl) return; const g = atlasCv.getContext('2d').getImageData(0, 0, atlasCv.width, atlasCv.height).data, n = g.length / 4, r = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { r[i * 4] = g[i * 4 + 3]; r[i * 4 + 3] = 255 } gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, atlasCv.width, atlasCv.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, r) }
 function paint() {
   const sp = Math.round(scroll);
-  if (gl) { if (gl.isContextLost()) return; gl.viewport(0, 0, glCv.width, glCv.height); gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, MW, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, D); gl.activeTexture(gl.TEXTURE2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, glowW, glowH, 0, gl.RGBA, gl.UNSIGNED_BYTE, glow8);
+  if (gl) { if (gl.isContextLost()) return; gl.viewport(0, 0, glCv.width, glCv.height); gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, MW, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, D); gl.activeTexture(gl.TEXTURE3); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, MW, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, T); gl.activeTexture(gl.TEXTURE2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, glowW, glowH, 0, gl.RGBA, gl.UNSIGNED_BYTE, glow8);
     gl.uniform2f(uni.uC, cw, ch); gl.uniform2f(uni.uN, MW, rows); gl.uniform1f(uni.uH, glCv.height); gl.uniform1f(uni.uS, ((sp % (MW * cw)) + MW * cw) % (MW * cw)); gl.uniform1f(uni.uP, pad); gl.uniform1f(uni.uV, Math.round(vy)); gl.drawArrays(gl.TRIANGLES, 0, 3) }
   else { c2.fillStyle = '#000'; c2.fillRect(0, 0, glCv.width, glCv.height); c2.font = `700 ${cw / .6}px ${FONT}`; c2.textBaseline = 'middle'; const c0 = Math.floor(sp / cw); for (let y = 0; y < rows; y++) for (let k = 0; k <= cols; k++) { const i = y * MW + (((c0 + k) % MW) + MW) % MW; const w1 = D[i * 4] & 1, q = [D[i * 4], D[i * 4 + 1], D[i * 4 + 2]]; if (w1) { c2.fillStyle = css(q.map(v => v * .42)); c2.fillRect((c0 + k) * cw - sp, y * ch - Math.round(vy), cw, ch) } if (G[i] === 32) continue; c2.fillStyle = css(w1 ? q.map(v => v + (255 - v) * .42) : q); c2.fillText(String.fromCharCode(G[i]), (c0 + k) * cw - sp, (y + .5) * ch - Math.round(vy)) } }
 }
@@ -349,21 +340,20 @@ function makePanes(n) { const box = $('code'); box.textContent = ''; panes = [];
 const span = (cls, t) => { const q = document.createElement('span'); q.className = cls; q.textContent = t; return q }, lineOf = (...a) => { const l = span('ln', ''); l.append(...a); return l };
 function indexPanes(dt) { if (!codeOn) return; const shown = panes.map(p => p.e);
   panes.forEach((p, i) => { p.age += dt; const lines = Math.max(3, Math.floor(p.s.clientHeight / 16)), chars = Math.floor((p.s.clientWidth - 20) / (hudCh * 11.5 / 14));
-    if (p.age >= HOLD) { p.age = 0; p.top = -1; if (i === 0) { p.e = ENT[POWERS[p.turn++ % POWERS.length]]; if (p.e.id === 'RUS' && !ca.released) p.e = ENT[SOV] } else p.e = recent.find(e => !shown.includes(e)) || RANK[(p.turn++ + i * 7) % RANK.length]; shown[i] = p.e; recent = recent.filter(e => e !== p.e) }
-    const e = p.e, own = e.n > 0, L = own ? e.L : REGS[e.reg].L; const top = book ? Math.floor(p.age / 2.2) : 0; if (top === p.top) return; p.top = top;
-    p.t.textContent = e.name; p.c.textContent = own ? `${e.n.toLocaleString('en-NZ')} of ${(book ? book.length : BOOKWORDS.sentences).toLocaleString('en-NZ')} sentences` : `not in the book (words: ${e.reg})`; p.s.textContent = '';
+    if (p.age >= HOLD) { p.age = 0; p.top = -1; if (i === 0) { p.e = ENT[POWERS[p.turn++ % POWERS.length]]; if (p.e.id === 'RUS' && !ca.released) p.e = ENT[SOV] } else p.e = recent.find(e => e.n && !shown.includes(e)) || RANK[(p.turn++ + i * 7) % RANK.length]; shown[i] = p.e; recent = recent.filter(e => e !== p.e) }
+    const e = p.e, L = e.L; const top = book ? Math.floor(p.age / 2.2) : 0; if (top === p.top) return; p.top = top;
+    p.t.textContent = e.name; p.c.textContent = `${e.n.toLocaleString('en-NZ')} of ${(book ? book.length : BOOKWORDS.sentences).toLocaleString('en-NZ')} sentences`; p.s.textContent = '';
     if (book && e.sents.length) { const mid = Math.floor((chars - 5) * .42); const N = e.sents.length, few = N <= lines; for (let k = 0; k < Math.min(lines, N); k++) { const o = e.sents[few ? k : ((e.from || 0) + top + k) % N]; p.s.append(lineOf(span('c', String(o.p).padStart(4) + ' '), o.l.slice(-mid).padStart(mid), span('k', o.k), o.r.slice(0, chars - 5 - mid - o.k.length))) } if (p.age < .1) e.from = (e.from || 0) + 5 }
     else { const wmax = 16, bar = Math.max(6, Math.min(28, chars - wmax - 26)), m = L[0] ? L[0].c : 1; for (const q of L.slice(0, lines)) p.s.append(lineOf(span('w', q.w.slice(0, wmax - 1).padEnd(wmax)), span('b', '#'.repeat(Math.max(1, Math.round(q.c / m * bar))).padEnd(bar + 1)), span('n', String(q.c).padStart(4)), span('c', '  p.' + q.p.join(', ')))) } }) }
 
 /* ---------- the reader's own copy of the book: read here, in the browser, and kept only in this browser ---------- */
 const bookSay = t => { $('bookSay').textContent = t }, KEEP = 'ogden-book-text';
 function openText(raw, keep) { const S = BOOK.parse(raw); if (S.length < 300 || !/authoritarian century/i.test(raw)) { bookSay('I could not find the text of The Authoritarian Century in that file.'); return false }
-  book = S; const refer = e => BOOK.REFER[e.id] || e.name, regS = {};
+  book = S; const refer = e => BOOK.REFER[e.id] || e.name;
   const toStream = (ss, words) => { const r = words && BOOK.rx(words); const out = []; for (const o of ss) { const t = o.t; let hits = []; if (r) { const g = new RegExp(r.source, 'g'); let m; while ((m = g.exec(t))) hits.push([m.index, m.index + m[0].length]) } let i = 0; for (const w of t.split(' ')) { const f = BOOK.fold(w).toLowerCase(); if (f) out.push([f, hits.some(h => i < h[1] && i + w.length > h[0]) ? 1 : 0]); i += w.length + 1 } } return out };
-  for (const k in REGS) regS[k] = BOOK.about(S, BOOK.REGION[k]);
-  for (const e of ENT) { if (!e.on) continue; const ss = BOOK.about(S, refer(e)); e.n = ss.length; e.at = 0; e.part = 0; e.from = 0; const src = ss.length ? ss : regS[e.reg] && regS[e.reg].length ? regS[e.reg] : S; e.stream = toStream(src, ss.length ? refer(e) : null); if (!ss.length) e.at = Math.floor(Math.random() * e.stream.length); const r = BOOK.rx(refer(e)); e.sents = ss.map(o => { const m = r.exec(o.t); return { p: o.p, l: BOOK.fold(o.t.slice(0, m.index)), k: BOOK.fold(m[0]), r: BOOK.fold(o.t.slice(m.index + m[0].length)) } }) }
-  layout(true); for (const p of panes) p.age = HOLD; $('forget').hidden = false; $('op').textContent = 'Close the book'; bookSay(`The map is now written with ${S.length.toLocaleString('en-NZ')} sentences from your copy.`); if (keep) { try { localStorage.setItem(KEEP, raw) } catch (e) { } } return true }
-function closeBook() { book = null; try { localStorage.removeItem(KEEP) } catch (e) { } for (const e of ENT) if (e.on) { e.stream = null; e.sents = null; e.n = PLAIN[e.id].n } layout(true); for (const p of panes) p.age = HOLD; $('forget').hidden = true; $('op').textContent = 'Open the book'; bookSay('The map is written with single words again.') }
+  for (const e of ENT) { if (!e.on) continue; const ss = BOOK.about(S, refer(e)); e.n = ss.length; e.at = 0; e.from = 0; e.buf = []; e.pos = 0; e.stream = ss.length ? toStream(ss, refer(e)) : null; const r = BOOK.rx(refer(e)); e.sents = ss.map(o => { const m = r.exec(o.t); return { p: o.p, l: BOOK.fold(o.t.slice(0, m.index)), k: BOOK.fold(m[0]), r: BOOK.fold(o.t.slice(m.index + m[0].length)) } }) }
+  for (const p of panes) p.age = HOLD; $('forget').hidden = false; $('op').textContent = 'Close the book'; bookSay(`The map is now written with ${S.length.toLocaleString('en-NZ')} sentences from your copy.`); if (keep) { try { localStorage.setItem(KEEP, raw) } catch (e) { } } return true }
+function closeBook() { book = null; try { localStorage.removeItem(KEEP) } catch (e) { } for (const e of ENT) if (e.on) { e.stream = null; e.sents = null; e.n = PLAIN[e.id].n; e.buf = []; e.pos = 0 } for (const p of panes) p.age = HOLD; $('forget').hidden = true; $('op').textContent = 'Open the book'; bookSay('The map is written with single words again.') }
 const script = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error('load')); document.head.append(s) }), CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 async function pdfText(file) { if (!window.pdfjsLib) { await script(CDN + 'pdf.min.js'); await script(CDN + 'pdf.worker.min.js') } const doc = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise; let raw = '', last = 0;
   for (let n = 1; n <= doc.numPages; n++) { if (n % 10 === 1) bookSay(`Reading page ${n} of ${doc.numPages}`); const tc = await (await doc.getPage(n)).getTextContent(); let L = [], cur = '', y = null; for (const it of tc.items) { if (y !== null && Math.abs(it.transform[5] - y) > 2 && cur) { L.push(cur.trim()); cur = '' } cur += it.str; y = it.transform[5]; if (it.hasEOL) { L.push(cur.trim()); cur = ''; y = null } } if (cur) L.push(cur.trim()); L = L.filter(Boolean);
@@ -391,7 +381,7 @@ glCv.addEventListener('pointerup', e => { const d = drag; drag = null; if (!d ||
   const own = ca.owner[i0], nm = own >= 6 ? NAMEOF(S.A[own].id)[0] : E.PNAME[own];
   if (!n) say(nm + ' is a power: its politics come from the record, not from the map', 'you');
   else { say(`You flipped ${n} cells in ${nm} to ${to ? 'democratic' : 'autocratic'}`, 'you'); if (!mine.includes('cells flipped on the map')) { mine.push('cells flipped on the map'); showLevel() } } });
-function asText() { const [nd, n] = countDem(), S = sim.S, keep = [G, D, rows, pad]; rows = 50; pad = 0; G = new Uint8Array(NCH); D = new Uint8Array(NCH * 4); compose(performance.now() / 1000); const T = G; [G, D, rows, pad] = keep; const L = [`Authoritarian Century, ${Math.floor(S.t)}. Order ${Math.round(S.O * 100)}%. ${nd} of ${n} states democratic. Level ${level + 1}: ${$('lvlT').textContent}`]; for (let y = 0; y < 50; y++) { let s = ''; for (let x = 0; x < MW; x++) s += String.fromCharCode(T[y * MW + x]); L.push(s.trimEnd()) } return L.join('\n') }
+function asText() { const [nd, n] = countDem(), S = sim.S, keep = [G, D, T, rows, pad]; rows = 50; pad = 0; G = new Uint8Array(NCH); D = new Uint8Array(NCH * 4); T = new Uint8Array(NCH * 4); compose(performance.now() / 1000); const full = G; [G, D, T, rows, pad] = keep; const L = [`Authoritarian Century, ${Math.floor(S.t)}. Order ${Math.round(S.O * 100)}%. ${nd} of ${n} states democratic. Level ${level + 1}: ${$('lvlT').textContent}`]; for (let y = 0; y < 50; y++) { let s = ''; for (let x = 0; x < MW; x++) s += String.fromCharCode(full[y * MW + x]); L.push(s.trimEnd()) } return L.join('\n') }
 $('copy').addEventListener('click', () => { const s = asText(); navigator.clipboard.writeText(s).then(() => { $('copied').textContent = `Copied the map of ${Math.floor(sim.S.t)}.` }, () => { $('copied').textContent = 'The browser did not allow copying.' }) });
 
 /* ---------- fitting the screen ---------- */
@@ -408,7 +398,7 @@ function fit(force) {
   if (zoom) { c = Math.max(Math.round(6.5 * dpr), Math.round(c * 1.8)); pan = true; padN = 0; rowsN = Math.max(50, Math.ceil(mh * dpr / (2 * c))) } // larger text: drag to move
   const key = [W, H, dpr, c, rowsN, padN, short, pan, zoom, codeOn].join(); if (key === fitKey && !force) return; const was = fitKey ? [(scroll + glCv.width / 2) / cw, (vy + glCv.height / 2) / ch - pad, wasPan] : null; fitKey = key; wasPan = pan;
   stage.classList.toggle('short', short); stage.classList.toggle('pan', pan); stage.classList.toggle('zoom', zoom); $('code').style.display = codeOn ? 'flex' : 'none';
-  cw = c; ch = 2 * c; rows = rowsN; pad = padN; G = new Uint8Array(MW * rows); D = new Uint8Array(MW * rows * 4); const pw = Math.round(W * dpr), ph = Math.min(rows * ch, Math.round(mh * dpr)); cols = Math.ceil(pw / cw);
+  cw = c; ch = 2 * c; rows = rowsN; pad = padN; G = new Uint8Array(MW * rows); D = new Uint8Array(MW * rows * 4); T = new Uint8Array(MW * rows * 4); const pw = Math.round(W * dpr), ph = Math.min(rows * ch, Math.round(mh * dpr)); cols = Math.ceil(pw / cw);
   for (const k of [glCv, ov]) { k.width = pw; k.height = ph; k.style.width = pw / dpr + 'px'; k.style.height = ph / dpr + 'px' } mapEl.style.height = ph / dpr + 'px';
   vmax = Math.max(0, rows * ch - ph); { const [mx, my] = was && was[2] ? was : [pan ? 142 : 128, 19]; scroll = pan ? Math.round(mx * cw - pw / 2) : -Math.floor((pw - MW * cw) / 2); vy = clamp((my + pad) * ch - ph / 2, 0, vmax) } // keep the same place in view
   tlW = W; tl.width = pw; tl.height = Math.round(tlH * dpr); tl.style.height = tlH + 'px'; tl.style.top = short ? H - tlH + 'px' : '';
@@ -422,14 +412,14 @@ if (document.fullscreenEnabled) { fsb.hidden = false;
   document.addEventListener('fullscreenchange', () => { fsb.textContent = document.fullscreenElement ? 'Exit' : 'Full screen' }) }
 let last = performance.now(), drawn = 0;
 function show(now, dt) { compose(now / 1000); paint(); labels(dt); hud(); timeline(); indexPanes(dt) }
-function frame(now) { const dt = Math.min(.1, (now - last) / 1000); last = now; advance(dt); typing(dt); trackCross(); ticker(dt); idle += dt;
+function frame(now) { const dt = Math.min(.1, (now - last) / 1000); last = now; advance(dt); flow(dt); trackCross(); ticker(dt); idle += dt;
   if (pan && !RM && !drag && idle > 4) scroll += dt * MW * cw / 240; // one turn in four minutes, so that words can be read
   if (now - drawn > 30) { show(now, Math.min(.2, (now - drawn) / 1000)); drawn = now }
   if (over && now - over > 14000) { level++; crossT = null; wasAbove = false; logIdx = 0; startLevel() }
   requestAnimationFrame(frame) }
 startLevel(); fit(); try { const t = localStorage.getItem(KEEP); if (t) openText(t, false) } catch (e) { }
 requestAnimationFrame(frame);
-window.__game = { to: y => { while (sim.S.t < y - 1e-6) { advance(.25) } }, get S() { return sim.S }, text: asText, scroll: v => { scroll = v * cw }, ENT, openText, closeBook, get book() { return book }, pdfText, bench: () => { const t = performance.now(); for (let i = 0; i < 20; i++) compose(i); return (performance.now() - t) / 20 } };
+window.__game = { to: y => { while (sim.S.t < y - 1e-6) { advance(.25) } }, get S() { return sim.S }, text: asText, scroll: v => { scroll = v * cw }, ENT, cw: () => cw, openText, closeBook, get book() { return book }, pdfText, bench: () => { const t = performance.now(); for (let i = 0; i < 20; i++) compose(i); return (performance.now() - t) / 20 } };
 }
 </script>
 </body>

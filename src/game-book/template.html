@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Authoritarian Century: Ogden’s words</title>
+<meta name="claude:search" content="World map written in words, run as a cellular automaton from 1950 to 2060. The land of each state is filled with the words that Chris Ogden uses about it in The Authoritarian Century, by frequency. Capitals are autocratic land, lower case democratic, a coloured background is surveillance, brightness is economic output. Ants of six powers cross it as arrows. Panels list the words with counts and page numbers. A reader can open their own copy of the book to run its sentences. ASCII, text art, concordance, game.">
+<style>
+:root{--bg:#000;--ink:#fff1e8;--mute:#9a9ba6;--dim:#5c5a66;--acc:#ffec27;--aut:#ff4d86;--us:#29adff;--line:#2a2a33}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 ui-monospace,"SFMono-Regular",Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;overflow-x:clip}
+#stage{position:relative;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+#hud{flex:none;display:flex;align-items:center;gap:14px;padding:6px 12px;white-space:pre;line-height:1.25}
+#yr{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1}
+#ord{flex:1;overflow:hidden}
+#ob{font-weight:700}#ob i{font-style:normal;color:var(--acc)}#ob u{text-decoration:none;color:var(--aut)}
+#ot{color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis}
+#map{flex:none;position:relative;overflow:hidden}
+#map canvas{position:absolute;left:0;top:0;display:block}
+#gl{cursor:crosshair;touch-action:manipulation}#ov{pointer-events:none}
+.pan #gl{touch-action:pan-y;cursor:grab}.zoom #gl{touch-action:none}
+#tl{flex:none;margin-top:auto;display:block;width:100%;cursor:pointer;touch-action:manipulation}
+#code{flex:1;min-height:0;display:flex;border-top:1px solid var(--line);overflow:hidden}
+.pane{flex:1;display:flex;flex-direction:column;border-right:1px solid var(--line);overflow:hidden}
+.pane:last-child{border-right:0}
+.pane header{flex:none;display:flex;gap:10px;justify-content:space-between;padding:5px 10px;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line);white-space:nowrap}
+.pane header b{color:var(--ink);font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.pane .src{flex:1;overflow:hidden;font-size:11.5px;line-height:16px;white-space:pre;color:#c9c6d6;padding:2px 0}
+.ln{display:block;height:16px;padding-left:10px}
+.c{color:#8a8894}.k{color:var(--acc);font-weight:700}.n{color:#ffa300}.w{color:var(--ink);font-weight:700}.b{color:#6a5f63}
+#bar{flex:none;height:clamp(34px,6vh,60px);display:flex;align-items:stretch;border-top:1px solid var(--line);font-weight:700}
+#tag{flex:none;max-width:34vw;background:var(--ink);color:#000;padding:0 12px;display:flex;flex-direction:column;justify-content:center;line-height:1.15}
+#lvlN{font-size:clamp(13px,1.9vh,17px)}
+#lvlT{font-size:clamp(10px,1.4vh,13px);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tick{position:relative;flex:1;overflow:hidden;font-size:clamp(14px,2.4vh,22px)}
+#tick .it{position:absolute;left:0;top:50%;white-space:nowrap;padding-right:2em;will-change:transform}
+#tick .it::before{content:"***";color:var(--dim);margin-right:1em}
+#tick .ev{color:var(--ink)}#tick .op{color:var(--us)}#tick .dem{color:#ffe0c4}#tick .aut{color:var(--aut)}#tick .you,#tick .over{color:var(--acc)}#tick .stat{color:var(--mute)}#tick .bk{color:#ffcf8a}
+button{font:inherit;color:var(--ink);background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+#fs,#zm,#op{flex:none;font-size:12px;border-left:1px solid var(--line);padding:0 14px;min-width:44px}#zm{font-size:20px}
+/* short, wide screens: the year and the timelines lie over the Arctic and the Southern Ocean */
+.short #hud,.short #tl{position:absolute;left:0;right:0;z-index:2;background:rgba(0,0,0,.6)}
+.short #hud{top:0;padding:2px 10px;gap:12px}.short #yr{font-size:17px}.short #ord{display:flex;gap:12px}.short #ot{font-size:12px;align-self:center}
+.short #code{display:none}
+@media (max-width:900px){#op{display:none}}
+@media (max-width:600px){#fs{display:none}#tag{padding:0 8px}#hud{padding:6px 10px;gap:10px}#ot{font-size:12px}}
+.notes{max-width:760px;margin:0 auto;padding:22px 16px 48px;color:#c2c3c7;font-size:14px;line-height:1.55}
+.notes h2{font-size:15px;color:var(--acc);margin:22px 0 6px}
+.notes p{margin:8px 0}
+.key{display:grid;grid-template-columns:9ch minmax(0,1fr);gap:8px 12px}
+.key span{font-weight:700;white-space:pre;overflow:hidden}
+.btn{border:1px solid var(--dim);padding:10px 14px;min-height:44px;margin:6px 0}
+body.kiosk .notes,body.kiosk #fs,body.kiosk #op,body.kiosk #zm{display:none!important}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div id="hud"><span id="yr">1950</span><div id="ord"><div id="ob"></div><div id="ot"></div></div></div>
+ <div id="map"><canvas id="gl" aria-label="World map written in words from The Authoritarian Century, 1950 to 2060: lower case for democratic land, capitals for autocratic land, a coloured background for watched land, and arrows for the ants of six powers"></canvas><canvas id="ov"></canvas></div>
+ <canvas id="tl" aria-label="Timeline from 1950 to 2060 with the events from the book above and US covert operations below"></canvas>
+ <div id="code" aria-hidden="true"></div>
+ <div id="bar"><div id="tag"><span id="lvlN"></span><span id="lvlT"></span></div><div id="tick" aria-live="off"></div><button id="zm" type="button" aria-label="Larger text" title="Larger text">+</button><button id="op" type="button">Open the book</button><button id="fs" type="button" hidden>Full screen</button></div>
+</div>
+<main class="notes" id="notes">
+ <h2>What is written on the map</h2>
+ <p>The words come from Chris Ogden, <i>The Authoritarian Century: China’s Rise and the Demise of the Liberal International Order</i> (Bristol University Press, 2022). For each state I took every sentence in the main text that mentions it and counted the words. The land of the state is filled with those words, and a word appears more often the more Ogden uses it. Common words such as “the” are left out, and so are words that he uses no more often about that state than in the rest of the book.</p>
+ <p>China is mentioned in <span id="nCHN"></span> of the book’s <span id="nS"></span> sentences and the United States in <span id="nUSA"></span>. The main text does not mention <span id="nNo"></span> of the states on the map. Their land is written in the words that Ogden uses about their region, such as Africa, Latin America or Europe. Until 1991 the Soviet Union is written in the words of the sentences about the Soviet Union.</p>
+ <p>The page holds single words, their counts and page numbers. It does not hold the book’s sentences.</p>
+ <h2>Running the sentences of the book</h2>
+ <p>If you have the book as a PDF or a text file, you can open it here. The land of each state is then written with the sentences about that state, in the order of the book, and the ticker follows an event with a sentence from the page it is based on. The file is read in your browser and is not sent anywhere. Reading a PDF needs an internet connection, because the page fetches the program that reads PDFs.</p>
+ <p><input id="file" type="file" accept=".pdf,.txt,application/pdf,text/plain" hidden><button class="btn" id="open" type="button">Open your copy of the book</button> <button class="btn" id="forget" type="button" hidden>Go back to single words</button> <span id="bookSay" role="status"></span></p>
+ <h2>How to read the map</h2>
+ <div class="key">
+  <span style="color:#fff1e8">party</span><div>Democratic land is in lower case.</div>
+  <span style="color:#ff4d86">PARTY</span><div>Autocratic land is in capitals. A word can be part lower case and part capitals, because each character follows its own piece of land.</div>
+  <span><b style="color:#ffc2d2;background:#6b2c3e">PARTY</b></span><div>Watched land has a coloured background. Surveillance makes a cell lean towards autocracy.</div>
+  <span style="color:#cdb8ff">party</span><div>Belt and Road track, laid by Chinese ants from 2013, is lilac. It raises a state’s dependence on China.</div>
+  <span><b style="color:#29adff">USUS</b>&gt;</span><div>An ant. The arrow is the way it is facing and the letters behind it are the power that sent it: US, EU, JP, RU, CN or IN. A yellow arrow is a US ant on a covert operation.</div>
+ </div>
+ <p>Brightness is economic output. Each state’s output comes from the engine and is spread over its land according to where its cities are. The state’s own name is written once on its land where there is room.</p>
+ <p>Where the screen has room, panels under the map list the words for a power and for states that have just changed regime, with how often each word occurs and the first pages it is on.</p>
+ <h2>How to play</h2>
+ <p>Tap the map to flip a cross of five cells. Tap a mark on the upper timeline before the year reaches it to switch that event off, then to the other choice, then back. The lower timeline holds the US covert operations, and tapping one switches it off or back on. Each level replays history from 1950 with one change. The + button makes the text larger, and you can then drag the map in any direction. On a phone held upright the world turns slowly.</p>
+ <p><button class="btn" id="copy" type="button">Copy this moment as text</button> <span id="copied" role="status"></span></p>
+ <p>The copied text is the whole map, 256 characters wide and 50 lines deep. It uses only printable ASCII characters and needs a monospaced font. Colour is lost in it, and with it the brightness, the track and the surveillance.</p>
+ <h2>Rules and evidence</h2>
+ <p>The rules, the events and every setting are those of version 2 of the game, and the two give identical results from the same starting number. Every cell of land looks at its four nearest neighbours (von Neumann’s neighbourhood) and changes when enough of them differ from it, as in Conway’s Life. Six powers send Langton’s ants to the states that depend on them (Ogden, pp.72–79, 122–123). The words do not affect the rules.</p>
+ <p>Coastlines are Natural Earth 1:50m. City populations are the GeoNames cities of 1,000 people or more (CC BY 4.0). They are present-day populations and are used for every year. The limits of the brightness scale and the choice of common words to leave out are my settings (Claude). The automaton holds surveillance for the smaller states only. For the six powers the share of watched land is the engine’s level of control for that power, multiplied by how far the technology has spread. Land marked with grey dots has no V-Dem record in the game.</p>
+</main>
+<script>
+/*__DATA__*/
+/*__GRID__*/
+/*__LIGHTS__*/
+/*__WORDS__*/
+/*__BOOK__*/
+/*__ENGINE__*/
+/*__CA__*/
+{
+const E = ENGINE; window.ENGINEREF = E;
+if (location.hash === '#kiosk') document.body.classList.add('kiosk');
+const $ = id => document.getElementById(id), REC2 = Object.assign({}, REC, { smalls: GRID.smalls }), RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MW = GRID.W, MH = GRID.H / 2, NCH = MW * MH; // the map is 256 x 50 characters; each character covers two cells, one above the other
+const PCOL = [[41, 173, 255], [0, 228, 54], [255, 163, 0], [214, 112, 66], [255, 32, 60], [255, 140, 200]], PCODE = ['US', 'EU', 'JP', 'RU', 'CN', 'IN'];
+const css = c => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+
+/* ---------- levels: each replays history with one event altered (as version 2) ---------- */
+const CF = [
+ [{}, 'As it happened'],
+ [Object.fromEntries(E.DECK.filter(k => k.op).map(k => [k.id, 'off'])), 'No US covert operations'],
+ [{ bri: 'off' }, 'No Belt and Road'],
+ [{ deng: 'flip' }, 'China does not reform in 1978'],
+ [{ tian: 'flip' }, 'The West imposes sanctions after Tiananmen'],
+ [{ e_res: 'on' }, 'From 2027 democracies take up Ogden’s remedy'],
+ [{ wave: 'off' }, 'No third wave of democratisation'],
+ [{ ussr: 'flip' }, 'The Soviet Union reforms and survives'],
+ [{ e_res: 'on' }, 'Ogden’s remedy begins in 2010', { e_res: 2010 }],
+ [{ wto: 'flip' }, 'China is kept out of the WTO'],
+ [{ iraq: 'off' }, 'No invasion of Iraq'],
+ [{ gfc: 'off' }, 'No financial crisis in 2008'],
+ [{ e_ccp: 'flip' }, 'Communist Party rule collapses in 2029'],
+ [{ e_pan: 'on' }, 'A global panopticon from 2030'],
+];
+let level = 0, sim, ca, mine = [], board = [], popups = [], flash = new Float32Array(GRID.W * GRID.H), over = 0, lastFlip = 0, prevDem, lastDec = 195;
+const cfOf = () => CF[level % CF.length];
+function startLevel() {
+  const cf = cfOf(), states = Object.assign({}, cf[0]), years = Object.assign({}, cf[2] || {});
+  sim = E.makeSim(REC2, { seed: 1 + level, states, years, par: { dt: 1 / 16 }, ca: CAMOD.make(GRID) });
+  ca = sim.S.ca; mine = []; popups = []; over = 0; lastFlip = 0; lastDec = 195; flipBuf = { dem: [], aut: [] }; flipWin = 650; pending.length = 0; prevDem = ca.dem.slice(); flash.fill(0); litAt = -1; seenOps = 0; recent = []; layout();
+  say(level % CF.length === 0 ? 'Level ' + (level + 1) + ': history as it happened, from 1950. Tap the map to perturb it' : 'Level ' + (level + 1) + '. This time: ' + cf[1], 'you');
+  showLevel();
+}
+function showLevel() { const cf = cfOf(); $('lvlN').textContent = `Level ${level + 1}`; $('lvlT').textContent = (level % CF.length === 0 ? 'As it happened' : cf[1]) + (mine.length ? ' + your changes' : '') }
+
+/* ---------- news ticker (as version 2) ---------- */
+const tick = $('tick'), items = [], pending = [];
+const STALE = { flip: 2, stat: 2, ev: 3, op: 3, bk: 4, you: 1e9, over: 1e9 }; // game years an item may wait
+function say(text, cls = 'ev') { pending.push({ parts: Array.isArray(text) ? text : [[text, cls]], cls, gt: sim ? sim.S.t : 1950 }) }
+function place(p) { const el = document.createElement('span'); el.className = 'it';
+  for (const [t, c] of p.parts) { const sp = document.createElement('span'); sp.className = c; sp.textContent = t; el.append(sp) }
+  tick.append(el); const w = el.offsetWidth, vw = tick.clientWidth, prev = items[items.length - 1];
+  if (RM) while (items.length) items.shift().el.remove();
+  const x = RM ? 12 : prev ? Math.max(vw, prev.x + prev.w) : vw;
+  items.push({ el, x, w, t0: performance.now() }); el.style.transform = `translate3d(${x}px,-50%,0)` }
+function ticker(dt) { const vw = tick.clientWidth, tail = items[items.length - 1], now = sim.S.t;
+  const room = RM ? !tail || performance.now() - tail.t0 > 4500 : !tail || tail.x + tail.w <= vw + 2;
+  if (room) { while (pending.length && pending[0].gt < now - STALE[pending[0].cls]) pending.shift(); if (pending.length) place(pending.shift()) }
+  if (RM) return;
+  const v = tickPx * 8;
+  for (const it of items) { it.x -= v * dt; it.el.style.transform = `translate3d(${it.x.toFixed(1)}px,-50%,0)` }
+  while (items.length && items[0].x + items[0].w < 0) items.shift().el.remove() }
+let tickPx = 16, flipBuf = { dem: [], aut: [] }, flipWin = 650;
+function flushFlips() { const parts = [[`${flipWin * 3}\u2013${String(flipWin * 3 + 2).slice(2)}: `, 'stat']], list = a => a.length > 6 ? a.slice(0, 6).join(', ') + ` and ${a.length - 6} more` : a.join(', ');
+  if (flipBuf.aut.length) parts.push([list(flipBuf.aut) + (flipBuf.aut.length > 1 ? ' turn' : ' turns') + ' autocratic', 'aut']);
+  if (flipBuf.aut.length && flipBuf.dem.length) parts.push(['; ', 'stat']);
+  if (flipBuf.dem.length) parts.push([list(flipBuf.dem) + (flipBuf.dem.length > 1 ? ' turn' : ' turns') + ' democratic', 'dem']);
+  if (parts.length > 1) pending.push({ parts, cls: 'flip', gt: sim.S.t }); flipBuf = { dem: [], aut: [] } }
+function countDem() { const S = sim.S; let nd = 0, n = 0; for (let a = 6; a < S.A.length; a++) if (S.A[a].active) { n++; if (E.pos(S.A[a]) >= .5) nd++ } return [nd, n] }
+function statsLine() { const S = sim.S, wv = [0, 0, 0, 0]; let nw = 0, tk = 0; for (let i = 0; i < ca.watched.length; i++) if (ca.home[i] >= 0 && ca.owner[i] >= 6) { nw++; wv[ca.watched[i]]++; tk += ca.track[i] }
+  const pc = v => Math.round(v / nw * 100), [nd, n] = countDem();
+  return `${Math.floor(S.t)}: order ${Math.round(S.O * 100)}%, ${nd} of ${n} states democratic, ${pc(wv[1] + wv[2] + wv[3])}% of land watched (China ${pc(wv[1])}, US ${pc(wv[2])}, spread ${pc(wv[3])}), Belt and Road track ${pc(tk)}%, threat ${S.threat > .4 ? 'high' : S.threat > .15 ? 'raised' : 'low'}` }
+const CENT = (() => { const s = {}; for (let i = 0; i < GRID.cells.length; i++) { const k = GRID.cells[i]; if (k < 0) continue; const o = s[k] || (s[k] = [0, 0, 0]); o[0] += i % GRID.W; o[1] += (i / GRID.W) | 0; o[2]++ } for (const k in s) { s[k][0] /= s[k][2]; s[k][1] /= s[k][2] } return s })();
+const NAMEOF = id => { const k = GRID.countries.findIndex(cn => cn[0] === id); return k < 0 ? [id, null] : [GRID.countries[k][1], CENT[k]] };
+
+/* ---------- stepping (as version 2) ---------- */
+const SPEED = 0.75, SLOW = 0.35; let acc = 0, logIdx = 0, seenOps = 0;
+function advance(dt) {
+  if (over) return; const S = sim.S; acc += dt * (pending.some(p => p.cls === 'ev' || p.cls === 'op') ? SLOW : SPEED);
+  while (acc >= 1 / 16 && S.t < 2060 - 1e-9) {
+    acc -= 1 / 16; sim.step();
+    while (logIdx < S.log.length) { const l = S.log[logIdx++]; if (l[0] < 1950.6) continue; const pg = l[2] ? (String(l[2]).startsWith('p.') ? ' (Ogden ' + l[2] + ')' : String(l[2]).startsWith("O'Rourke") ? " (O'Rourke 2018)" : ' (' + l[2] + ')') : ''; const opm = /^(US covert operation in .+), ([0-9\u2013]+): (.+)$/.exec(l[1]);
+      if (opm) say(opm[2] + ': ' + opm[1] + ': ' + opm[3] + pg, 'op'); else { say(Math.floor(l[0]) + ': ' + l[1] + pg, 'ev'); const q = quoteFor(l[1], l[2]); if (q) say(q, 'bk') } }
+    while (seenOps < ca.ops.length) { const o = ca.ops[seenOps++], k = E.OPS.find(q => q[0] === o.code && q[3] + 1 === o.until); let x = 0, y = 0; for (const i of o.cells) { x += i % MW; y += (i / MW) | 0 } if (k) popups.push({ text: o.name + ': ' + k[5].toLowerCase(), x: x / o.cells.length, y: y / o.cells.length, op: 1, age: 0 }) }
+    while (lastFlip < ca.flips.length) { const [t, a, dir] = ca.flips[lastFlip++], [nm, ce] = NAMEOF(S.A[a].id); if (ce) popups.push({ text: nm, x: ce[0], y: ce[1], dir, age: 0 }); flipBuf[dir > 0 ? 'dem' : 'aut'].push(nm); const e = ENT.find(q => q.id === S.A[a].id); if (e) { recent = [e, ...recent.filter(q => q !== e)].slice(0, 12) } }
+    while (popups.length > 5) popups.shift();
+    if (Math.floor(S.t / 3) !== flipWin) { flushFlips(); flipWin = Math.floor(S.t / 3) }
+    if (Math.floor(S.t / 10) !== lastDec) { lastDec = Math.floor(S.t / 10); say(statsLine(), 'stat') }
+  }
+  const dm = ca.dem; for (let i = 0; i < dm.length; i++) { if (dm[i] !== prevDem[i]) flash[i] = 1; else if (flash[i] > 0) flash[i] = Math.max(0, flash[i] - dt * 1.6) } prevDem.set(dm);
+  if (S.t >= 2060 - 1e-9 && !over) finishLevel();
+}
+function finishLevel() {
+  over = performance.now(); const S = sim.S, [nd, n] = countDem(), cr = crossT, cf = cfOf();
+  board.unshift(`level ${level + 1}, ${level % CF.length === 0 && !mine.length ? 'as it happened' : cf[1] + (mine.length ? ' + your changes' : '')}: order ${Math.round(S.O * 100)}%, ${nd}/${n} states democratic, ${cr ? 'passed to the autocracies in ' + cr : 'held by the democracies'}`);
+  say(`2060: game over. The order stands at ${Math.round(S.O * 100)} per cent and ${nd} of ${n} states are democratic. ` + (cr ? `Most output passed to the autocracies in ${cr}` : 'Most output stays with the democracies'), 'over');
+  say('Scores: ' + board.slice(0, 6).join(' | '), 'over');
+}
+let crossT = null, wasAbove = false;
+function trackCross() { const S = sim.S; if (S.O >= .5) wasAbove = true; if (wasAbove && S.O < .5 && crossT == null && S.t > 1990) crossT = Math.floor(S.t); if (S.O >= .5 && S.t > 1990) crossT = null }
+
+/* ---------- brightness: each state's output spread over its land by city population ---------- */
+const ZW = LIGHTS.W, ZH = LIGHTS.H, NZ = ZW * ZH, zcell = new Int32Array(NZ).fill(-1), zpop = new Float32Array(NZ), zedge = new Uint8Array(NZ), tone = new Float32Array(NZ), landCh = new Uint8Array(NCH);
+{ let z = 0, s = LIGHTS.s; const put = v => { const y = (z / ZW) | 0, x = z % ZW, cy = Math.min(GRID.H - 1, Math.floor((y + .5) / 1.5)), cx = x >> 1; let c = cy * MW + cx;
+    if (GRID.cells[c] < 0) { let b = -1, bd = 99; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const yy = cy + j; if (yy < 0 || yy >= GRID.H) continue; const q = yy * MW + (cx + i + MW) % MW, d = i * i + j * j; if (GRID.cells[q] >= 0 && d < bd) { bd = d; b = q } } if (b >= 0) c = b }
+    zcell[z] = c; zpop[z] = v ? 1000 * Math.pow(30000, (v - 1) / 30) : 0; landCh[((y / 3) | 0) * MW + cx] = 1; z++ };
+  for (let i = 0; i < s.length; i++) { const ch = s[i]; if (ch === '.') z++; else if (ch === '~') { const j = s.indexOf(';', i); z += +s.slice(i + 1, j); i = j } else put(parseInt(ch, 32)) }
+  for (let k = 0; k < NZ; k++) { if (zcell[k] < 0) continue; const a = GRID.cells[zcell[k]], r = k + 1 < NZ ? zcell[k + 1] : -1, d = k + ZW < NZ ? zcell[k + ZW] : -1; if ((r >= 0 && GRID.cells[r] !== a) || (d >= 0 && GRID.cells[d] !== a)) zedge[k] = 1 } }
+const FLOOR = .05, LO = -6.4, HI = -2.05; // SET: share of output given to land without cities; ends of the brightness scale (log10 of output per zone, world output in 1950 = 1)
+let litAt = -1; const share = [];
+function light() { // four times a year
+  const S = sim.S, A = S.A, q = Math.floor(S.t * 4); if (q === litAt) return; litAt = q;
+  const n = A.length, sum = new Float64Array(n), cnt = new Float64Array(n); let sw = 0; for (let a = 6; a < n; a++) sw += A[a].wt || 0;
+  for (let a = 0; a < n; a++) share[a] = (S.world || 1) * (a < 6 ? A[a].g : S.rowShare * (A[a].wt || 0) / (sw || 1));
+  for (let z = 0; z < NZ; z++) { const c = zcell[z]; if (c < 0) continue; const o = ca.owner[c]; if (o >= 0) { sum[o] += zpop[z]; cnt[o]++ } }
+  for (let z = 0; z < NZ; z++) { const c = zcell[z]; if (c < 0) continue; const o = ca.owner[c]; if (o < 0) { tone[z] = 0; continue }
+    const L = share[o] * ((1 - FLOOR) * zpop[z] / (sum[o] || 1) + FLOOR / cnt[o]); let t = clamp((Math.log10(L + 1e-12) - LO) / (HI - LO), 0, 1); tone[z] = zedge[z] ? t * .6 : t } }
+
+/* ---------- characters: chosen by the shape of the light in six zones, from the measured ink of each glyph ---------- */
+const FONT = 'ui-monospace,"SFMono-Regular",Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace';
+let atlasCv, cw = 8, ch = 16; // size of a character in device pixels
+function buildAtlas() { // 95 characters in regular weight, then the same in bold
+  const a = document.createElement('canvas'); a.width = cw * 16; a.height = ch * 12; const g = a.getContext('2d', { willReadFrequently: true });
+  g.font = `700 100px ${FONT}`; const fs = cw / (g.measureText('M').width / 100); g.textBaseline = 'alphabetic'; g.fillStyle = '#fff';
+  for (let b = 0; b < 2; b++) { g.font = `${b ? 700 : 400} ${fs}px ${FONT}`; const m = g.measureText('Hg'), asc = m.fontBoundingBoxAscent || fs * .93, desc = m.fontBoundingBoxDescent || fs * .24, base = Math.round((ch - (asc + desc)) / 2 + asc);
+    for (let k = 0; k < 95; k++) { const q = k + b * 95, x = q % 16 * cw, y = (q / 16 | 0) * ch; g.save(); g.beginPath(); g.rect(x, y, cw, ch); g.clip(); g.fillText(String.fromCharCode(k + 32), x, y + base); g.restore() } }
+  atlasCv = a }
+
+/* ---------- the words on the land ---------- */
+const ENT = GRID.countries.map(([id]) => ({ id })), SOV = ENT.push({ id: 'SOV' }) - 1; let recent = [], book = null;
+const lexOf = s => (s || '').split(' ').filter(Boolean).map(q => { const [w, c, p] = q.split(':'); return { w, c: +c, p: p ? p.split('.') : [] } });
+const byLen = L => { const o = []; for (const q of L) (o[q.w.length] = o[q.w.length] || []).push(q); return o };
+const REGS = {}; for (const k in BOOKWORDS.reg) { const L = lexOf(BOOKWORDS.reg[k].w); REGS[k] = { L, by: byLen(L), n: BOOKWORDS.reg[k].n } }
+const ALL = byLen(lexOf(BOOKWORDS.all));
+for (const e of ENT) { const b = BOOKWORDS.st[e.id]; if (!b) continue; e.on = true; e.name = b.name; e.n = b.n; e.reg = b.reg; e.L = lexOf(b.w); e.by = byLen(e.L); e.used = []; e.at = 0; e.letter = 0 }
+const TX = new Uint8Array(NCH), NM = new Uint8Array(NCH), entOf = new Int16Array(NCH).fill(-1); // the text, the letters of names, and whose land each character is
+const PLAIN = BOOKWORDS.st; let live = [], typedAt = new Set();
+function pick(e, room) { // a word that leaves either no room or room for another word
+  const fit = by => { const c = []; let s = 0; if (by) for (let l = 3; l < by.length; l++) { if (!by[l] || (l !== room && room - l < 4)) continue; for (const q of by[l]) if (!e.used.includes(q.w)) { s += q.c; c.push(q, s) } } if (!s) return null; let r = Math.random() * s; for (let i = 0; i < c.length; i += 2) if (c[i + 1] >= r) return c[i].w; return null };
+  return fit(e.by) || fit(REGS[e.reg] && REGS[e.reg].by) || fit(ALL) }
+function fill(e, n) { if (n < 3) { let s = ''; const nm = e.name.toLowerCase().replace(/[^a-z]/g, ''); while (s.length < n) s += nm[e.letter++ % nm.length]; return s }
+  for (let t = 0; t < 12; t++) { let s = ''; while (s.length < n) { const w = pick(e, n - s.length - (s ? 1 : 0)); if (!w) break; s += (s ? ' ' : '') + w; if (n - s.length < 4) break } if (s.length === n) { e.used.push(...s.split(' ')); const keep = Math.min(14, e.L.length >> 1); if (e.used.length > keep) e.used.splice(0, e.used.length - keep); return s } }
+  return fill(e, 2).padEnd(n, ' ') }
+function nextText(e, r) { // the text for one run of land: [characters, which belong to the name of the state]
+  if (!e.stream) { const nm = e.name.toLowerCase(), n = r.n; if (r !== e.home) return [fill(e, n), null]; let a = (n - nm.length) >> 1; if (a < 4) a = 0; const b = n - nm.length - a, s = (a ? fill(e, a - 1) + ' ' : '') + nm + (b >= 4 ? ' ' + fill(e, b - 1) : ' '.repeat(b)); return [s, [a, a + nm.length]] }
+  let s = '', hit = []; while (s.length < r.n) { const [w, h] = e.stream[e.at % e.stream.length], k = e.part || 0, left = r.n - s.length - (s && !k ? 1 : 0); if (left <= 0) { s = s.padEnd(r.n, ' '); break } const u = w.slice(k);
+    if (u.length > left && r.n >= 12 && !k) { s = s.padEnd(r.n, ' '); break } if (s && !k) s += ' '; const v = u.slice(0, left); if (h) hit.push(s.length, s.length + v.length); s += v; if (v.length < u.length) e.part = k + v.length; else { e.part = 0; e.at++ } }
+  return [s, hit] }
+const write = (r, k, s, hit) => { const c = r.c + k; TX[c] = s.charCodeAt(k); let h = 0; if (hit) for (let q = 0; q < hit.length; q += 2) if (k >= hit[q] && k < hit[q + 1]) h = 1; NM[c] = h };
+let laidFor = null; function layout(all) { // which state each character of land belongs to; run at the start of a level, in 1991, and when the text changes
+  const old = entOf.slice(), after = !!(ca.released), touched = new Set(); laidFor = after;
+  for (let c = 0; c < NCH; c++) { entOf[c] = -1; if (!landCh[c]) continue; const cx = c % MW, cy = (c / MW) | 0, v = {}; let best = -1, bn = 0; for (let k = 0; k < 6; k++) { const z = zcell[(cy * 3 + (k >> 1)) * ZW + cx * 2 + (k & 1)]; if (z < 0) continue; let e = GRID.cells[z]; if (!after && ca.owner[z] === 3) e = SOV; v[e] = (v[e] || 0) + 1; if (v[e] > bn) { bn = v[e]; best = e } } entOf[c] = best >= 0 && ENT[best].on ? best : -1; if (entOf[c] !== old[c]) { touched.add(old[c]); touched.add(entOf[c]) } }
+  for (const e of ENT) e.runs = []; for (let c = 0; c < NCH; c++) { const e = entOf[c]; if (e < 0) continue; const r = ENT[e].runs, l = r[r.length - 1]; if (l && l.c + l.n === c && c % MW) l.n++; else r.push({ c, n: 1 }) }
+  for (const e of ENT) for (const r of e.runs) if (r.n > 3 && (r.c + r.n) % MW && entOf[r.c + r.n] >= 0) { r.n--; TX[r.c + r.n] = 32; NM[r.c + r.n] = 0 }
+  live = ENT.filter((e, i) => { if (!e.runs.length) return false; e.size = e.runs.reduce((s, r) => s + r.n, 0); const long = Math.max(...e.runs.map(r => r.n)); const fits = e.runs.filter(r => r.n >= Math.min(long, e.name.length + 8)); e.home = long >= e.name.length ? fits[fits.length >> 1] : null;
+    if (all || touched.has(i) || e.fresh === undefined) { e.fresh = 1; e.ri = 0; e.buf = null; e.cur = -1; e.acc = 0; e.cps = clamp(e.size / 14, 7, 55); e.wait = Math.random() * 40; for (const r of e.runs) { const [s, h] = nextText(e, r); for (let k = 0; k < r.n; k++) write(r, k, s, h) } } return true }) }
+function typing(dt) { if (!!ca.released !== laidFor) layout(); if (RM) return; // each state is written over from its first line to its last, then rests
+  for (const e of live) { e.cur = -1; if (e.wait > 0) { e.wait -= dt; continue } e.acc += dt * e.cps; let r = e.runs[e.ri]; while (e.acc >= 1) { e.acc--; if (!e.buf) { e.buf = nextText(e, r); e.k = 0 } write(r, e.k, e.buf[0], e.buf[1]); e.k++; if (e.k >= r.n) { e.buf = null; if (++e.ri >= e.runs.length) { e.ri = 0; e.wait = 20 + Math.random() * 35; e.acc = 0; break } r = e.runs[e.ri] } } if (e.wait <= 0) e.cur = r.c + (e.buf ? e.k : 0) } }
+
+/* ---------- composing the text ---------- */
+let rows = 50, pad = 0, G = new Uint8Array(MW * 50), D = new Uint8Array(MW * 50 * 4);
+const rnd = new Float32Array(MW * GRID.H).map(() => Math.random()), glowW = 64, glowH = 25, glow = new Float32Array(glowW * glowH * 3), glowT = new Float32Array(glowW * glowH * 3), glow8 = new Uint8Array(glowW * glowH * 4);
+const DEM = [[78, 70, 70], [184, 164, 150], [255, 250, 244]], AUT = [[104, 26, 66], [204, 30, 92], [255, 104, 142]], NONE = [58, 58, 66], TRK = [205, 184, 255];
+const ramp = (R, t, o) => { const k = t < .5 ? 0 : 1, u = (t - k * .5) * 2, a = R[k], b = R[k + 1]; o[0] = a[0] + (b[0] - a[0]) * u; o[1] = a[1] + (b[1] - a[1]) * u; o[2] = a[2] + (b[2] - a[2]) * u };
+const col = [0, 0, 0];
+function put(x, y, g, c, a = 1) { y += pad; if (y < 0 || y >= rows) return; x = ((x % MW) + MW) % MW; const i = y * MW + x, o = i * 4; G[i] = g; D[o] = (c[0] * a) & 254; D[o + 1] = c[1] * a; D[o + 2] = c[2] * a; D[o + 3] = g + 95 }
+function compose(tt) {
+  const S = sim.S, dem = ca.dem, wat = ca.watched, trk = ca.track, own = ca.owner, home = ca.home; light();
+  const techF = Math.max(0, S.tech - .05) / .85, pw = []; for (let p = 0; p < 6; p++) pw[p] = clamp((S.A[p].c - .1) / .8, 0, 1) * techF; // powers: the engine's control, scaled by the technology
+  glowT.fill(0); const st = RM ? 0 : tt, curs = new Set(live.map(e => e.cur));
+  for (let ry = 0; ry < rows; ry++) { const cy = ry - pad, inMap = cy >= 0 && cy < MH;
+    for (let cx = 0; cx < MW; cx++) { const c = cy * MW + cx, i = ry * MW + cx, o = i * 4;
+      if (!inMap || !landCh[c]) { // sea: a slow swell, lit by the land near it
+        const u = cx / MW * 6.2832, v = Math.sin(u * 5 + cy * .95 - st * .3 + 2.6 * Math.sin(u * 2 + cy * .13 + st * .06) + 1.2 * Math.sin(u * 7 - cy * .29 - st * .11)), sw = .5 + .5 * Math.sin(u * 4 - cy * .17 + st * .05 + 1.7 * Math.sin(u * 3 + cy * .1));
+        const gi = (clamp(cy >> 1, 0, glowH - 1) * glowW + (cx >> 2)) * 3, b = v > 0 ? v * v * v * v * sw : 0, g = b > .5 ? 126 : b > .2 ? 45 : b > .09 ? 46 : 32, k = .25 + 1.1 * b;
+        G[i] = g; D[o] = Math.min(254, (24 + glow[gi] * 1.9) * k) & 254; D[o + 1] = Math.min(255, (44 + glow[gi + 1] * 1.9) * k); D[o + 2] = Math.min(255, (92 + glow[gi + 2] * 1.9) * k); D[o + 3] = g; continue }
+      let wD = 0, wA = 0, wW = 0, wN = 0, mx = 0, sm = 0, fl = 0, tr = 0; const en = entOf[c];
+      for (let k = 0; k < 6; k++) { const z = (cy * 3 + (k >> 1)) * ZW + cx * 2 + (k & 1), ce = zcell[z];
+        if (ce >= 0) { const t = tone[z], w = t + .02, ow = own[ce]; if (dem[ce]) wD += w; else wA += w;
+          if (ow >= 0 && ow < 6 ? rnd[ce] < pw[ow] : wat[ce]) wW += w; else wN += w; if (t > mx) mx = t; sm += t; if (flash[ce] > fl) fl = flash[ce]; if (trk[ce]) tr = 1 } }
+      if (en < 0) { G[i] = 46; D[o] = NONE[0] & 254; D[o + 1] = NONE[1]; D[o + 2] = NONE[2]; D[o + 3] = 46; continue }
+      const isD = wD > wA, base = TX[c]; const isW = wW > wN; let g = !isD && base >= 97 && base <= 122 ? base - 32 : base, b = clamp(mx * .8 + sm / 6 * .45, 0, 1); if (NM[c]) b = Math.max(b, .86); // case: the regime of this piece of land
+      ramp(isD ? DEM : AUT, b, col);
+      if (tr) { const u = .4 + .6 * b, m = isD ? 1 : .8; col[0] = TRK[0] * u * m; col[1] = TRK[1] * u * m; col[2] = TRK[2] * u }
+      const gk = (Math.min(glowH - 1, cy >> 1) * glowW + (cx >> 2)) * 3, gm = mx * mx; glowT[gk] += col[0] * gm; glowT[gk + 1] += col[1] * gm; glowT[gk + 2] += col[2] * gm;
+      if (fl > 0) { const f = fl * .9; col[0] += (255 - col[0]) * f; col[1] += (236 - col[1]) * f; col[2] += (39 - col[2]) * f; }
+      if (curs.has(c)) { g = 95; col[0] = col[1] = col[2] = 255 }
+      G[i] = g; D[o] = (col[0] & 254) | (isW ? 1 : 0); D[o + 1] = col[1]; D[o + 2] = col[2]; D[o + 3] = b > .5 ? g + 95 : g } } // the last bit of red marks watched land
+  // light on the sea and behind the characters: the same colours, blurred
+  for (let k = 0; k < glowT.length; k++) glowT[k] /= 8;
+  for (let pass = 0; pass < 2; pass++) { for (let y = 0; y < glowH; y++) for (let x = 0; x < glowW; x++) for (let q = 0; q < 3; q++) { const f = (xx, yy) => yy < 0 || yy >= glowH ? 0 : glowT[(yy * glowW + (xx + glowW) % glowW) * 3 + q]; glow[(y * glowW + x) * 3 + q] = f(x, y) * .36 + (f(x - 1, y) + f(x + 1, y) + f(x, y - 1) + f(x, y + 1)) * .12 + (f(x - 1, y - 1) + f(x + 1, y + 1) + f(x - 1, y + 1) + f(x + 1, y - 1)) * .04 } if (!pass) glowT.set(glow) }
+  for (let k = 0; k < glowW * glowH; k++) { glow8[k * 4] = Math.min(255, glow[k * 3]); glow8[k * 4 + 1] = Math.min(255, glow[k * 3 + 1]); glow8[k * 4 + 2] = Math.min(255, glow[k * 3 + 2]); glow8[k * 4 + 3] = 255 }
+  // ants: an arrow for the way they face, trailing the letters of the power that sent them
+  for (const t of ca.ants) { if (t.cell < 0) continue; const p = PCOL[t.p], n = t.trail.length; for (let k = 0; k < n - 1; k++) { const ci = t.trail[k]; put(ci % MW, (ci / MW | 0) >> 1, PCODE[t.p].charCodeAt((ci % MW) & 1), p, .3 + .65 * k / n) } }
+  for (const t of ca.ants) if (t.cell >= 0) put(t.cell % MW, (t.cell / MW | 0) >> 1, [94, 62, 118, 60][t.dir], t.op ? [255, 236, 39] : [255, 255, 255]);
+  if (over) banner('GAME OVER');
+}
+const L5 = { G: ['.###', '#...', '#.##', '#..#', '.###'], A: ['.##.', '#..#', '####', '#..#', '#..#'], M: ['#...#', '##.##', '#.#.#', '#...#', '#...#'], E: ['####', '#...', '###.', '#...', '####'], O: ['.##.', '#..#', '#..#', '#..#', '.##.'], V: ['#...#', '#...#', '#...#', '.#.#.', '..#..'], R: ['###.', '#..#', '###.', '#.#.', '#..#'], ' ': ['..', '..', '..', '..', '..'] };
+function banner(s) { const sc = cols >= 150 ? 2 : 1; let w = 0; for (const q of s) w += (L5[q][0].length + 1) * sc; const x0 = Math.round(scroll / cw + cols / 2 - w / 2), y0 = Math.round((vy + ov.height / 2) / ch) - pad - 3; for (let y = -1; y < 6; y++) for (let x = -2; x < w + 1; x++) put(x0 + x, y0 + y, 32, [0, 0, 0]); let x = x0; for (const q of s) { L5[q].forEach((r, y) => { for (let k = 0; k < r.length; k++) if (r[k] === '#') for (let e = 0; e < sc; e++) put(x + k * sc + e, y0 + y, 35, [255, 236, 39]) }); x += (L5[q][0].length + 1) * sc } }
+
+/* ---------- drawing the characters: WebGL, or plain canvas text where it is missing ---------- */
+const glCv = $('gl'), ov = $('ov'), oc = ov.getContext('2d'); let gl = null, prog, uni = {}, tex = {}, c2 = null, cols = 256, scroll = 0, vy = 0, vmax = 0, zoom = false, pan = false, dpr = 1;
+function initGL() { gl = glCv.getContext('webgl', { alpha: false, antialias: false }); if (!gl) { c2 = glCv.getContext('2d'); return }
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o };
+  prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `precision highp float;uniform sampler2D uD,uA,uG;uniform vec2 uC,uN;uniform float uH,uS,uP,uV;
+void main(){vec2 q=vec2(gl_FragCoord.x-.5+uS,uH-gl_FragCoord.y+uV);q=floor(q+.01);vec2 c=floor(q/uC),f=q-c*uC;float cx=mod(c.x,uN.x);
+vec4 d=texture2D(uD,(vec2(cx,c.y)+.5)/uN);float g=floor(d.a*255.+.5)-32.;vec2 a=vec2(mod(g,16.),floor(g/16.));float k=texture2D(uA,(a*uC+f+.5)/(uC*vec2(16.,12.))).r;
+vec2 w=vec2(mod(q.x/uC.x,uN.x)/uN.x,(q.y/uC.y-uP)/50.);vec3 b=texture2D(uG,w).rgb*step(0.,w.y)*step(w.y,1.);float w1=mod(floor(d.r*255.+.5),2.);gl_FragColor=vec4(mix(d.rgb*.42*w1+b*.2*(1.-w1),mix(d.rgb,vec3(1.),.42*w1),k),1.);}`));
+  gl.linkProgram(prog); gl.useProgram(prog); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const l = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+  for (const n of ['uD', 'uA', 'uG', 'uC', 'uN', 'uH', 'uS', 'uP', 'uV']) uni[n] = gl.getUniformLocation(prog, n);
+  ['uD', 'uA', 'uG'].forEach((n, i) => { tex[n] = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[n]); const lin = n === 'uG' ? gl.LINEAR : gl.NEAREST; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, lin); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, lin); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.uniform1i(uni[n], i) });
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false) }
+glCv.addEventListener('webglcontextlost', e => { e.preventDefault() }); glCv.addEventListener('webglcontextrestored', () => { initGL(); fit(true) });
+function sendAtlas() { if (!gl) return; const g = atlasCv.getContext('2d').getImageData(0, 0, atlasCv.width, atlasCv.height).data, n = g.length / 4, r = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { r[i * 4] = g[i * 4 + 3]; r[i * 4 + 3] = 255 } gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, atlasCv.width, atlasCv.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, r) }
+function paint() {
+  const sp = Math.round(scroll);
+  if (gl) { if (gl.isContextLost()) return; gl.viewport(0, 0, glCv.width, glCv.height); gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, MW, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, D); gl.activeTexture(gl.TEXTURE2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, glowW, glowH, 0, gl.RGBA, gl.UNSIGNED_BYTE, glow8);
+    gl.uniform2f(uni.uC, cw, ch); gl.uniform2f(uni.uN, MW, rows); gl.uniform1f(uni.uH, glCv.height); gl.uniform1f(uni.uS, ((sp % (MW * cw)) + MW * cw) % (MW * cw)); gl.uniform1f(uni.uP, pad); gl.uniform1f(uni.uV, Math.round(vy)); gl.drawArrays(gl.TRIANGLES, 0, 3) }
+  else { c2.fillStyle = '#000'; c2.fillRect(0, 0, glCv.width, glCv.height); c2.font = `700 ${cw / .6}px ${FONT}`; c2.textBaseline = 'middle'; const c0 = Math.floor(sp / cw); for (let y = 0; y < rows; y++) for (let k = 0; k <= cols; k++) { const i = y * MW + (((c0 + k) % MW) + MW) % MW; const w1 = D[i * 4] & 1, q = [D[i * 4], D[i * 4 + 1], D[i * 4 + 2]]; if (w1) { c2.fillStyle = css(q.map(v => v * .42)); c2.fillRect((c0 + k) * cw - sp, y * ch - Math.round(vy), cw, ch) } if (G[i] === 32) continue; c2.fillStyle = css(w1 ? q.map(v => v + (255 - v) * .42) : q); c2.fillText(String.fromCharCode(G[i]), (c0 + k) * cw - sp, (y + .5) * ch - Math.round(vy)) } }
+}
+/* labels, in type large enough to read */
+const PL = { 0: [34, 31], 1: [117, 27], 2: [237, 34], 3: [188, 15], 4: [223, 43], 5: [173, 49] };
+function labels(dt) {
+  const w = ov.width, fs = Math.round(clamp(ch * .95, 10.5 * dpr, 20 * dpr)); oc.clearRect(0, 0, w, ov.height); oc.font = `700 ${fs}px ${FONT}`; oc.textBaseline = 'middle'; oc.textAlign = 'center'; const wrap = MW * cw, taken = [];
+  const draw = (s, mx, my, c, a) => { const tw = oc.measureText(s).width; let x = (((mx * cw - scroll) % wrap) + wrap) % wrap; for (const X of [x, x - wrap, x + wrap]) { if (X < -tw / 2 || X > w + tw / 2) continue; const xx = clamp(X, tw / 2 + 4, Math.max(tw / 2 + 4, w - tw / 2 - 4)); const yy = my * cw + pad * ch - vy; if (vmax && (yy < 0 || yy > ov.height)) return; let y = clamp(yy, fs, ov.height - fs); if (Math.abs(xx - X) > tw * .6) continue; let tries = 0; while (tries++ < 5 && taken.some(b => Math.abs(b[0] - xx) < (b[2] + tw) / 2 + fs * .5 && Math.abs(b[1] - y) < fs * 1.2)) y += fs * 1.25; if (tries > 5) break; taken.push([xx, y, tw]); oc.globalAlpha = a; oc.fillStyle = 'rgba(0,0,0,.78)'; oc.fillRect(Math.round(xx - tw / 2 - fs * .2), Math.round(y - fs * .6), Math.round(tw + fs * .4), Math.round(fs * 1.15)); oc.fillStyle = c; oc.fillText(s, Math.round(xx), Math.round(y)); break } oc.globalAlpha = 1 };
+  for (let p = 0; p < 6; p++) draw(PCODE[p], PL[p][0], PL[p][1], css(PCOL[p]), 1);
+  if (over) popups = [];
+  popups = popups.filter(q => (q.age += dt) < (q.op ? 4 : 2.6)); for (const q of [...popups].reverse()) draw(q.text, q.x, q.y - 4 - q.age * 1.6 - (q.op ? 3 : 0), q.op ? '#ffec27' : q.dir > 0 ? '#fff1e8' : '#ff77a8', clamp((q.op ? 4 : 2.6) - q.age, 0, 1));
+}
+
+/* ---------- the year, the order and the timelines ---------- */
+let hudKey = ''; function hud() {
+  const S = sim.S, y = Math.floor(S.t), [nd, n] = countDem(), short = stage.classList.contains('short'), chars = clamp(Math.floor($('ord').clientWidth / hudCh) - 3 - (short ? 44 : 0), 10, 240), o = Math.round(S.O * 100), key = [y, o, nd, n, chars, S.side].join(); if (key === hudKey) return; hudKey = key;
+  $('yr').textContent = y; const k = Math.round(S.O * chars), mid = chars >> 1; const ob = $('ob'); ob.textContent = '['; const add = (t, s) => { const e = document.createElement(t); e.textContent = s; ob.append(e) };
+  const seg = (a, b) => { if (b <= a) return; const d = clamp(k, a, b); if (d > a) ob.append('@'.repeat(d - a)); if (b > d) add('u', 'X'.repeat(b - d)) }; seg(0, mid); add('i', '|'); seg(mid, chars); ob.append(']');
+  const room = short ? 40 : ($('ord').clientWidth) / (hudCh * (innerWidth <= 600 ? 12 : 13) / 14) - 1, side = S.side > 0 ? 'democratic' : 'autocratic', T = Math.floor(S.T);
+  $('ot').textContent = [`Order ${o}%, ${side} for ${T} year${T === 1 ? '' : 's'}. ${nd} of ${n} states democratic`, `Order ${o}%. ${nd} of ${n} states democratic`, `Order ${o}%. ${nd}/${n} democratic`].find(t => t.length <= room) || `Order ${o}%` }
+let hudCh = 8.4;
+const tl = $('tl'), tc = tl.getContext('2d'); let tlW = 0, tlH = 54; const tlx = y => 14 + (y - 1950) / 110 * (tlW - 28);
+function timeline() {
+  const S = sim.S, h = tlH, y1 = h * .34, y2 = h * .74, fs = Math.min(15, h * .3); tc.setTransform(dpr, 0, 0, dpr, 0, 0); tc.clearRect(0, 0, tlW, h); tc.font = `700 ${fs}px ${FONT}`; tc.textAlign = 'center'; tc.textBaseline = 'middle';
+  const step = fs * .6, xn = tlx(S.t), mk = [[], []], cap = 'US covert operations', cx0 = tlx(1991) + 4, cx1 = cx0 + cap.length * 6.8 + 8, capOn = h > 48 && cx1 < tlW; for (const k of E.DECK) mk[k.op ? 1 : 0].push(tlx(sim.yr(k.id)));
+  for (let x = 14; x <= tlW - 14; x += step) { if (!mk[0].some(m => Math.abs(m - x) < step * .8)) { tc.fillStyle = x < xn ? '#ffec27' : '#45434f'; tc.fillText(x < xn ? '=' : '-', x, y1) } if (!mk[1].some(m => Math.abs(m - x) < step * .8) && !(capOn && x > cx0 - step && x < cx1)) { tc.fillStyle = '#34323d'; tc.fillText('-', x, y2) } }
+  tc.fillStyle = '#9a9ba6'; tc.fillText(':', tlx(E.PRESENT), y1 - fs * .7);
+  for (const k of E.DECK) { const m = sim.mode(k.id), x = tlx(sim.yr(k.id)), fired = sim.fired.has(k.id), y = k.op ? y2 : y1; let g = '|', c;
+    if (k.op) { c = m === 'off' ? '#ffffff' : fired ? '#1d6096' : '#29adff'; if (m === 'off') g = 'x' } else if (k.ev && m === 'off') { g = '.'; c = '#9a9ba6' } else { c = m === 'off' ? '#ffffff' : m === 'flip' ? '#ff2040' : fired ? '#ffa300' : '#fff1e8'; g = m === 'off' ? 'x' : m === 'flip' ? '!' : '|' }
+    tc.fillStyle = c; tc.fillText(g, x, y) }
+  tc.fillStyle = '#fff'; tc.fillText('v', xn, y1 - fs * .95); tc.fillRect(Math.round(xn), y1 - fs * .5, 1, y2 - y1 + fs);
+  if (h > 48) { const f2 = 11; tc.font = `400 ${f2}px ${FONT}`; tc.fillStyle = '#7d7b88'; tc.textAlign = 'left'; tc.fillText(tlW > 600 ? '1950  events' : '1950', 10, 7); tc.textAlign = 'right'; tc.fillText('2060', tlW - 10, 7); tc.textAlign = 'left'; if (capOn) { tc.fillStyle = '#3a8fc0'; tc.fillText(cap, cx0, y2) } } }
+tl.addEventListener('click', ev => { if (over) return; const r = tl.getBoundingClientRect(), x = ev.clientX - r.left, opRow = ev.clientY - r.top > tlH * .54, S = sim.S; let best = null, bd = 16;
+  for (const k of E.DECK) { if (!!k.op !== opRow) continue; const yr = sim.yr(k.id); if (yr <= S.t + .2 || sim.fired.has(k.id)) continue; const d = Math.abs(tlx(yr) - x); if (d < bd) { bd = d; best = k } }
+  if (!best) return; const cyc = best.ev ? (best.alt ? ['off', 'on', 'flip'] : ['off', 'on']) : (best.alt ? ['on', 'off', 'flip'] : ['on', 'off']), m = cyc[(cyc.indexOf(sim.mode(best.id)) + 1) % cyc.length]; sim.states[best.id] = m;
+  mine = mine.filter(q => !q.startsWith(best.label)); if (m !== (best.ev ? 'off' : 'on')) mine.push(best.label + (m === 'off' ? ' (off)' : m === 'flip' ? ' (instead: ' + best.alt + ')' : ''));
+  say('You changed: ' + best.label + ' - ' + (m === 'off' ? 'off' : m === 'flip' ? 'instead, ' + best.alt : best.ev ? 'on' : 'as it happened'), 'you'); showLevel() });
+
+/* ---------- the panels: an index of the words, or, with the book open, the lines in which it mentions the state ---------- */
+let panes = [], codeOn = false; const HOLD = 11, POWERS = ['CHN', 'USA', 'RUS', 'IND', 'JPN', 'GBR', 'DEU', 'FRA'].map(id => ENT.findIndex(e => e.id === id)), RANK = ENT.filter(e => e.on && e.n > 1 && !POWERS.includes(ENT.indexOf(e))).sort((a, b) => b.n - a.n);
+function makePanes(n) { const box = $('code'); box.textContent = ''; panes = []; for (let i = 0; i < n; i++) { const el = document.createElement('div'); el.className = 'pane'; el.innerHTML = '<header><b></b><span></span></header><div class="src"></div>'; box.append(el); panes.push({ t: el.querySelector('b'), c: el.querySelector('header span'), s: el.querySelector('.src'), e: null, top: -1, age: HOLD, turn: i * 3 }) } }
+const span = (cls, t) => { const q = document.createElement('span'); q.className = cls; q.textContent = t; return q }, lineOf = (...a) => { const l = span('ln', ''); l.append(...a); return l };
+function indexPanes(dt) { if (!codeOn) return; const shown = panes.map(p => p.e);
+  panes.forEach((p, i) => { p.age += dt; const lines = Math.max(3, Math.floor(p.s.clientHeight / 16)), chars = Math.floor((p.s.clientWidth - 20) / (hudCh * 11.5 / 14));
+    if (p.age >= HOLD) { p.age = 0; p.top = -1; if (i === 0) { p.e = ENT[POWERS[p.turn++ % POWERS.length]]; if (p.e.id === 'RUS' && !ca.released) p.e = ENT[SOV] } else p.e = recent.find(e => !shown.includes(e)) || RANK[(p.turn++ + i * 7) % RANK.length]; shown[i] = p.e; recent = recent.filter(e => e !== p.e) }
+    const e = p.e, own = e.n > 0, L = own ? e.L : REGS[e.reg].L; const top = book ? Math.floor(p.age / 2.2) : 0; if (top === p.top) return; p.top = top;
+    p.t.textContent = e.name; p.c.textContent = own ? `${e.n.toLocaleString('en-NZ')} of ${(book ? book.length : BOOKWORDS.sentences).toLocaleString('en-NZ')} sentences` : `not in the book (words: ${e.reg})`; p.s.textContent = '';
+    if (book && e.sents.length) { const mid = Math.floor((chars - 5) * .42); const N = e.sents.length, few = N <= lines; for (let k = 0; k < Math.min(lines, N); k++) { const o = e.sents[few ? k : ((e.from || 0) + top + k) % N]; p.s.append(lineOf(span('c', String(o.p).padStart(4) + ' '), o.l.slice(-mid).padStart(mid), span('k', o.k), o.r.slice(0, chars - 5 - mid - o.k.length))) } if (p.age < .1) e.from = (e.from || 0) + 5 }
+    else { const wmax = 16, bar = Math.max(6, Math.min(28, chars - wmax - 26)), m = L[0] ? L[0].c : 1; for (const q of L.slice(0, lines)) p.s.append(lineOf(span('w', q.w.slice(0, wmax - 1).padEnd(wmax)), span('b', '#'.repeat(Math.max(1, Math.round(q.c / m * bar))).padEnd(bar + 1)), span('n', String(q.c).padStart(4)), span('c', '  p.' + q.p.join(', ')))) } }) }
+
+/* ---------- the reader's own copy of the book: read here, in the browser, and kept only in this browser ---------- */
+const bookSay = t => { $('bookSay').textContent = t }, KEEP = 'ogden-book-text';
+function openText(raw, keep) { const S = BOOK.parse(raw); if (S.length < 300 || !/authoritarian century/i.test(raw)) { bookSay('I could not find the text of The Authoritarian Century in that file.'); return false }
+  book = S; const refer = e => BOOK.REFER[e.id] || e.name, regS = {};
+  const toStream = (ss, words) => { const r = words && BOOK.rx(words); const out = []; for (const o of ss) { const t = o.t; let hits = []; if (r) { const g = new RegExp(r.source, 'g'); let m; while ((m = g.exec(t))) hits.push([m.index, m.index + m[0].length]) } let i = 0; for (const w of t.split(' ')) { const f = BOOK.fold(w).toLowerCase(); if (f) out.push([f, hits.some(h => i < h[1] && i + w.length > h[0]) ? 1 : 0]); i += w.length + 1 } } return out };
+  for (const k in REGS) regS[k] = BOOK.about(S, BOOK.REGION[k]);
+  for (const e of ENT) { if (!e.on) continue; const ss = BOOK.about(S, refer(e)); e.n = ss.length; e.at = 0; e.part = 0; e.from = 0; const src = ss.length ? ss : regS[e.reg] && regS[e.reg].length ? regS[e.reg] : S; e.stream = toStream(src, ss.length ? refer(e) : null); if (!ss.length) e.at = Math.floor(Math.random() * e.stream.length); const r = BOOK.rx(refer(e)); e.sents = ss.map(o => { const m = r.exec(o.t); return { p: o.p, l: BOOK.fold(o.t.slice(0, m.index)), k: BOOK.fold(m[0]), r: BOOK.fold(o.t.slice(m.index + m[0].length)) } }) }
+  layout(true); for (const p of panes) p.age = HOLD; $('forget').hidden = false; $('op').textContent = 'Close the book'; bookSay(`The map is now written with ${S.length.toLocaleString('en-NZ')} sentences from your copy.`); if (keep) { try { localStorage.setItem(KEEP, raw) } catch (e) { } } return true }
+function closeBook() { book = null; try { localStorage.removeItem(KEEP) } catch (e) { } for (const e of ENT) if (e.on) { e.stream = null; e.sents = null; e.n = PLAIN[e.id].n } layout(true); for (const p of panes) p.age = HOLD; $('forget').hidden = true; $('op').textContent = 'Open the book'; bookSay('The map is written with single words again.') }
+const script = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error('load')); document.head.append(s) }), CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+async function pdfText(file) { if (!window.pdfjsLib) { await script(CDN + 'pdf.min.js'); await script(CDN + 'pdf.worker.min.js') } const doc = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise; let raw = '', last = 0;
+  for (let n = 1; n <= doc.numPages; n++) { if (n % 10 === 1) bookSay(`Reading page ${n} of ${doc.numPages}`); const tc = await (await doc.getPage(n)).getTextContent(); let L = [], cur = '', y = null; for (const it of tc.items) { if (y !== null && Math.abs(it.transform[5] - y) > 2 && cur) { L.push(cur.trim()); cur = '' } cur += it.str; y = it.transform[5]; if (it.hasEOL) { L.push(cur.trim()); cur = ''; y = null } } if (cur) L.push(cur.trim()); L = L.filter(Boolean);
+    let num = 0; const head = /^(?:(\d{1,3})\s+)?([A-Z][A-Z ,:\u2019'\-\u2013]{5,})(?:\s+(\d{1,3}))?$/, take = i => { const l = L[i]; if (l === undefined) return; const m = head.exec(l); if (m && (m[1] || m[3])) { num = +(m[1] || m[3]); L[i] = '' } else if (/^\d{1,3}$/.test(l)) { num = +l; L[i] = ''; for (const j of [i - 1, i + 1]) if (L[j] && head.test(L[j]) && (j < 2 || j > L.length - 3)) L[j] = '' } }; for (const i of [0, 1, L.length - 1, L.length - 2]) if (!num) take(i);
+    L = L.filter(Boolean); if (/^\d$/.test(L[0]) || /^Conclusion:?$/.test(L[0])) L.splice(0, 2); if (num && (num === last + 1 || !last || num > last && num < last + 6)) { last = num; raw += '\n\nPAGE\n' + num + '\n' + L.join('\n') } else raw += '\n\n' + L.join('\n') }
+  return raw }
+async function openFile(f) { if (!f) return; bookSay('Reading the file'); $('op').textContent = 'Reading'; try { const raw = /pdf/i.test(f.type) || /\.pdf$/i.test(f.name) ? await pdfText(f) : await f.text(); if (!openText(raw, true)) $('op').textContent = book ? 'Close the book' : 'Open the book' } catch (e) { $('op').textContent = book ? 'Close the book' : 'Open the book'; bookSay(e && e.message === 'load' ? 'The program that reads PDFs could not be fetched. A text file works without a connection.' : 'That file could not be read.') } }
+$('file').addEventListener('change', e => { openFile(e.target.files[0]); e.target.value = '' }); $('open').addEventListener('click', () => $('file').click()); $('op').addEventListener('click', () => book ? closeBook() : $('file').click()); $('forget').addEventListener('click', closeBook);
+addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); openFile(e.dataTransfer.files[0]) });
+function quoteFor(label, pg) { // with the book open: the sentence on the event's page that shares most words with the event
+  if (!book || !pg || !/^p\./.test(pg)) return null; const ps = new Set(); for (const m of String(pg).matchAll(/(\d+)(?:-(\d+))?/g)) for (let k = +m[1]; k <= Math.min(+(m[2] || m[1]), +m[1] + 8); k++) ps.add(k); const ws = (label.toLowerCase().match(/[a-z]{4,}/g) || []); let b = null, bs = 0;
+  for (const o of book) { if (!ps.has(o.p) || o.t.length > 330) continue; const t = o.t.toLowerCase(); let s = 0; for (const w of ws) if (t.includes(w.slice(0, 7))) s++; if (s > bs) { bs = s; b = o } } return b && bs > 1 ? `Ogden p.${b.p}: ${b.t}` : null }
+{ const B = BOOKWORDS.st, no = Object.values(B).filter(q => !q.n).length, f = n => n.toLocaleString('en-NZ'); $('nCHN').textContent = f(B.CHN.n); $('nUSA').textContent = f(B.USA.n); $('nS').textContent = f(BOOKWORDS.sentences); $('nNo').textContent = f(no) }
+
+/* ---------- input ---------- */
+let drag = null, idle = 9;
+glCv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, s: scroll, v: vy, moved: false }; if (pan) glCv.setPointerCapture(e.pointerId) });
+glCv.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 8 || (vmax && Math.abs(e.clientY - drag.y) > 8)) drag.moved = true; if (pan && drag.moved) { scroll = drag.s - dx * dpr; vy = clamp(drag.v - (e.clientY - drag.y) * dpr, 0, vmax); idle = 0 } });
+glCv.addEventListener('pointercancel', () => { drag = null });
+glCv.addEventListener('pointerup', e => { const d = drag; drag = null; if (!d || d.moved || Math.abs(e.clientY - d.y) > 8 || over) return; const r = glCv.getBoundingClientRect(), S = sim.S;
+  const gx = ((Math.floor(((e.clientX - r.left) * dpr + Math.round(scroll)) / cw) % MW) + MW) % MW, gy = Math.floor(((e.clientY - r.top) * dpr + Math.round(vy)) / cw) - pad * 2; if (gy < 0 || gy >= GRID.H) return;
+  let i0 = gy * MW + gx; if (ca.home[i0] < 0) { let b = -1, bd = 9; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const yy = gy + j; if (yy < 0 || yy >= GRID.H) continue; const q = yy * MW + (gx + i + MW) % MW, w = i * i + j * j; if (ca.home[q] >= 0 && w < bd) { bd = w; b = q } } if (b < 0) { say('Sea. Tap land to perturb it', 'you'); return } i0 = b }
+  const X = i0 % MW, Y = (i0 / MW) | 0, to = ca.dem[i0] ^ 1; let n = 0;
+  for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const xx = (X + dx + MW) % MW, yy = Y + dy; if (yy < 0 || yy >= GRID.H) continue; const i = yy * MW + xx; if (ca.home[i] >= 0 && ca.owner[i] >= 6) { ca.dem[i] = to; flash[i] = 1; n++ } }
+  const own = ca.owner[i0], nm = own >= 6 ? NAMEOF(S.A[own].id)[0] : E.PNAME[own];
+  if (!n) say(nm + ' is a power: its politics come from the record, not from the map', 'you');
+  else { say(`You flipped ${n} cells in ${nm} to ${to ? 'democratic' : 'autocratic'}`, 'you'); if (!mine.includes('cells flipped on the map')) { mine.push('cells flipped on the map'); showLevel() } } });
+function asText() { const [nd, n] = countDem(), S = sim.S, keep = [G, D, rows, pad]; rows = 50; pad = 0; G = new Uint8Array(NCH); D = new Uint8Array(NCH * 4); compose(performance.now() / 1000); const T = G; [G, D, rows, pad] = keep; const L = [`Authoritarian Century, ${Math.floor(S.t)}. Order ${Math.round(S.O * 100)}%. ${nd} of ${n} states democratic. Level ${level + 1}: ${$('lvlT').textContent}`]; for (let y = 0; y < 50; y++) { let s = ''; for (let x = 0; x < MW; x++) s += String.fromCharCode(T[y * MW + x]); L.push(s.trimEnd()) } return L.join('\n') }
+$('copy').addEventListener('click', () => { const s = asText(); navigator.clipboard.writeText(s).then(() => { $('copied').textContent = `Copied the map of ${Math.floor(sim.S.t)}.` }, () => { $('copied').textContent = 'The browser did not allow copying.' }) });
+
+/* ---------- fitting the screen ---------- */
+const stage = $('stage'), mapEl = $('map'); let fitKey = '', wasPan = false;
+function fit(force) {
+  const W = stage.clientWidth, H = stage.clientHeight - $('bar').offsetHeight; dpr = Math.min(3, window.devicePixelRatio || 1); if (!W || !H) return;
+  const hudH = 58, f0 = Math.floor(W * dpr / MW), full = Math.max(2, (f0 + 1) * MW <= W * dpr * 1.06 ? f0 + 1 : f0); let c = full, short = false, rowsN = 50, padN = 0, mh; tlH = 56;
+  const fullH = 50 * 2 * full / dpr;
+  if (fullH < H * .38) { c = Math.max(full, Math.floor((H - hudH - tlH) * dpr / 100)); pan = true } else pan = false; // a tall screen: larger characters, and the world turns
+  mh = 50 * 2 * c / dpr;
+  if (mh + hudH + tlH > H) { short = true; tlH = 38; c = Math.max(2, Math.min(full, Math.ceil(H * dpr / 100))); rowsN = Math.max(8, Math.ceil(H * dpr / (2 * c))); padN = rowsN >= 50 ? (rowsN - 50) >> 1 : Math.max(-3, rowsN - 50); mh = H }
+  else { const left = H - mh - hudH - tlH; if (left < 90) { const add = Math.floor(left * dpr / (2 * c)); rowsN += add; padN = add >> 1; mh = rowsN * 2 * c / dpr } codeOn = left >= 90 }
+  if (short) codeOn = false;
+  if (zoom) { c = Math.max(Math.round(6.5 * dpr), Math.round(c * 1.8)); pan = true; padN = 0; rowsN = Math.max(50, Math.ceil(mh * dpr / (2 * c))) } // larger text: drag to move
+  const key = [W, H, dpr, c, rowsN, padN, short, pan, zoom, codeOn].join(); if (key === fitKey && !force) return; const was = fitKey ? [(scroll + glCv.width / 2) / cw, (vy + glCv.height / 2) / ch - pad, wasPan] : null; fitKey = key; wasPan = pan;
+  stage.classList.toggle('short', short); stage.classList.toggle('pan', pan); stage.classList.toggle('zoom', zoom); $('code').style.display = codeOn ? 'flex' : 'none';
+  cw = c; ch = 2 * c; rows = rowsN; pad = padN; G = new Uint8Array(MW * rows); D = new Uint8Array(MW * rows * 4); const pw = Math.round(W * dpr), ph = Math.min(rows * ch, Math.round(mh * dpr)); cols = Math.ceil(pw / cw);
+  for (const k of [glCv, ov]) { k.width = pw; k.height = ph; k.style.width = pw / dpr + 'px'; k.style.height = ph / dpr + 'px' } mapEl.style.height = ph / dpr + 'px';
+  vmax = Math.max(0, rows * ch - ph); { const [mx, my] = was && was[2] ? was : [pan ? 142 : 128, 19]; scroll = pan ? Math.round(mx * cw - pw / 2) : -Math.floor((pw - MW * cw) / 2); vy = clamp((my + pad) * ch - ph / 2, 0, vmax) } // keep the same place in view
+  tlW = W; tl.width = pw; tl.height = Math.round(tlH * dpr); tl.style.height = tlH + 'px'; tl.style.top = short ? H - tlH + 'px' : '';
+  buildAtlas(); sendAtlas(); if (codeOn) makePanes(clamp(Math.floor(W / 400), 1, 4)); hudKey = ''; tickPx = parseFloat(getComputedStyle(tick).fontSize);
+  oc.font = `700 ${14}px ${FONT}`; hudCh = oc.measureText('M').width }
+initGL(); const fitObs = new ResizeObserver(() => fit()); fitObs.observe(stage);
+$('zm').addEventListener('click', () => { zoom = !zoom; $('zm').textContent = zoom ? '\u2013' : '+'; $('zm').ariaLabel = $('zm').title = zoom ? 'Whole map' : 'Larger text'; fit() });
+const fsb = $('fs');
+if (document.fullscreenEnabled) { fsb.hidden = false;
+  fsb.addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else document.documentElement.requestFullscreen().catch(() => {}) });
+  document.addEventListener('fullscreenchange', () => { fsb.textContent = document.fullscreenElement ? 'Exit' : 'Full screen' }) }
+let last = performance.now(), drawn = 0;
+function show(now, dt) { compose(now / 1000); paint(); labels(dt); hud(); timeline(); indexPanes(dt) }
+function frame(now) { const dt = Math.min(.1, (now - last) / 1000); last = now; advance(dt); typing(dt); trackCross(); ticker(dt); idle += dt;
+  if (pan && !RM && !drag && idle > 4) scroll += dt * MW * cw / 240; // one turn in four minutes, so that words can be read
+  if (now - drawn > 30) { show(now, Math.min(.2, (now - drawn) / 1000)); drawn = now }
+  if (over && now - over > 14000) { level++; crossT = null; wasAbove = false; logIdx = 0; startLevel() }
+  requestAnimationFrame(frame) }
+startLevel(); fit(); try { const t = localStorage.getItem(KEEP); if (t) openText(t, false) } catch (e) { }
+requestAnimationFrame(frame);
+window.__game = { to: y => { while (sim.S.t < y - 1e-6) { advance(.25) } }, get S() { return sim.S }, text: asText, scroll: v => { scroll = v * cw }, ENT, openText, closeBook, get book() { return book }, pdfText, bench: () => { const t = performance.now(); for (let i = 0; i < 20; i++) compose(i); return (performance.now() - t) / 20 } };
+}
+</script>
+</body>
+</html>

@@ -14,3 +14,7 @@ A = S / "game-ascii"  # engine.js and ca.js here are made from version 2's by to
 a = lambda n: (A / n).read_text(encoding="utf-8")
 P.joinpath("game-ascii.html").write_text(a("template.html").replace("/*__DATA__*/", r("record_data.js")).replace("/*__GRID__*/", r("grid_data.js")).replace("/*__LIGHTS__*/", a("lights_data.js")).replace("/*__ENGINE__*/", a("engine.js")).replace("/*__CA__*/", a("ca.js")), encoding="utf-8")
 print("built play/game-ascii.html")
+B = S / "game-book"  # version 2's automaton, the ASCII version's engine and brightness, and the index of words made by tools/bookwords.js
+b = lambda n: (B / n).read_text(encoding="utf-8")
+P.joinpath("game-book.html").write_text(b("template.html").replace("/*__DATA__*/", r("record_data.js")).replace("/*__GRID__*/", r("grid_data.js")).replace("/*__LIGHTS__*/", a("lights_data.js")).replace("/*__WORDS__*/", b("words_data.js")).replace("/*__BOOK__*/", b("book.js")).replace("/*__ENGINE__*/", a("engine.js")).replace("/*__CA__*/", (S / "game-v2" / "ca.js").read_text(encoding="utf-8")), encoding="utf-8")
+print("built play/game-book.html")

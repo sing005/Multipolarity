@@ -6,11 +6,12 @@ Works after Chris Ogden, *The Authoritarian Century: China's Rise and the Demise
 
 ## The pieces
 
-All five are single self-contained HTML files in `play/`. They need no network connection and run in Chromium kiosk mode on a Raspberry Pi.
+All six are single self-contained HTML files in `play/`. They need no network connection and run in Chromium kiosk mode on a Raspberry Pi.
 
 | File | Version | What it is |
 |---|---|---|
 | `play/game-v2.html` | game version 2 | The game with three changes to the ants: US covert operations from O'Rourke's dataset, surveillance installed by US ants as well as Chinese ones, and Belt and Road track that raises dependence on China. US operations sit on a second timeline and can be switched off one by one. The map fills the screen (on short, wide screens the year and the timelines lie over the Arctic and the Southern Ocean so the map can use the full height) and the news runs along the bottom as a ticker; history slows while news from the book is waiting, and older news of states is dropped so the ticker keeps up. Scroll down for the notes. Add `#kiosk` to hide the notes, the full-screen button and the hint to turn a phone sideways. |
+| `play/game-book.html` | Ogden's words | The game written in the words of the book. The land of each state is filled with the words that Ogden uses in the sentences that mention it, by frequency. Autocratic land is in capitals, democratic land in lower case, and watched land has a coloured background. Panels list the words with counts and page numbers. A reader can open their own copy of the book (PDF or text) to run its sentences in place of single words. Add `#kiosk` to hide the notes and buttons. |
 | `play/game-ascii.html` | ASCII version | Version 2 of the game drawn in text characters. Democratic land is drawn with curved characters, autocratic land with straight ones and watched land with digits. Brightness is economic output, spread over each state's land by city population. A code window prints the automaton's own source and counts how often each rule has changed a cell. The notes have a button that copies the whole map as plain ASCII text, 256 characters by 50 lines. Add `#kiosk` to hide the notes and the full-screen button. |
 | `play/game.html` | v7, game version 1 | Retro pixel game. A world map run as a cellular automaton (von Neumann neighbourhood, Life-style counts), with Langton's ants for six powers. Tap the map to flip cells; tap a coming event on the timeline to change it. Each level replays history with one event altered, and a high-score table records the outcomes. Add `#kiosk` to the URL to hide the notes. |
 | `play/ship.html` | v6 | The Ship of Theseus, after Exekias's Dionysus cup. Planks are states, the sail is cut by economic output, the vine is longevity, dolphins are states that changed, and the rim is a timeline with events you can tap. Add `#kiosk` to hide the tap hint. |
@@ -64,6 +65,17 @@ The settings new in version 2 are mine: the chance that an operation ant moves a
 - **Settings of mine:** the ends of the brightness scale, and the 5 per cent of each state's output given evenly to all its land so that land without cities stays visible.
 - **The powers.** The automaton holds surveillance for the smaller states only. For the six powers, the share of land drawn in digits is the engine's level of control for that power multiplied by how far the technology has spread.
 
+## Ogden's words
+
+`src/game-book/` uses version 2's automaton and the ASCII version's engine and brightness. The words do not affect the rules.
+
+- **The book is not in this repository.** `tools/bookwords.js` reads a plain-text copy (`node tools/bookwords.js path/to/book.txt`) and writes `src/game-book/words_data.js`. That file is an index: single words, how often each occurs, and the first pages it is on. It holds no sentences and no word order.
+- **Which words.** `src/game-book/book.js` splits the main text (pp.1-161) into 1,698 sentences and finds those that mention each state, by its name and by words such as "Beijing" or "Kremlin". A state's list holds the words that are more frequent in those sentences than in the whole book, without common words. China is in 923 sentences and the United States in 312.
+- **States that are not in the book.** The main text does not mention 95 of the 172 states on the map. Their land uses the words of the sentences about their region.
+- **The Soviet Union** has its own list, used for its land until 1991.
+- **Opening the book.** The page reads the file in the browser. Each state is then written with the sentences about it, the panels show the lines in which it is mentioned, and the ticker follows an event with a sentence from the page it is based on. The text is kept in that browser's local storage until the reader closes the book. PDFs are read with PDF.js 3.11.174 from cdnjs.
+- **Settings of mine:** the words that refer to each state (`REFER` in `book.js`), the regions, and the common words left out (`STOP` in `tools/bookwords.js`).
+
 ## Layout
 
 ```
@@ -72,6 +84,7 @@ src/     engine.js (v5, v6), engine2.js (v7, with automaton hooks), ca.js (autom
          record_data.js (V-Dem series), grid_data.js (map grid and states), page templates
          game-v2/ engine, automaton and template for game version 2
          game-ascii/ template and data for the ASCII version; its engine and automaton are made from version 2's
+         game-book/ template, book reader and word index for the version in Ogden's words
 tools/   data preparation: V-Dem extraction (Python, pyreadr), Natural Earth rasterising (Node)
 tests/   replay checks against the record, perturbation tests, the settings search for the automaton
 data/    intermediate JSON from the tools, and the fitted automaton settings (cabest.json)

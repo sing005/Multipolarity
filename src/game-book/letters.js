@@ -9,6 +9,9 @@
    ANTS follow Langton's rule on the letters: on lower case turn right, on a capital turn left, switch the case of the letter, move on one cell.
    THE TEXT moves by a neighbour rule too: every few generations each cell takes the letter, with its case, of the next cell of its state.
    A tap switches the letters of a word and sets down an ant there.
+   THE LETTERS OF THE STATES (US, CN, IN ...) are cells of the same grid. They are always capitals and travel in a straight line, in any direction, from cell to cell.
+   They overwrite the text they are on, and their neighbours read them in its place: as a letter that has just changed, lower case while the state is democratic and
+   a capital while it is autocratic. At the border of the state they are reflected: the angle at which they leave equals the angle at which they came.
 
    The history enters through the leaning of the state. The engine (Ogden's five themes) says where a state should stand; its leaning rises or falls until
    enough letters have changed, and pulls back when they go too far. The engine's position is drawn in turn towards what the letters have done. Which letters change, when, and how far a change
@@ -23,8 +26,11 @@ const LETTERS = (() => {
     ants: 44.6, most: 40, life: 60,  // as in version 2
     qWatch: .5, usWatch: 32 / 63, qTrack: .1, opCells: 25, // as in version 2
     push: 5, reach: 16,               // a neighbour changed by a tap counts this much, up to this many cells from the tap
-    yours: 220                       // generations an ant of the player lives
+    yours: 220,                      // generations an ant of the player lives
+    pace: .6, room: 12, state: 3     // the letters of a state: widths of a letter they move in a generation, the least number of places a smaller state must have for them, and what they count for a neighbour
   };
+  const CODES = {}; // ISO 3166-1; SU is the former code of the Soviet Union
+  for (const q of 'CANCA GRLGL RUSRU NORNO USAUS SWESE FINFI ISLIS ESTEE GBRGB LVALV DNKDK LTULT DEUDE POLPL BLRBY KAZKZ IRLIE NLDNL CHNCN UKRUA MNGMN FRAFR BELBE LUXLU CZECZ SVKSK CHECH AUTAT HUNHU ROURO MDAMD ITAIT SVNSI HRVHR BIHBA SRBRS UZBUZ ESPES MNEME BGRBG GEOGE JPNJP ALBAL MKDMK TKMTM KGZKG PRKKP PRTPT GRCGR TURTR ARMAM AZEAZ TJKTJ IRNIR AFGAF KORKR DZADZ TUNTN MLTMT SYRSY IRQIQ PAKPK MARMA CYPCY INDIN LBNLB MEXMX LBYLY JORJO EGYEG ISRIL SAUSA KWTKW NPLNP BTNBT MMRMM ESHEH MRTMR BHRBH BHSBS QATQA AREAE BGDBD TWNTW MLIML OMNOM CUBCU NERNE TCDTD LAOLA VNMVN SDNSD HTIHT DOMDO THATH BLZBZ JAMJM PRIPR YEMYE PHLPH GTMGT KNAKN ATGAG ERIER HNDHN DMADM CPVCV SENSN SLVSV NICNI LCALC GMBGM BFABF ETHET KHMKH GRDGD BRBBB GNBGW GINGN NGANG CMRCM DJIDJ COLCO VENVE TTOTT BENBJ SSDSS SOMSO CRICR SLESL CIVCI GHAGH TGOTG CAFCF PANPA GUYGY LKALK LBRLR PLWPW FSMFM MHLMH SURSR MYSMY BRABR CODCD KENKE MDVMV IDNID BRNBN COGCG UGAUG KIRKI GNQGQ GABGA SGPSG ECUEC PERPE STPST NRUNR RWARW TZATZ BDIBI PNGPG SYCSC AGOAO ZMBZM TLSTL BOLBO MWIMW SLBSB MOZMZ COMKM AUSAU WSMWS MDGMG VUTVU NAMNA ZWEZW CHLCL BWABW FJIFJ PRYPY MUSMU TONTO NCLNC ARGAR ZAFZA SWZSZ LSOLS URYUY NZLNZ ATFTF FLKFK XKXXK SOVSU'.split(' ')) CODES[q.slice(0, 3)] = q.slice(3);
   /* the map in letters: from the zones of the ASCII version, the state of each character */
   function land(GRID, LIGHTS) { const W = GRID.W, H = GRID.H / 2, ZW = LIGHTS.W, NZ = ZW * LIGHTS.H, zcell = new Int32Array(NZ).fill(-1), zpop = new Float32Array(NZ), isLand = new Uint8Array(W * H), cell = new Int16Array(W * H).fill(-1); let z = 0; const s = LIGHTS.s;
     const put = v => { const y = (z / ZW) | 0, x = z % ZW, cy = Math.min(GRID.H - 1, Math.floor((y + .5) / 1.5)), cx = x >> 1; let c = cy * W + cx;
@@ -40,7 +46,7 @@ const LETTERS = (() => {
     const lean = {}; for (const q of WORDS.lean.split(' ')) { const [w, v] = q.split(':'); lean[w] = v / 10 }
     const lexOf = s => (s || '').split(' ').filter(Boolean).map(q => { const [w, c, p] = q.split(':'); return { w, c: +c, p: p ? p.split('.') : [] } });
     const ENT = GRID.countries.map(([id]) => ({ id })); ENT.push({ id: 'SOV' });
-    ENT.forEach((e, k) => { e.k = k; const b = WORDS.st[e.id]; if (!b) return; e.on = true; e.name = b.name; e.n = b.n; e.L = lexOf(b.w); e.sum = e.L.reduce((s, q) => s + q.c, 0); e.used = []; e.at = 0; e.since = 9; e.queue = [] });
+    ENT.forEach((e, k) => { e.k = k; const b = WORDS.st[e.id]; if (!b) return; e.on = true; e.code = CODES[e.id]; e.name = b.name; e.n = b.n; e.L = lexOf(b.w); e.sum = e.L.reduce((s, q) => s + q.c, 0); e.used = []; e.at = 0; e.since = 9; e.queue = [] });
     function nextWord(e) { // [word, 1 if it is the state's name, leaning]
       if (!e.n) return [e.name.toLowerCase(), 0, 0];
       if (e.stream) return e.stream[e.at++ % e.stream.length];
@@ -57,7 +63,8 @@ const LETTERS = (() => {
       const KEY = { USA: 0, DEU: 1, GBR: 1, FRA: 1, ITA: 1, JPN: 2, RUS: 3, CHN: 4, IND: 5 }, act = GRID.countries.map(c => KEY[c[0]] ?? small[c[0]] ?? -1);
       const ent = new Int16Array(N).fill(-1), own = new Int16Array(N).fill(-1), ch = new Uint8Array(N), side = new Uint8Array(N), hot = new Uint8Array(N), rest = new Uint8Array(N), name = new Uint8Array(N), mine = new Uint16Array(N), deep = new Uint8Array(N), tint = new Uint8Array(N), tintT = new Uint8Array(N), lw = new Float32Array(N), watched = new Uint8Array(N), track = new Uint8Array(N);
       const nb = new Int32Array(N * 4).fill(-1), bd = new Uint8Array(N * 4), H0 = new Float32Array(ENT.length), gapOf = new Float32Array(ENT.length), list = ENT.map(() => []); let live = [], letters = new Float32Array(A.length), users = 0;
-      const ants = [], ops = [], taps = [], ca = { W, H, ent, own, ch, side, hot, name, mine, tint, tintT, watched, track, ants, ops, taps, flips: [], H0, list, nb, bd, P, follow: 1, gen: 0, stats: { flips: 0, rule: 0, ant: 0, tap: 0, gens: 0 }, rate: 1, due: 0 };
+      const over = new Int16Array(N).fill(-1), room = new Int16Array(N).fill(-1); let states = []; // the letters of the states: which of them is on a cell, and where they have room
+      const ants = [], ops = [], taps = [], ca = { over, room, get states() { return states }, W, H, ent, own, ch, side, hot, name, mine, tint, tintT, watched, track, ants, ops, taps, flips: [], H0, list, nb, bd, P, follow: 1, gen: 0, stats: { flips: 0, rule: 0, ant: 0, tap: 0, gens: 0, mirror: 0, face: 0 }, rate: 1, due: 0 };
       const big = (e, a) => e === SOV ? 3 : a;
       function layout(first) { // whose each cell is; again in 1991, when the Soviet republics become states
         const was = ent.slice(); for (const L of list) L.length = 0; const gap = new Uint8Array(N);
@@ -65,19 +72,39 @@ const LETTERS = (() => {
         for (let c = 0, n = 0; c < N; c++) { const e = ent[c]; n = c % W && ent[c - 1] === e ? n + 1 : 1; if (e < 0) continue; if ((c + 1) % W && ent[c + 1] >= 0 && ent[c + 1] !== e && n > 3) { gap[c] = 1; ch[c] = 32; name[c] = 0; continue } list[e].push(c) } // a gap where two states meet on a line; neighbours are read across it
         for (let c = 0; c < N; c++) { if (ent[c] < 0 || gap[c]) continue; const x = c % W, y = (c / W) | 0, at = [y ? c - W : -1, y * W + (x + 1) % W, y < H - 1 ? c + W : -1, y * W + (x + W - 1) % W]; if (at[1] >= 0 && gap[at[1]]) at[1] = y * W + (x + 2) % W; if (gap[at[3]]) at[3] = y * W + (x + W - 2) % W; for (let q = 0; q < 4; q++) { const j = at[q]; const ok = j >= 0 && ent[j] >= 0 && !gap[j]; nb[c * 4 + q] = ok ? j : -1; bd[c * 4 + q] = ok && ent[j] !== ent[c] ? 1 : 0 } }
         live = []; for (const e of ENT) if (list[e.k].length) live.push(e.k);
-        for (const k of live) if (first || list[k].some(c => was[c] !== k)) seed(k) }
+        for (const k of live) if (first || list[k].some(c => was[c] !== k)) seed(k);
+        room.fill(-1); const old = states; states = []; for (const k of live) { const b = settle(k), o = old.find(q => q.k === k); if (b) states.push(o && room[o.cell] === k ? o : b) } write() }
+      /* ---- the letters of the states ---- */
+      const at = (x, y) => { const cy = Math.round(y); return cy < 0 || cy >= H ? -1 : cy * W + ((Math.round(x) % W) + W) % W };
+      function settle(k) { // the largest connected part of the land on which two letters fit side by side; they start in its middle, each state in a direction of its own
+        const S0 = new Set(list[k]), right = c => c - c % W + (c + 1) % W, F = new Set(list[k].filter(c => S0.has(right(c)))), seen = new Set(); let best = [];
+        for (const c of F) { if (seen.has(c)) continue; const q = [c]; seen.add(c); for (let i = 0; i < q.length; i++) for (let j = -1; j <= 1; j++) for (let d = -1; d <= 1; d++) { const y = ((q[i] / W) | 0) + j, n = y * W + (q[i] % W + d + W) % W; if (y >= 0 && y < H && F.has(n) && !seen.has(n)) { seen.add(n); q.push(n) } } if (q.length > best.length) best = q }
+        const a = own[list[k][0]]; if (!ENT[k].code || best.length < (a < NP ? 3 : P.room)) return null; for (const c of best) room[c] = k;
+        const deepest = c => { let n = 0; for (let j = -3; j <= 3; j++) for (let d = -6; d <= 6; d++) { const y = ((c / W) | 0) + j; if (y >= 0 && y < H && room[y * W + (c % W + d + W) % W] === k) n++ } return n }; let c = best[0], m = -1; for (const q of best) { const n = deepest(q); if (n > m) { m = n; c = q } }
+        const t = .5 + k * 2.399963; return { k, a, code: ENT[k].code, x: c % W, y: (c / W) | 0, dx: Math.cos(t), dy: Math.sin(t), cell: c, side: E.pos(A[a]) >= .5 ? 1 : 0, hits: 0 } }
+      const inland = (b, x, y) => { const c = at(x, y); return c >= 0 && room[c] === b.k };
+      function normal(b) { // which way the land lies from here, from the cells around: the direction at right angles to the border. A cell is twice as high as it is wide
+        const cx = Math.round(b.x), cy = Math.round(b.y); let nx = 0, ny = 0; for (let j = -2; j <= 2; j++) for (let i = -4; i <= 4; i++) if (inland(b, cx + i, cy + j)) { const w = Math.exp(-(i * i + 4 * j * j) / 8); nx += w * i; ny += w * 2 * j } const l = Math.hypot(nx, ny); return l < .15 ? null : [nx / l, ny / l] }
+      function travel(b) { for (let left = P.pace; left > 1e-9; left -= .3) { const s = Math.min(.3, left), free = (dx, dy) => inland(b, b.x + dx * s, b.y + dy * s / 2);
+          if (!free(b.dx, b.dy)) { b.hits++; const n = normal(b), d = n ? b.dx * n[0] + b.dy * n[1] : 0;
+            if (d < 0) { b.dx -= 2 * d * n[0]; b.dy -= 2 * d * n[1]; ca.stats.mirror++ } // the angle of reflection equals the angle of incidence
+            for (let q = 0; n && q < 6 && !free(b.dx, b.dy) && inland(b, b.x + n[0] * .25, b.y + n[1] * .125); q++) { b.x += n[0] * .25; b.y += n[1] * .125 } // clear of the step in the border
+            if (!free(b.dx, b.dy)) { const o = [[-b.dx, b.dy], [b.dx, -b.dy], [-b.dx, -b.dy]].find(q => free(q[0], q[1])); if (o) { b.dx = o[0]; b.dy = o[1]; ca.stats.face++ } else break } } // in a corner: reflected by the side of a cell
+          b.x = (b.x + b.dx * s + W) % W; b.y += b.dy * s / 2 } b.cell = at(b.x, b.y); const x = E.pos(A[b.a]); if (b.side ? x < .47 : x > .53) b.side ^= 1 }
+      function write() { over.fill(-1); states.forEach((b, i) => { over[b.cell] = i; over[b.cell - b.cell % W + (b.cell + 1) % W] = i }) }
       const pull = c => lw[c] + lean26[ch[c]]; // the leaning of the word and of the letter
       function seed(k) { const L = list[k], x = E.pos(A[own[L[0]]]), real = []; for (const c of L) { const [q, h, v] = next(ENT[k]); ch[c] = q; name[c] = h; lw[c] = v * P.word; hot[c] = rest[c] = tintT[c] = 0; mine[c] = 0; if (q > 32) real.push(c) }
         const ph = k * 1.7, val = c => pull(c) + 1.6 * Math.sin((c % W) * .5 + ph) * Math.sin(((c / W) | 0) * .8 + ph * 1.3); const s = real.map(c => [val(c), c]).sort((a, b) => b[0] - a[0]), n = Math.round(x * s.length); s.forEach((q, i) => { side[q[1]] = i < n ? 1 : 0 }); for (const c of L) if (ch[c] <= 32) side[c] = x >= .5 ? 1 : 0; H0[k] = s.length ? -(s[Math.min(s.length - 1, Math.max(0, n - 1))][0]) * .5 : 0 }
-      const score = c => { let v = 0; for (let q = 0; q < 4; q++) { const j = nb[c * 4 + q]; if (j < 0 || ch[j] <= 32) continue; v += (side[j] ? 1 : -1) * (hot[j] ? (deep[j] ? P.push : P.fresh) : 1) * (bd[c * 4 + q] ? P.border : 1) } return v + pull(c) + H0[ent[c]] + gapOf[ent[c]] - (watched[c] ? P.watch : 0) };
+      const reads = (c, q) => { const j = nb[c * 4 + q]; if (j < 0) return 0; const w = bd[c * 4 + q] ? P.border : 1; return over[j] >= 0 ? (states[over[j]].side ? 1 : -1) * P.state * w : ch[j] <= 32 ? 0 : (side[j] ? 1 : -1) * (hot[j] ? (deep[j] ? P.push : P.fresh) : 1) * w }; // what a neighbour counts
+      const score = c => { return reads(c, 0) + reads(c, 1) + reads(c, 2) + reads(c, 3) + pull(c) + H0[ent[c]] + gapOf[ent[c]] - (watched[c] ? P.watch : 0) };
       ca.score = score; ca.pull = pull;
       function change(c, id, d) { deep[c] = d || 0; side[c] ^= 1; hot[c] = P.hot + 1; rest[c] = P.rest; mine[c] = id; ca.stats.flips++; if (id) { tint[c] = 7; tintT[c] = 50; const t = taps[id - 1], a = own[c], d = (side[c] ? 1 : -1) / Math.max(1, letters[a]); t.n++; t.by[ent[c]] = (t.by[ent[c]] || 0) + 1; t.last = ca.gen; for (let l = 0; l < 4; l++) A[a].L[l] = X(A[a].L[l] + d) } } // what a tap sets off moves the engine's position of the state
       const ready = [];
       function generation() { ca.gen++; ca.stats.gens++; ready.length = 0;
-        for (const k of live) for (const c of list[k]) { if (ch[c] <= 32) continue; if (rest[c]) { rest[c]--; continue } const v = score(c); if (side[c] ? v < -P.hold : v > P.hold) ready.push(c) }
+        for (const k of live) for (const c of list[k]) { if (ch[c] <= 32 || over[c] >= 0) continue; if (rest[c]) { rest[c]--; continue } const v = score(c); if (side[c] ? v < -P.hold : v > P.hold) ready.push(c) }
         for (let i = 0; i < ready.length; i++) { const c = ready[i]; let id = 0, d = 0; for (let q = 0; q < 4; q++) { const j = nb[c * 4 + q]; if (j >= 0 && hot[j] && mine[j] && side[j] !== side[c]) { id = mine[j]; if (deep[j] > d) d = deep[j] } } ready[i] = [c, id, d ? d - 1 : 0] } // a change set off by a neighbour's change belongs to the same tap
         for (const [c, id, d] of ready) { change(c, id, d); ca.stats.rule++ }
-        antsMove();
+        antsMove(); for (const b of states) travel(b); write();
         for (let c = 0; c < N; c++) { if (hot[c]) hot[c]--; if (tintT[c]) tintT[c]-- }
         if (ca.gen % P.shift === 0) for (const k of live) { const L = list[k], n = L.length, c0 = L[0], s0 = side[c0]; for (let i = 0; i < n - 1; i++) { const a = L[i], b = L[i + 1]; ch[a] = ch[b]; side[a] = side[b]; hot[a] = hot[b]; rest[a] = rest[b]; name[a] = name[b]; mine[a] = mine[b]; deep[a] = deep[b]; tint[a] = tint[b]; tintT[a] = tintT[b]; lw[a] = lw[b] } const z = L[n - 1], [q, h, v] = next(ENT[k]); ch[z] = q; name[z] = h; lw[z] = v * P.word; side[z] = s0; hot[z] = rest[z] = tintT[z] = 0; mine[z] = deep[z] = 0 } // the letter that comes in takes the case of the one that leaves
         letters.fill(0); for (const k of live) { let n = 0, m = 0; for (const c of list[k]) if (ch[c] > 32) { n++; m += side[c] } const a = own[list[k][0]]; letters[a] += n; if (!n) continue; ENT[k].share = m / n; const err = E.pos(A[a]) - m / n; gapOf[k] = Math.max(-6, Math.min(6, P.back * err)); if (Math.abs(err) > .55 / n) H0[k] = Math.max(-7, Math.min(7, H0[k] + P.gain * err)) } }
@@ -86,7 +113,8 @@ const LETTERS = (() => {
       function antsMove() { const techF = Math.max(0, S.tech - .05) / .85;
         for (let i = ants.length - 1; i >= 0; i--) { const t = ants[i]; if (t.op && S.t >= t.op.until || t.p === 6 && t.life <= 0) { ants.splice(i, 1); continue }
           if (t.life-- <= 0 || t.cell < 0) { if (t.op) { t.cell = t.op.cells[Math.floor(R() * t.op.cells.length)]; t.life = 24 } else { spawn(t); if (t.cell < 0) continue } }
-          const c = t.cell; if (ent[c] >= 0 && ch[c] > 32) { t.dir = (t.dir + (side[c] ? 1 : 3)) % 4; change(c, t.p === 6 ? t.id : 0); ca.stats.ant++; tint[c] = t.p; tintT[c] = 14; t.steps = (t.steps || 0) + 1; // Langton: turn by the state of the cell, switch it, move on
+          const c = t.cell; if (over[c] >= 0) t.dir = (t.dir + (states[over[c]].side ? 1 : 3)) % 4; // an ant turns on the letters of a state but cannot switch them
+          else if (ent[c] >= 0 && ch[c] > 32) { t.dir = (t.dir + (side[c] ? 1 : 3)) % 4; change(c, t.p === 6 ? t.id : 0); ca.stats.ant++; tint[c] = t.p; tintT[c] = 14; t.steps = (t.steps || 0) + 1; // Langton: turn by the state of the cell, switch it, move on
             if (own[c] >= NP && !t.op) { const every = r => r > 0 && t.steps % Math.max(1, Math.round(1 / r)) === 0; if (t.p === 4) { if (every(P.qWatch * S.cnReach * techF)) watched[c] = watched[c] || 1; if (S.bri && every(P.qTrack)) track[c] = 1 } if (t.p === 0 && every(P.qWatch * P.usWatch * techF)) watched[c] = watched[c] || 2 } }
           const x = c % W, y = (c / W) | 0, d = t.dir, ny = d === 0 ? y - 1 : d === 2 ? y + 1 : y, j = ny * W + (d === 1 ? (x + 1) % W : d === 3 ? (x + W - 1) % W : x);
           if (ny < 0 || ny >= H || t.op && !t.op.set.has(j)) t.dir = (d + 2) % 4; else t.cell = j } }
@@ -96,7 +124,7 @@ const LETTERS = (() => {
       ca.startOp = op => { const south = op.code === 'VNM-S', code = south ? 'VNM' : op.code, k = GRID.countries.findIndex(q => q[0] === code); if (k < 0) return; let L = list[k].slice(); if (south) L = L.filter(c => ((c / W) | 0) >= 23); if (!L.length) return; const a = own[L[0]], o = Object.assign({ a, k, cells: L, set: new Set(L), power: a < NP }, op); ops.push(o); for (let n = Math.max(1, Math.min(12, Math.round(L.length * 2 / P.opCells))); n > 0; n--) ants.push({ p: 0, op: o, cell: L[Math.floor(R() * L.length)], dir: Math.floor(R() * 4), life: 24 }) };
       ca.tap = (cells, to, at) => { const t = { id: taps.length + 1, to, at, n: 0, by: {}, last: ca.gen, from: ca.gen, seed: 0, ent: ent[at] }; taps.push(t); for (const c of cells) if (ch[c] > 32 && side[c] !== to) { change(c, t.id, P.reach); hot[c] = P.hot + 3; rest[c] = P.rest + 4 } t.seed = t.n; if (ants.filter(q => q.p === 6).length < 12) ants.push({ p: 6, id: t.id, cell: at, dir: 0, life: P.yours }); ca.stats.tap++; return t };
       ca.generation = generation;
-      ca.parts = c => { const o = []; for (let q = 0; q < 4; q++) { const j = nb[c * 4 + q], none = j < 0 || ch[j] <= 32; o.push({ at: ['above', 'right', 'below', 'left'][q], c: none ? -1 : j, v: none ? 0 : (side[j] ? 1 : -1) * (hot[j] ? (deep[j] ? P.push : P.fresh) : 1) * (bd[c * 4 + q] ? P.border : 1), hot: none ? 0 : hot[j], border: bd[c * 4 + q] }) } return { nb: o, word: lw[c], letter: lean26[ch[c]], state: H0[ent[c]] + gapOf[ent[c]], watch: watched[c] ? -P.watch : 0, sum: score(c), rest: rest[c] } }; // the sum of one letter, for the panel
+      ca.parts = c => { const o = []; for (let q = 0; q < 4; q++) { const j = nb[c * 4 + q], st = j >= 0 && over[j] >= 0 ? states[over[j]] : null, none = !st && (j < 0 || ch[j] <= 32); o.push({ at: ['above', 'right', 'below', 'left'][q], c: none ? -1 : j, v: reads(c, q), hot: none || st ? 0 : hot[j], border: bd[c * 4 + q], st: st && (st.cell === j ? st.code[0] : st.code[1]), dem: st && st.side }) } return { nb: o, word: lw[c], letter: lean26[ch[c]], state: H0[ent[c]] + gapOf[ent[c]], watch: watched[c] ? -P.watch : 0, sum: score(c), rest: rest[c] } }; // the sum of one letter, for the panel
       ca.wordAt = c => { const ok = i => i >= 0 && ((i / W) | 0) === ((c / W) | 0) && ent[i] === ent[c] && ch[i] > 32, o = []; let a = c, b = c; while (ok(a - 1)) a--; while (ok(b + 1)) b++; for (let i = a; i <= b; i++) o.push(i); return o };
       ca.retext = () => { for (const k of live) { ENT[k].queue.length = 0; for (const c of list[k]) { const [q, h, v] = next(ENT[k]); ch[c] = q; name[c] = h; lw[c] = v * P.word } } }; // new words, same cases
       let year = Math.floor(S.t);

@@ -57,7 +57,7 @@ body.kiosk .notes,body.kiosk #fs,body.kiosk #op,body.kiosk #zm,body.kiosk #pz,bo
 <body>
 <div id="stage">
  <div id="hud"><span id="yr">1950</span><div id="ord"><div id="ob"></div><div id="ot"></div></div></div>
- <div id="map"><canvas id="gl" aria-label="World map written in words from The Authoritarian Century, 1950 to 2060: lower case for democratic land, capitals for autocratic land, a coloured background for watched land, and arrows for the ants of six powers"></canvas><canvas id="ov"></canvas></div>
+ <div id="map"><canvas id="gl" aria-label="World map written in words from The Authoritarian Century, 1950 to 2060: lower case for democratic land, capitals for autocratic land, a coloured background for watched land, arrows for the ants of six powers, and the two letters of each larger state moving through its land"></canvas><canvas id="ov"></canvas></div>
  <canvas id="tl" aria-label="Timeline from 1950 to 2060 with the events from the book above and US covert operations below"></canvas>
  <div id="code" aria-hidden="true"></div>
  <div id="bar"><div id="tag"><span id="lvlN"></span><span id="lvlT"></span></div><div id="tick" aria-live="off"></div><button id="pz" type="button" aria-label="Pause" title="Pause">II</button><button id="st" type="button" aria-label="One generation" title="One generation" hidden>+1</button><button id="zm" type="button" aria-label="Larger text" title="Larger text">+</button><button id="op" type="button">Open the book</button><button id="fs" type="button" hidden>Full screen</button></div>
@@ -77,6 +77,7 @@ body.kiosk .notes,body.kiosk #fs,body.kiosk #op,body.kiosk #zm,body.kiosk #pz,bo
   <span><b style="color:#ffc2d2;background:#6b2c3e">PARTY</b></span><div>Watched land has a coloured background. It counts in the rule as one more capital next to the letter.</div>
   <span style="color:#cdb8ff">party</span><div>Belt and Road track, laid by Chinese ants from 2013, is lilac. It raises a state’s dependence on China.</div>
   <span><b style="color:#29adff">par</b><b style="color:#fff;background:#11476b">&gt;</b></span><div>An ant. The arrow is the way it is facing, the colour is the power that sent it, and the coloured letters behind it are the ones it has just switched. Yellow ants are yours, or US ants on a covert operation.</div>
+  <span><b style="color:#000;background:#29adff">US</b> <b style="color:#000;background:#fff1e8">BR</b> <b style="color:#000;background:#ff688e">EG</b></span><div>The letters of a state. They move through its land, over the text, and are always capitals. The six powers have the colours of their ants. Germany (DE), France (FR), the United Kingdom (GB) and Italy (IT) make up Europe and are green. For the other states a white block means democratic and a pink block means autocratic.</div>
  </div>
  <p>Brightness is economic output. Each state’s output comes from the engine and is spread over its land according to where its cities are. The name of a state that is in the book is always bright.</p>
  <p>Where the screen has room, the first panel under the map shows the rule at work on one letter: its four neighbours, what each of them counts, and the sum. The other panels list the words for a power and for states that have just changed regime and are in the book, with how often each word occurs and the first pages it is on.</p>
@@ -91,6 +92,7 @@ body.kiosk .notes,body.kiosk #fs,body.kiosk #op,body.kiosk #zm,body.kiosk #pz,bo
  <p>A letter adds up its four nearest neighbours (von Neumann’s neighbourhood). A lower-case neighbour counts +1 and a capital −1. A neighbour that has just changed counts three times for three generations, or five times if your tap changed it. A neighbour across a border counts half. To this the letter adds the leaning of its word, its own leaning, and the leaning of the state it is in, and it takes off 1 if its land is watched. If the sum is more than 1.5 against its case, it changes. Then it rests for four generations.</p>
  <p>The words and the letters bring their leanings from the book. A word leans to lower case if Ogden uses it more in sentences about democracy (<i>freedom</i>, <i>law</i>, <i>rights</i>), and to capitals if he uses it more in sentences about authoritarianism or autocracy (<i>control</i>, <i>technology</i>, <i>centralized</i>). There are 172 sentences of the first kind and 234 of the second. A letter leans to capitals if it is often printed as a capital in the book. C is a capital 13% of the time and E almost never. The names of states have no word leaning, so the land of the states that the book does not mention follows its letters, its neighbours and its state.</p>
  <p>The ants follow Langton’s rule on the letters. On a lower-case letter they turn right and on a capital they turn left. They switch the letter and move on one cell. Whether the switch lasts is up to the neighbours. Six powers send ants to the states that depend on them (Ogden, pp.72–79, 122–123). Chinese and US ants also leave surveillance behind them (pp.135, 140; Feldstein 2019). Watched land then spreads to its nearest neighbours once a year, more easily as the technology improves.</p>
+ <p>The two letters of a state are cells of the grid too. They move in a straight line, in any direction, from cell to cell, and overwrite the text they are on. When either of them reaches the border they are reflected, and the angle at which they leave equals the angle at which they came. The direction of the border is measured from the cells around that point, and a cell counts as twice as high as it is wide. Their neighbours read them in place of the text, as a letter that has just changed: three times lower case while the state is democratic, three times a capital while it is autocratic. The text under them cannot change until they have moved on, and ants turn on them but cannot switch them. They stay on the largest connected part of the land, so US does not go to Alaska. States with fewer than twelve places for two letters side by side have none, which leaves 48 states with letters after 1991. The codes are those of ISO 3166-1, and SU stands for the Soviet Union.</p>
  <p>The movement of the text is a neighbour rule as well. Every third generation each cell takes the letter, with its case, of the next cell in its state. A letter that comes in at the end takes the case of the one that leaves at the beginning.</p>
  <p>The history enters through the leaning of each state. The engine, built from Ogden’s five themes, says where a state should stand, and the leaning rises or falls until enough letters have changed. It also pulls back when the letters go too far: for every ten points between the two, all the letters of the state lean one neighbour the other way. A tap moves the engine’s position as well, so it is not pulled back in this way. The neighbours decide which letters change and how far a change runs. The engine in turn moves towards what the letters have done. Rules of this kind, with fixed thresholds, nearest neighbours and a slowly changing push, are studied as the random-field Ising model (Sethna et al. 1993) and for social change by Granovetter (1978) and Bouchaud (2013). This is a new rule and its results differ from version 2. Its typical gap from V-Dem (root mean square at seven dates from 1960 to 2019, mean of three runs) is 0.04 for the average of the states and 0.05 for the order. The weights and speeds are my settings (Claude).</p>
  <p>Coastlines are Natural Earth 1:50m. City populations are the GeoNames cities of 1,000 people or more (CC BY 4.0). They are present-day populations and are used for every year. The limits of the brightness scale and the choice of common words to leave out are my settings (Claude). The automaton holds surveillance for the smaller states only. For the six powers the share of watched land is the engine’s level of control for that power, multiplied by how far the technology has spread. Land marked with grey dots has no V-Dem record in the game.</p>
@@ -493,6 +495,9 @@ if (typeof module !== 'undefined') module.exports = ENGINE;
    ANTS follow Langton's rule on the letters: on lower case turn right, on a capital turn left, switch the case of the letter, move on one cell.
    THE TEXT moves by a neighbour rule too: every few generations each cell takes the letter, with its case, of the next cell of its state.
    A tap switches the letters of a word and sets down an ant there.
+   THE LETTERS OF THE STATES (US, CN, IN ...) are cells of the same grid. They are always capitals and travel in a straight line, in any direction, from cell to cell.
+   They overwrite the text they are on, and their neighbours read them in its place: as a letter that has just changed, lower case while the state is democratic and
+   a capital while it is autocratic. At the border of the state they are reflected: the angle at which they leave equals the angle at which they came.
 
    The history enters through the leaning of the state. The engine (Ogden's five themes) says where a state should stand; its leaning rises or falls until
    enough letters have changed, and pulls back when they go too far. The engine's position is drawn in turn towards what the letters have done. Which letters change, when, and how far a change
@@ -507,8 +512,11 @@ const LETTERS = (() => {
     ants: 44.6, most: 40, life: 60,  // as in version 2
     qWatch: .5, usWatch: 32 / 63, qTrack: .1, opCells: 25, // as in version 2
     push: 5, reach: 16,               // a neighbour changed by a tap counts this much, up to this many cells from the tap
-    yours: 220                       // generations an ant of the player lives
+    yours: 220,                      // generations an ant of the player lives
+    pace: .6, room: 12, state: 3     // the letters of a state: widths of a letter they move in a generation, the least number of places a smaller state must have for them, and what they count for a neighbour
   };
+  const CODES = {}; // ISO 3166-1; SU is the former code of the Soviet Union
+  for (const q of 'CANCA GRLGL RUSRU NORNO USAUS SWESE FINFI ISLIS ESTEE GBRGB LVALV DNKDK LTULT DEUDE POLPL BLRBY KAZKZ IRLIE NLDNL CHNCN UKRUA MNGMN FRAFR BELBE LUXLU CZECZ SVKSK CHECH AUTAT HUNHU ROURO MDAMD ITAIT SVNSI HRVHR BIHBA SRBRS UZBUZ ESPES MNEME BGRBG GEOGE JPNJP ALBAL MKDMK TKMTM KGZKG PRKKP PRTPT GRCGR TURTR ARMAM AZEAZ TJKTJ IRNIR AFGAF KORKR DZADZ TUNTN MLTMT SYRSY IRQIQ PAKPK MARMA CYPCY INDIN LBNLB MEXMX LBYLY JORJO EGYEG ISRIL SAUSA KWTKW NPLNP BTNBT MMRMM ESHEH MRTMR BHRBH BHSBS QATQA AREAE BGDBD TWNTW MLIML OMNOM CUBCU NERNE TCDTD LAOLA VNMVN SDNSD HTIHT DOMDO THATH BLZBZ JAMJM PRIPR YEMYE PHLPH GTMGT KNAKN ATGAG ERIER HNDHN DMADM CPVCV SENSN SLVSV NICNI LCALC GMBGM BFABF ETHET KHMKH GRDGD BRBBB GNBGW GINGN NGANG CMRCM DJIDJ COLCO VENVE TTOTT BENBJ SSDSS SOMSO CRICR SLESL CIVCI GHAGH TGOTG CAFCF PANPA GUYGY LKALK LBRLR PLWPW FSMFM MHLMH SURSR MYSMY BRABR CODCD KENKE MDVMV IDNID BRNBN COGCG UGAUG KIRKI GNQGQ GABGA SGPSG ECUEC PERPE STPST NRUNR RWARW TZATZ BDIBI PNGPG SYCSC AGOAO ZMBZM TLSTL BOLBO MWIMW SLBSB MOZMZ COMKM AUSAU WSMWS MDGMG VUTVU NAMNA ZWEZW CHLCL BWABW FJIFJ PRYPY MUSMU TONTO NCLNC ARGAR ZAFZA SWZSZ LSOLS URYUY NZLNZ ATFTF FLKFK XKXXK SOVSU'.split(' ')) CODES[q.slice(0, 3)] = q.slice(3);
   /* the map in letters: from the zones of the ASCII version, the state of each character */
   function land(GRID, LIGHTS) { const W = GRID.W, H = GRID.H / 2, ZW = LIGHTS.W, NZ = ZW * LIGHTS.H, zcell = new Int32Array(NZ).fill(-1), zpop = new Float32Array(NZ), isLand = new Uint8Array(W * H), cell = new Int16Array(W * H).fill(-1); let z = 0; const s = LIGHTS.s;
     const put = v => { const y = (z / ZW) | 0, x = z % ZW, cy = Math.min(GRID.H - 1, Math.floor((y + .5) / 1.5)), cx = x >> 1; let c = cy * W + cx;
@@ -524,7 +532,7 @@ const LETTERS = (() => {
     const lean = {}; for (const q of WORDS.lean.split(' ')) { const [w, v] = q.split(':'); lean[w] = v / 10 }
     const lexOf = s => (s || '').split(' ').filter(Boolean).map(q => { const [w, c, p] = q.split(':'); return { w, c: +c, p: p ? p.split('.') : [] } });
     const ENT = GRID.countries.map(([id]) => ({ id })); ENT.push({ id: 'SOV' });
-    ENT.forEach((e, k) => { e.k = k; const b = WORDS.st[e.id]; if (!b) return; e.on = true; e.name = b.name; e.n = b.n; e.L = lexOf(b.w); e.sum = e.L.reduce((s, q) => s + q.c, 0); e.used = []; e.at = 0; e.since = 9; e.queue = [] });
+    ENT.forEach((e, k) => { e.k = k; const b = WORDS.st[e.id]; if (!b) return; e.on = true; e.code = CODES[e.id]; e.name = b.name; e.n = b.n; e.L = lexOf(b.w); e.sum = e.L.reduce((s, q) => s + q.c, 0); e.used = []; e.at = 0; e.since = 9; e.queue = [] });
     function nextWord(e) { // [word, 1 if it is the state's name, leaning]
       if (!e.n) return [e.name.toLowerCase(), 0, 0];
       if (e.stream) return e.stream[e.at++ % e.stream.length];
@@ -541,7 +549,8 @@ const LETTERS = (() => {
       const KEY = { USA: 0, DEU: 1, GBR: 1, FRA: 1, ITA: 1, JPN: 2, RUS: 3, CHN: 4, IND: 5 }, act = GRID.countries.map(c => KEY[c[0]] ?? small[c[0]] ?? -1);
       const ent = new Int16Array(N).fill(-1), own = new Int16Array(N).fill(-1), ch = new Uint8Array(N), side = new Uint8Array(N), hot = new Uint8Array(N), rest = new Uint8Array(N), name = new Uint8Array(N), mine = new Uint16Array(N), deep = new Uint8Array(N), tint = new Uint8Array(N), tintT = new Uint8Array(N), lw = new Float32Array(N), watched = new Uint8Array(N), track = new Uint8Array(N);
       const nb = new Int32Array(N * 4).fill(-1), bd = new Uint8Array(N * 4), H0 = new Float32Array(ENT.length), gapOf = new Float32Array(ENT.length), list = ENT.map(() => []); let live = [], letters = new Float32Array(A.length), users = 0;
-      const ants = [], ops = [], taps = [], ca = { W, H, ent, own, ch, side, hot, name, mine, tint, tintT, watched, track, ants, ops, taps, flips: [], H0, list, nb, bd, P, follow: 1, gen: 0, stats: { flips: 0, rule: 0, ant: 0, tap: 0, gens: 0 }, rate: 1, due: 0 };
+      const over = new Int16Array(N).fill(-1), room = new Int16Array(N).fill(-1); let states = []; // the letters of the states: which of them is on a cell, and where they have room
+      const ants = [], ops = [], taps = [], ca = { over, room, get states() { return states }, W, H, ent, own, ch, side, hot, name, mine, tint, tintT, watched, track, ants, ops, taps, flips: [], H0, list, nb, bd, P, follow: 1, gen: 0, stats: { flips: 0, rule: 0, ant: 0, tap: 0, gens: 0, mirror: 0, face: 0 }, rate: 1, due: 0 };
       const big = (e, a) => e === SOV ? 3 : a;
       function layout(first) { // whose each cell is; again in 1991, when the Soviet republics become states
         const was = ent.slice(); for (const L of list) L.length = 0; const gap = new Uint8Array(N);
@@ -549,19 +558,39 @@ const LETTERS = (() => {
         for (let c = 0, n = 0; c < N; c++) { const e = ent[c]; n = c % W && ent[c - 1] === e ? n + 1 : 1; if (e < 0) continue; if ((c + 1) % W && ent[c + 1] >= 0 && ent[c + 1] !== e && n > 3) { gap[c] = 1; ch[c] = 32; name[c] = 0; continue } list[e].push(c) } // a gap where two states meet on a line; neighbours are read across it
         for (let c = 0; c < N; c++) { if (ent[c] < 0 || gap[c]) continue; const x = c % W, y = (c / W) | 0, at = [y ? c - W : -1, y * W + (x + 1) % W, y < H - 1 ? c + W : -1, y * W + (x + W - 1) % W]; if (at[1] >= 0 && gap[at[1]]) at[1] = y * W + (x + 2) % W; if (gap[at[3]]) at[3] = y * W + (x + W - 2) % W; for (let q = 0; q < 4; q++) { const j = at[q]; const ok = j >= 0 && ent[j] >= 0 && !gap[j]; nb[c * 4 + q] = ok ? j : -1; bd[c * 4 + q] = ok && ent[j] !== ent[c] ? 1 : 0 } }
         live = []; for (const e of ENT) if (list[e.k].length) live.push(e.k);
-        for (const k of live) if (first || list[k].some(c => was[c] !== k)) seed(k) }
+        for (const k of live) if (first || list[k].some(c => was[c] !== k)) seed(k);
+        room.fill(-1); const old = states; states = []; for (const k of live) { const b = settle(k), o = old.find(q => q.k === k); if (b) states.push(o && room[o.cell] === k ? o : b) } write() }
+      /* ---- the letters of the states ---- */
+      const at = (x, y) => { const cy = Math.round(y); return cy < 0 || cy >= H ? -1 : cy * W + ((Math.round(x) % W) + W) % W };
+      function settle(k) { // the largest connected part of the land on which two letters fit side by side; they start in its middle, each state in a direction of its own
+        const S0 = new Set(list[k]), right = c => c - c % W + (c + 1) % W, F = new Set(list[k].filter(c => S0.has(right(c)))), seen = new Set(); let best = [];
+        for (const c of F) { if (seen.has(c)) continue; const q = [c]; seen.add(c); for (let i = 0; i < q.length; i++) for (let j = -1; j <= 1; j++) for (let d = -1; d <= 1; d++) { const y = ((q[i] / W) | 0) + j, n = y * W + (q[i] % W + d + W) % W; if (y >= 0 && y < H && F.has(n) && !seen.has(n)) { seen.add(n); q.push(n) } } if (q.length > best.length) best = q }
+        const a = own[list[k][0]]; if (!ENT[k].code || best.length < (a < NP ? 3 : P.room)) return null; for (const c of best) room[c] = k;
+        const deepest = c => { let n = 0; for (let j = -3; j <= 3; j++) for (let d = -6; d <= 6; d++) { const y = ((c / W) | 0) + j; if (y >= 0 && y < H && room[y * W + (c % W + d + W) % W] === k) n++ } return n }; let c = best[0], m = -1; for (const q of best) { const n = deepest(q); if (n > m) { m = n; c = q } }
+        const t = .5 + k * 2.399963; return { k, a, code: ENT[k].code, x: c % W, y: (c / W) | 0, dx: Math.cos(t), dy: Math.sin(t), cell: c, side: E.pos(A[a]) >= .5 ? 1 : 0, hits: 0 } }
+      const inland = (b, x, y) => { const c = at(x, y); return c >= 0 && room[c] === b.k };
+      function normal(b) { // which way the land lies from here, from the cells around: the direction at right angles to the border. A cell is twice as high as it is wide
+        const cx = Math.round(b.x), cy = Math.round(b.y); let nx = 0, ny = 0; for (let j = -2; j <= 2; j++) for (let i = -4; i <= 4; i++) if (inland(b, cx + i, cy + j)) { const w = Math.exp(-(i * i + 4 * j * j) / 8); nx += w * i; ny += w * 2 * j } const l = Math.hypot(nx, ny); return l < .15 ? null : [nx / l, ny / l] }
+      function travel(b) { for (let left = P.pace; left > 1e-9; left -= .3) { const s = Math.min(.3, left), free = (dx, dy) => inland(b, b.x + dx * s, b.y + dy * s / 2);
+          if (!free(b.dx, b.dy)) { b.hits++; const n = normal(b), d = n ? b.dx * n[0] + b.dy * n[1] : 0;
+            if (d < 0) { b.dx -= 2 * d * n[0]; b.dy -= 2 * d * n[1]; ca.stats.mirror++ } // the angle of reflection equals the angle of incidence
+            for (let q = 0; n && q < 6 && !free(b.dx, b.dy) && inland(b, b.x + n[0] * .25, b.y + n[1] * .125); q++) { b.x += n[0] * .25; b.y += n[1] * .125 } // clear of the step in the border
+            if (!free(b.dx, b.dy)) { const o = [[-b.dx, b.dy], [b.dx, -b.dy], [-b.dx, -b.dy]].find(q => free(q[0], q[1])); if (o) { b.dx = o[0]; b.dy = o[1]; ca.stats.face++ } else break } } // in a corner: reflected by the side of a cell
+          b.x = (b.x + b.dx * s + W) % W; b.y += b.dy * s / 2 } b.cell = at(b.x, b.y); const x = E.pos(A[b.a]); if (b.side ? x < .47 : x > .53) b.side ^= 1 }
+      function write() { over.fill(-1); states.forEach((b, i) => { over[b.cell] = i; over[b.cell - b.cell % W + (b.cell + 1) % W] = i }) }
       const pull = c => lw[c] + lean26[ch[c]]; // the leaning of the word and of the letter
       function seed(k) { const L = list[k], x = E.pos(A[own[L[0]]]), real = []; for (const c of L) { const [q, h, v] = next(ENT[k]); ch[c] = q; name[c] = h; lw[c] = v * P.word; hot[c] = rest[c] = tintT[c] = 0; mine[c] = 0; if (q > 32) real.push(c) }
         const ph = k * 1.7, val = c => pull(c) + 1.6 * Math.sin((c % W) * .5 + ph) * Math.sin(((c / W) | 0) * .8 + ph * 1.3); const s = real.map(c => [val(c), c]).sort((a, b) => b[0] - a[0]), n = Math.round(x * s.length); s.forEach((q, i) => { side[q[1]] = i < n ? 1 : 0 }); for (const c of L) if (ch[c] <= 32) side[c] = x >= .5 ? 1 : 0; H0[k] = s.length ? -(s[Math.min(s.length - 1, Math.max(0, n - 1))][0]) * .5 : 0 }
-      const score = c => { let v = 0; for (let q = 0; q < 4; q++) { const j = nb[c * 4 + q]; if (j < 0 || ch[j] <= 32) continue; v += (side[j] ? 1 : -1) * (hot[j] ? (deep[j] ? P.push : P.fresh) : 1) * (bd[c * 4 + q] ? P.border : 1) } return v + pull(c) + H0[ent[c]] + gapOf[ent[c]] - (watched[c] ? P.watch : 0) };
+      const reads = (c, q) => { const j = nb[c * 4 + q]; if (j < 0) return 0; const w = bd[c * 4 + q] ? P.border : 1; return over[j] >= 0 ? (states[over[j]].side ? 1 : -1) * P.state * w : ch[j] <= 32 ? 0 : (side[j] ? 1 : -1) * (hot[j] ? (deep[j] ? P.push : P.fresh) : 1) * w }; // what a neighbour counts
+      const score = c => { return reads(c, 0) + reads(c, 1) + reads(c, 2) + reads(c, 3) + pull(c) + H0[ent[c]] + gapOf[ent[c]] - (watched[c] ? P.watch : 0) };
       ca.score = score; ca.pull = pull;
       function change(c, id, d) { deep[c] = d || 0; side[c] ^= 1; hot[c] = P.hot + 1; rest[c] = P.rest; mine[c] = id; ca.stats.flips++; if (id) { tint[c] = 7; tintT[c] = 50; const t = taps[id - 1], a = own[c], d = (side[c] ? 1 : -1) / Math.max(1, letters[a]); t.n++; t.by[ent[c]] = (t.by[ent[c]] || 0) + 1; t.last = ca.gen; for (let l = 0; l < 4; l++) A[a].L[l] = X(A[a].L[l] + d) } } // what a tap sets off moves the engine's position of the state
       const ready = [];
       function generation() { ca.gen++; ca.stats.gens++; ready.length = 0;
-        for (const k of live) for (const c of list[k]) { if (ch[c] <= 32) continue; if (rest[c]) { rest[c]--; continue } const v = score(c); if (side[c] ? v < -P.hold : v > P.hold) ready.push(c) }
+        for (const k of live) for (const c of list[k]) { if (ch[c] <= 32 || over[c] >= 0) continue; if (rest[c]) { rest[c]--; continue } const v = score(c); if (side[c] ? v < -P.hold : v > P.hold) ready.push(c) }
         for (let i = 0; i < ready.length; i++) { const c = ready[i]; let id = 0, d = 0; for (let q = 0; q < 4; q++) { const j = nb[c * 4 + q]; if (j >= 0 && hot[j] && mine[j] && side[j] !== side[c]) { id = mine[j]; if (deep[j] > d) d = deep[j] } } ready[i] = [c, id, d ? d - 1 : 0] } // a change set off by a neighbour's change belongs to the same tap
         for (const [c, id, d] of ready) { change(c, id, d); ca.stats.rule++ }
-        antsMove();
+        antsMove(); for (const b of states) travel(b); write();
         for (let c = 0; c < N; c++) { if (hot[c]) hot[c]--; if (tintT[c]) tintT[c]-- }
         if (ca.gen % P.shift === 0) for (const k of live) { const L = list[k], n = L.length, c0 = L[0], s0 = side[c0]; for (let i = 0; i < n - 1; i++) { const a = L[i], b = L[i + 1]; ch[a] = ch[b]; side[a] = side[b]; hot[a] = hot[b]; rest[a] = rest[b]; name[a] = name[b]; mine[a] = mine[b]; deep[a] = deep[b]; tint[a] = tint[b]; tintT[a] = tintT[b]; lw[a] = lw[b] } const z = L[n - 1], [q, h, v] = next(ENT[k]); ch[z] = q; name[z] = h; lw[z] = v * P.word; side[z] = s0; hot[z] = rest[z] = tintT[z] = 0; mine[z] = deep[z] = 0 } // the letter that comes in takes the case of the one that leaves
         letters.fill(0); for (const k of live) { let n = 0, m = 0; for (const c of list[k]) if (ch[c] > 32) { n++; m += side[c] } const a = own[list[k][0]]; letters[a] += n; if (!n) continue; ENT[k].share = m / n; const err = E.pos(A[a]) - m / n; gapOf[k] = Math.max(-6, Math.min(6, P.back * err)); if (Math.abs(err) > .55 / n) H0[k] = Math.max(-7, Math.min(7, H0[k] + P.gain * err)) } }
@@ -570,7 +599,8 @@ const LETTERS = (() => {
       function antsMove() { const techF = Math.max(0, S.tech - .05) / .85;
         for (let i = ants.length - 1; i >= 0; i--) { const t = ants[i]; if (t.op && S.t >= t.op.until || t.p === 6 && t.life <= 0) { ants.splice(i, 1); continue }
           if (t.life-- <= 0 || t.cell < 0) { if (t.op) { t.cell = t.op.cells[Math.floor(R() * t.op.cells.length)]; t.life = 24 } else { spawn(t); if (t.cell < 0) continue } }
-          const c = t.cell; if (ent[c] >= 0 && ch[c] > 32) { t.dir = (t.dir + (side[c] ? 1 : 3)) % 4; change(c, t.p === 6 ? t.id : 0); ca.stats.ant++; tint[c] = t.p; tintT[c] = 14; t.steps = (t.steps || 0) + 1; // Langton: turn by the state of the cell, switch it, move on
+          const c = t.cell; if (over[c] >= 0) t.dir = (t.dir + (states[over[c]].side ? 1 : 3)) % 4; // an ant turns on the letters of a state but cannot switch them
+          else if (ent[c] >= 0 && ch[c] > 32) { t.dir = (t.dir + (side[c] ? 1 : 3)) % 4; change(c, t.p === 6 ? t.id : 0); ca.stats.ant++; tint[c] = t.p; tintT[c] = 14; t.steps = (t.steps || 0) + 1; // Langton: turn by the state of the cell, switch it, move on
             if (own[c] >= NP && !t.op) { const every = r => r > 0 && t.steps % Math.max(1, Math.round(1 / r)) === 0; if (t.p === 4) { if (every(P.qWatch * S.cnReach * techF)) watched[c] = watched[c] || 1; if (S.bri && every(P.qTrack)) track[c] = 1 } if (t.p === 0 && every(P.qWatch * P.usWatch * techF)) watched[c] = watched[c] || 2 } }
           const x = c % W, y = (c / W) | 0, d = t.dir, ny = d === 0 ? y - 1 : d === 2 ? y + 1 : y, j = ny * W + (d === 1 ? (x + 1) % W : d === 3 ? (x + W - 1) % W : x);
           if (ny < 0 || ny >= H || t.op && !t.op.set.has(j)) t.dir = (d + 2) % 4; else t.cell = j } }
@@ -580,7 +610,7 @@ const LETTERS = (() => {
       ca.startOp = op => { const south = op.code === 'VNM-S', code = south ? 'VNM' : op.code, k = GRID.countries.findIndex(q => q[0] === code); if (k < 0) return; let L = list[k].slice(); if (south) L = L.filter(c => ((c / W) | 0) >= 23); if (!L.length) return; const a = own[L[0]], o = Object.assign({ a, k, cells: L, set: new Set(L), power: a < NP }, op); ops.push(o); for (let n = Math.max(1, Math.min(12, Math.round(L.length * 2 / P.opCells))); n > 0; n--) ants.push({ p: 0, op: o, cell: L[Math.floor(R() * L.length)], dir: Math.floor(R() * 4), life: 24 }) };
       ca.tap = (cells, to, at) => { const t = { id: taps.length + 1, to, at, n: 0, by: {}, last: ca.gen, from: ca.gen, seed: 0, ent: ent[at] }; taps.push(t); for (const c of cells) if (ch[c] > 32 && side[c] !== to) { change(c, t.id, P.reach); hot[c] = P.hot + 3; rest[c] = P.rest + 4 } t.seed = t.n; if (ants.filter(q => q.p === 6).length < 12) ants.push({ p: 6, id: t.id, cell: at, dir: 0, life: P.yours }); ca.stats.tap++; return t };
       ca.generation = generation;
-      ca.parts = c => { const o = []; for (let q = 0; q < 4; q++) { const j = nb[c * 4 + q], none = j < 0 || ch[j] <= 32; o.push({ at: ['above', 'right', 'below', 'left'][q], c: none ? -1 : j, v: none ? 0 : (side[j] ? 1 : -1) * (hot[j] ? (deep[j] ? P.push : P.fresh) : 1) * (bd[c * 4 + q] ? P.border : 1), hot: none ? 0 : hot[j], border: bd[c * 4 + q] }) } return { nb: o, word: lw[c], letter: lean26[ch[c]], state: H0[ent[c]] + gapOf[ent[c]], watch: watched[c] ? -P.watch : 0, sum: score(c), rest: rest[c] } }; // the sum of one letter, for the panel
+      ca.parts = c => { const o = []; for (let q = 0; q < 4; q++) { const j = nb[c * 4 + q], st = j >= 0 && over[j] >= 0 ? states[over[j]] : null, none = !st && (j < 0 || ch[j] <= 32); o.push({ at: ['above', 'right', 'below', 'left'][q], c: none ? -1 : j, v: reads(c, q), hot: none || st ? 0 : hot[j], border: bd[c * 4 + q], st: st && (st.cell === j ? st.code[0] : st.code[1]), dem: st && st.side }) } return { nb: o, word: lw[c], letter: lean26[ch[c]], state: H0[ent[c]] + gapOf[ent[c]], watch: watched[c] ? -P.watch : 0, sum: score(c), rest: rest[c] } }; // the sum of one letter, for the panel
       ca.wordAt = c => { const ok = i => i >= 0 && ((i / W) | 0) === ((c / W) | 0) && ent[i] === ent[c] && ch[i] > 32, o = []; let a = c, b = c; while (ok(a - 1)) a--; while (ok(b + 1)) b++; for (let i = a; i <= b; i++) o.push(i); return o };
       ca.retext = () => { for (const k of live) { ENT[k].queue.length = 0; for (const c of list[k]) { const [q, h, v] = next(ENT[k]); ch[c] = q; name[c] = h; lw[c] = v * P.word } } }; // new words, same cases
       let year = Math.floor(S.t);
@@ -602,7 +632,7 @@ const E = ENGINE; window.ENGINEREF = E;
 if (location.hash === '#kiosk') document.body.classList.add('kiosk');
 const $ = id => document.getElementById(id), REC2 = Object.assign({}, REC, { smalls: GRID.smalls }), RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MW = GRID.W, MH = GRID.H / 2, NCH = MW * MH; // 256 x 50 letters; one letter is one cell
-const PCOL = [[41, 173, 255], [0, 228, 54], [255, 163, 0], [214, 112, 66], [255, 32, 60], [255, 140, 200]], PCODE = ['US', 'EU', 'JP', 'RU', 'CN', 'IN'];
+const PCOL = [[41, 173, 255], [0, 228, 54], [255, 163, 0], [214, 112, 66], [255, 32, 60], [255, 140, 200]];
 const css = c => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
 /* ---------- levels: each replays history with one event altered (as version 2) ---------- */
@@ -627,7 +657,7 @@ let level = 0, sim, ca, told = [], mine = [], board = [], popups = [], over = 0,
 const cfOf = () => CF[level % CF.length];
 function startLevel() {
   const cf = cfOf(), states = Object.assign({}, cf[0]), years = Object.assign({}, cf[2] || {});
-  sim = E.makeSim(REC2, { seed: 1 + level, states, years, par: { dt: 1 / 16 }, ca: LETTERS.make(GRID, LAND, TEXT, BOOKWORDS.letter, { set: RM ? { shift: Infinity } : {} }) });
+  sim = E.makeSim(REC2, { seed: 1 + level, states, years, par: { dt: 1 / 16 }, ca: LETTERS.make(GRID, LAND, TEXT, BOOKWORDS.letter, { set: RM ? { shift: Infinity, pace: 0 } : {} }) });
   ca = sim.S.ca; mine = []; told = []; popups = []; over = 0; lastFlip = 0; lastDec = 195; flipBuf = { dem: [], aut: [] }; flipWin = 650; pending.length = 0; litAt = -1; seenOps = 0; recent = []; look = -1;
   say(level % CF.length === 0 ? 'Level ' + (level + 1) + ': history as it happened, from 1950. Tap a word to change it' : 'Level ' + (level + 1) + '. This time: ' + cf[1], 'you');
   showLevel();
@@ -661,8 +691,7 @@ function countDem() { const S = sim.S; let nd = 0, n = 0; for (let a = 6; a < S.
 function statsLine() { const S = sim.S, wv = [0, 0, 0, 0]; let nw = 0, tk = 0; for (let i = 0; i < ca.watched.length; i++) if (ca.own[i] >= 6) { nw++; wv[ca.watched[i]]++; tk += ca.track[i] }
   const pc = v => Math.round(v / nw * 100), [nd, n] = countDem();
   return `${Math.floor(S.t)}: order ${Math.round(S.O * 100)}%, ${nd} of ${n} states democratic, ${pc(wv[1] + wv[2] + wv[3])}% of land watched (China ${pc(wv[1])}, US ${pc(wv[2])}, spread ${pc(wv[3])}), Belt and Road track ${pc(tk)}%, threat ${S.threat > .4 ? 'high' : S.threat > .15 ? 'raised' : 'low'}` }
-const CENT = (() => { const s = {}; for (let i = 0; i < GRID.cells.length; i++) { const k = GRID.cells[i]; if (k < 0) continue; const o = s[k] || (s[k] = [0, 0, 0]); o[0] += i % GRID.W; o[1] += (i / GRID.W) | 0; o[2]++ } for (const k in s) { s[k][0] /= s[k][2]; s[k][1] /= s[k][2] } return s })();
-const NAMEOF = id => { const k = GRID.countries.findIndex(cn => cn[0] === id); return k < 0 ? [id, null] : [GRID.countries[k][1], CENT[k]] };
+const NAMEOF = id => { const k = GRID.countries.findIndex(cn => cn[0] === id); return k < 0 ? id : GRID.countries[k][1] };
 
 /* ---------- stepping: the history runs in sixteenths of a year, the letters in generations ---------- */
 const SPEED = 0.75, SLOW = 0.35, GPS = 5; // years a second, slower while news waits; generations a second
@@ -675,7 +704,7 @@ function advance(dt) {
     while (logIdx < S.log.length) { const l = S.log[logIdx++]; if (l[0] < 1950.6) continue; const pg = l[2] ? (String(l[2]).startsWith('p.') ? ' (Ogden ' + l[2] + ')' : String(l[2]).startsWith("O'Rourke") ? " (O'Rourke 2018)" : ' (' + l[2] + ')') : ''; const opm = /^(US covert operation in .+), ([0-9\u2013]+): (.+)$/.exec(l[1]);
       if (opm) say(opm[2] + ': ' + opm[1] + ': ' + opm[3] + pg, 'op'); else { say(Math.floor(l[0]) + ': ' + l[1] + pg, 'ev'); const q = quoteFor(l[1], l[2]); if (q) say(q, 'bk') } }
     while (seenOps < ca.ops.length) { const o = ca.ops[seenOps++], k = E.OPS.find(q => q[0] === o.code && q[3] + 1 === o.until); let x = 0, y = 0; for (const i of o.cells) { x += i % MW; y += (i / MW) | 0 } if (k) popups.push({ text: o.name + ': ' + k[5].toLowerCase(), x: x / o.cells.length, y: y / o.cells.length * 2, op: 1, age: 0 }) }
-    while (lastFlip < ca.flips.length) { const [t, a, dir] = ca.flips[lastFlip++], [nm, ce] = NAMEOF(S.A[a].id); if (ce) popups.push({ text: nm, x: ce[0], y: ce[1], dir, age: 0 }); flipBuf[dir > 0 ? 'dem' : 'aut'].push(nm); const e = ENT.find(q => q.id === S.A[a].id); if (e) { recent = [e, ...recent.filter(q => q !== e)].slice(0, 12) } }
+    while (lastFlip < ca.flips.length) { const [, a, dir] = ca.flips[lastFlip++], nm = NAMEOF(S.A[a].id); flipBuf[dir > 0 ? 'dem' : 'aut'].push(nm); const e = ENT.find(q => q.id === S.A[a].id); if (e) { recent = [e, ...recent.filter(q => q !== e)].slice(0, 12) } }
     while (popups.length > 5) popups.shift();
     if (Math.floor(S.t / 3) !== flipWin) { flushFlips(); flipWin = Math.floor(S.t / 3) }
     if (Math.floor(S.t / 10) !== lastDec) { lastDec = Math.floor(S.t / 10); say(statsLine(), 'stat') }
@@ -718,16 +747,16 @@ function buildAtlas() { // 95 characters in regular weight, then the same in bol
 /* ---------- composing the text ---------- */
 let rows = 50, pad = 0, G = new Uint8Array(MW * 50), D = new Uint8Array(MW * 50 * 4), T = new Uint8Array(MW * 50 * 4);
 const rnd = new Float32Array(NCH).map(() => Math.random()), glowW = 64, glowH = 25, glow = new Float32Array(glowW * glowH * 3), glowT = new Float32Array(glowW * glowH * 3), glow8 = new Uint8Array(glowW * glowH * 4);
-const DEM = [[78, 70, 70], [184, 164, 150], [255, 250, 244]], AUT = [[104, 26, 66], [204, 30, 92], [255, 104, 142]], NONE = [58, 58, 66], TRK = [205, 184, 255];
+const DEM = [[78, 70, 70], [184, 164, 150], [255, 250, 244]], AUT = [[104, 26, 66], [204, 30, 92], [255, 104, 142]], NONE = [58, 58, 66], STD = [255, 241, 232], STA = [255, 104, 142], TRK = [205, 184, 255];
 const ramp = (R, t, o) => { const k = t < .5 ? 0 : 1, u = (t - k * .5) * 2, a = R[k], b = R[k + 1]; o[0] = a[0] + (b[0] - a[0]) * u; o[1] = a[1] + (b[1] - a[1]) * u; o[2] = a[2] + (b[2] - a[2]) * u };
 const col = [0, 0, 0];
-function put(x, y, g, c, a = 1, w = 0) { y += pad; if (y < 0 || y >= rows) return; x = ((x % MW) + MW) % MW; const i = y * MW + x, o = i * 4; G[i] = g; D[o] = (c[0] * a) & 254 | w; D[o + 1] = c[1] * a; D[o + 2] = c[2] * a; D[o + 3] = g + 95; T[o + 1] = 0 }
+function put(x, y, g, c, a = 1, w = 0) { y += pad; if (y < 0 || y >= rows) return; x = ((x % MW) + MW) % MW; const i = y * MW + x, o = i * 4; G[i] = g; D[o] = (c[0] * a) & 254 | w; D[o + 1] = c[1] * a; D[o + 2] = c[2] * a; D[o + 3] = g + 95; T[o] = 0 }
 function compose(tt) {
   const S = sim.S, { side, ch: txt, watched: wat, track: trk, own, ent, hot, tint, tintT, name } = ca; light();
   const techF = Math.max(0, S.tech - .05) / .85, pw = []; for (let p = 0; p < 6; p++) pw[p] = clamp((S.A[p].c - .1) / .8, 0, 1) * techF; // powers: the engine's control, scaled by the technology
   glowT.fill(0); const st = RM ? 0 : tt;
   for (let ry = 0; ry < rows; ry++) { const cy = ry - pad, inMap = cy >= 0 && cy < MH;
-    for (let cx = 0; cx < MW; cx++) { const c = cy * MW + cx, i = ry * MW + cx, o = i * 4; T[o + 1] = 0;
+    for (let cx = 0; cx < MW; cx++) { const c = cy * MW + cx, i = ry * MW + cx, o = i * 4; T[o] = 0;
       if (!inMap || !landCh[c]) { // sea: a slow swell, lit by the land near it
         const u = cx / MW * 6.2832, v = Math.sin(u * 5 + cy * .95 - st * .3 + 2.6 * Math.sin(u * 2 + cy * .13 + st * .06) + 1.2 * Math.sin(u * 7 - cy * .29 - st * .11)), sw = .5 + .5 * Math.sin(u * 4 - cy * .17 + st * .05 + 1.7 * Math.sin(u * 3 + cy * .1));
         const gi = (clamp(cy >> 1, 0, glowH - 1) * glowW + (cx >> 2)) * 3, b = v > 0 ? v * v * v * v * sw : 0, g = b > .5 ? 126 : b > .2 ? 45 : b > .09 ? 46 : 32, k = .25 + 1.1 * b;
@@ -746,6 +775,7 @@ function compose(tt) {
   for (let pass = 0; pass < 2; pass++) { for (let y = 0; y < glowH; y++) for (let x = 0; x < glowW; x++) for (let q = 0; q < 3; q++) { const f = (xx, yy) => yy < 0 || yy >= glowH ? 0 : glowT[(yy * glowW + (xx + glowW) % glowW) * 3 + q]; glow[(y * glowW + x) * 3 + q] = f(x, y) * .36 + (f(x - 1, y) + f(x + 1, y) + f(x, y - 1) + f(x, y + 1)) * .12 + (f(x - 1, y - 1) + f(x + 1, y + 1) + f(x - 1, y + 1) + f(x + 1, y - 1)) * .04 } if (!pass) glowT.set(glow) }
   for (let k = 0; k < glowW * glowH; k++) { glow8[k * 4] = Math.min(255, glow[k * 3]); glow8[k * 4 + 1] = Math.min(255, glow[k * 3 + 1]); glow8[k * 4 + 2] = Math.min(255, glow[k * 3 + 2]); glow8[k * 4 + 3] = 255 }
   for (const t of ca.ants) if (t.cell >= 0) put(t.cell % MW, (t.cell / MW) | 0, [94, 62, 118, 60][t.dir], t.op || t.p === 6 ? [255, 236, 39] : PCOL[t.p], 1, 1); // an ant is an arrow on a block of its power's colour; yours and those of covert operations are yellow
+  for (const b of ca.states) for (let q = 0; q < 2; q++) { const x = b.cell % MW + q, y = (b.cell / MW) | 0; put(x, y, b.code.charCodeAt(q), b.a < 6 ? PCOL[b.a] : b.side ? STD : STA, 1); if (y + pad >= 0 && y + pad < rows) T[((y + pad) * MW + x % MW) * 4] = 1 } // the letters of a state: capitals cut out of a block of colour, written over the text
   if (paused && look >= 0) { const at = ca.parts(look).nb.filter(q => q.c >= 0).map(q => q.c); for (const c of [look, ...at]) { const i = ((c / MW) | 0) + pad; if (i >= 0 && i < rows) { const o = (i * MW + c % MW) * 4; D[o] = 255; D[o + 1] = c === look ? 255 : 170; D[o + 2] = c === look ? 255 : 60 } } } // when paused: the letter in the panel and its four neighbours
   if (over) banner('GAME OVER');
 }
@@ -759,8 +789,8 @@ function initGL() { gl = glCv.getContext('webgl', { alpha: false, antialias: fal
   prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
   gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `precision highp float;uniform sampler2D uD,uA,uG,uT;uniform vec2 uC,uN;uniform float uH,uS,uP,uV;
 void main(){vec2 q=vec2(gl_FragCoord.x-.5+uS,uH-gl_FragCoord.y+uV);q=floor(q+.01);vec2 c=floor(q/uC),f=q-c*uC;float cx=mod(c.x,uN.x);
-vec4 d=texture2D(uD,(vec2(cx,c.y)+.5)/uN);vec4 t=texture2D(uT,(vec2(cx,c.y)+.5)/uN);float g=floor(d.a*255.+.5)-32.;f.x+=floor(t.g*255.+.5);if(f.x>=uC.x){f.x-=uC.x;g=floor(t.r*255.+.5)-32.;}vec2 a=vec2(mod(g,16.),floor(g/16.));float k=texture2D(uA,(a*uC+f+.5)/(uC*vec2(16.,12.))).r;
-vec2 w=vec2(mod(q.x/uC.x,uN.x)/uN.x,(q.y/uC.y-uP)/50.);vec3 b=texture2D(uG,w).rgb*step(0.,w.y)*step(w.y,1.);float w1=mod(floor(d.r*255.+.5),2.);gl_FragColor=vec4(mix(d.rgb*.42*w1+b*.2*(1.-w1),mix(d.rgb,vec3(1.),.42*w1),k),1.);}`));
+vec4 d=texture2D(uD,(vec2(cx,c.y)+.5)/uN);vec4 t=texture2D(uT,(vec2(cx,c.y)+.5)/uN);float g=floor(d.a*255.+.5)-32.,cut=step(.5,t.r*255.);vec2 a=vec2(mod(g,16.),floor(g/16.));float k=texture2D(uA,(a*uC+f+.5)/(uC*vec2(16.,12.))).r;
+vec2 w=vec2(mod(q.x/uC.x,uN.x)/uN.x,(q.y/uC.y-uP)/50.);vec3 b=texture2D(uG,w).rgb*step(0.,w.y)*step(w.y,1.);float w1=mod(floor(d.r*255.+.5),2.);vec3 o=mix(d.rgb*.42*w1+b*.2*(1.-w1),mix(d.rgb,vec3(1.),.42*w1),k);gl_FragColor=vec4(mix(o,d.rgb*(1.-k),cut),1.);}`));
   gl.linkProgram(prog); gl.useProgram(prog); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const l = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
   for (const n of ['uD', 'uA', 'uG', 'uT', 'uC', 'uN', 'uH', 'uS', 'uP', 'uV']) uni[n] = gl.getUniformLocation(prog, n);
   ['uD', 'uA', 'uG', 'uT'].forEach((n, i) => { tex[n] = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[n]); const lin = n === 'uG' ? gl.LINEAR : gl.NEAREST; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, lin); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, lin); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.uniform1i(uni[n], i) });
@@ -771,14 +801,12 @@ function paint() {
   const sp = Math.round(scroll);
   if (gl) { if (gl.isContextLost()) return; gl.viewport(0, 0, glCv.width, glCv.height); gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, MW, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, D); gl.activeTexture(gl.TEXTURE3); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, MW, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, T); gl.activeTexture(gl.TEXTURE2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, glowW, glowH, 0, gl.RGBA, gl.UNSIGNED_BYTE, glow8);
     gl.uniform2f(uni.uC, cw, ch); gl.uniform2f(uni.uN, MW, rows); gl.uniform1f(uni.uH, glCv.height); gl.uniform1f(uni.uS, ((sp % (MW * cw)) + MW * cw) % (MW * cw)); gl.uniform1f(uni.uP, pad); gl.uniform1f(uni.uV, Math.round(vy)); gl.drawArrays(gl.TRIANGLES, 0, 3) }
-  else { c2.fillStyle = '#000'; c2.fillRect(0, 0, glCv.width, glCv.height); c2.font = `700 ${cw / .6}px ${FONT}`; c2.textBaseline = 'middle'; const c0 = Math.floor(sp / cw); for (let y = 0; y < rows; y++) for (let k = 0; k <= cols; k++) { const i = y * MW + (((c0 + k) % MW) + MW) % MW; const w1 = D[i * 4] & 1, q = [D[i * 4], D[i * 4 + 1], D[i * 4 + 2]]; if (w1) { c2.fillStyle = css(q.map(v => v * .42)); c2.fillRect((c0 + k) * cw - sp, y * ch - Math.round(vy), cw, ch) } if (G[i] === 32) continue; c2.fillStyle = css(w1 ? q.map(v => v + (255 - v) * .42) : q); c2.fillText(String.fromCharCode(G[i]), (c0 + k) * cw - sp, (y + .5) * ch - Math.round(vy)) } }
+  else { c2.fillStyle = '#000'; c2.fillRect(0, 0, glCv.width, glCv.height); c2.font = `700 ${cw / .6}px ${FONT}`; c2.textBaseline = 'middle'; const c0 = Math.floor(sp / cw); for (let y = 0; y < rows; y++) for (let k = 0; k <= cols; k++) { const i = y * MW + (((c0 + k) % MW) + MW) % MW; const w1 = D[i * 4] & 1, cut = T[i * 4], q = [D[i * 4], D[i * 4 + 1], D[i * 4 + 2]]; if (w1 || cut) { c2.fillStyle = css(cut ? q : q.map(v => v * .42)); c2.fillRect((c0 + k) * cw - sp, y * ch - Math.round(vy), cw, ch) } if (G[i] === 32) continue; c2.fillStyle = cut ? '#000' : css(w1 ? q.map(v => v + (255 - v) * .42) : q); c2.fillText(String.fromCharCode(G[i]), (c0 + k) * cw - sp, (y + .5) * ch - Math.round(vy)) } }
 }
-/* labels, in type large enough to read */
-const PL = { 0: [34, 31], 1: [117, 27], 2: [237, 34], 3: [188, 15], 4: [223, 43], 5: [173, 49] };
+/* labels of covert operations and of the player's changes, in type large enough to read */
 function labels(dt) {
   const w = ov.width, fs = Math.round(clamp(ch * .95, 10.5 * dpr, 20 * dpr)); oc.clearRect(0, 0, w, ov.height); oc.font = `700 ${fs}px ${FONT}`; oc.textBaseline = 'middle'; oc.textAlign = 'center'; const wrap = MW * cw, taken = [];
   const draw = (s, mx, my, c, a) => { const tw = oc.measureText(s).width; let x = (((mx * cw - scroll) % wrap) + wrap) % wrap; for (const X of [x, x - wrap, x + wrap]) { if (X < -tw / 2 || X > w + tw / 2) continue; const xx = clamp(X, tw / 2 + 4, Math.max(tw / 2 + 4, w - tw / 2 - 4)); const yy = my * cw + pad * ch - vy; if (vmax && (yy < 0 || yy > ov.height)) return; let y = clamp(yy, fs, ov.height - fs); if (Math.abs(xx - X) > tw * .6) continue; let tries = 0; while (tries++ < 5 && taken.some(b => Math.abs(b[0] - xx) < (b[2] + tw) / 2 + fs * .5 && Math.abs(b[1] - y) < fs * 1.2)) y += fs * 1.25; if (tries > 5) break; taken.push([xx, y, tw]); oc.globalAlpha = a; oc.fillStyle = 'rgba(0,0,0,.78)'; oc.fillRect(Math.round(xx - tw / 2 - fs * .2), Math.round(y - fs * .6), Math.round(tw + fs * .4), Math.round(fs * 1.15)); oc.fillStyle = c; oc.fillText(s, Math.round(xx), Math.round(y)); break } oc.globalAlpha = 1 };
-  for (let p = 0; p < 6; p++) draw(PCODE[p], PL[p][0], PL[p][1], css(PCOL[p]), 1);
   if (over) popups = [];
   popups = popups.filter(q => (q.age += dt) < (q.op ? 4 : 2.6)); for (const q of [...popups].reverse()) draw(q.text, q.x, q.y - 4 - q.age * 1.6 - (q.op ? 3 : q.you ? 12 : 0), q.op ? '#ffec27' : q.dir > 0 ? '#fff1e8' : '#ff77a8', clamp((q.op ? 4 : 2.6) - q.age, 0, 1));
 }
@@ -814,10 +842,10 @@ function makePanes(n) { const box = $('code'); box.textContent = ''; panes = [];
 const span = (cls, t) => { const q = document.createElement('span'); q.className = cls; q.textContent = t; return q }, lineOf = (...a) => { const l = span('ln', ''); l.append(...a); return l };
 const sg = v => (v > 0 ? '+' : v < 0 ? '-' : ' ') + Math.abs(v).toFixed(1), caseOf = c => String.fromCharCode(ca.side[c] ? ca.ch[c] : ca.ch[c] - (ca.ch[c] >= 97 ? 32 : 0));
 let lookGen = -1; function rulePane(p, dt) { // one letter, its four neighbours and the sum that decides its case
-  lookAge += dt; if (look < 0 || ca.ch[look] <= 32 && !paused || (!paused && lookAge > 4)) { const t = told[told.length - 1], pool = []; for (let c = 0; c < NCH; c++) if (ca.hot[c] && ca.ch[c] > 32 && (!t || ca.mine[c] === t.id)) pool.push(c); if (pool.length) { look = pool[Math.random() * pool.length | 0]; lookAge = 0; lookGen = -1 } }
+  lookAge += dt; if (look < 0 || (ca.ch[look] <= 32 || ca.over[look] >= 0) && !paused || (!paused && lookAge > 4)) { const t = told[told.length - 1], pool = []; for (let c = 0; c < NCH; c++) if (ca.hot[c] && ca.ch[c] > 32 && ca.over[c] < 0 && (!t || ca.mine[c] === t.id)) pool.push(c); if (pool.length) { look = pool[Math.random() * pool.length | 0]; lookAge = 0; lookGen = -1 } }
   if (look < 0 || lookGen === ca.gen + (paused ? .5 : 0)) return; lookGen = ca.gen + (paused ? .5 : 0); const c = look; p.s.textContent = ''; if (ca.ch[c] <= 32 || ca.ent[c] < 0) { look = -1; return }
-  const k = ca.parts(c), ce = q => q.c < 0 ? ' ' : caseOf(q.c), w = ca.wordAt(c).map(caseOf).join(''), nm = ENT[ca.ent[c]].name, me = caseOf(c), row = (a, name, v, note = '') => p.s.append(lineOf(span('w', a.padEnd(10)), span('c', name.padEnd(24)), span('n', sg(v)), span('c', '  ' + note)));
-  p.t.textContent = `One letter: ${me} in ${w}, ${nm}`; p.c.textContent = `generation ${ca.gen.toLocaleString('en-NZ')}`; const N = k.nb, note = q => q.c < 0 ? 'no letter there' : (q.v > 0 ? 'lower' : 'capital') + (q.hot ? ', new' : '') + (q.border ? ', border' : '');
+  const k = ca.parts(c), ce = q => q.c < 0 ? ' ' : q.st || caseOf(q.c), w = ca.wordAt(c).map(caseOf).join(''), nm = ENT[ca.ent[c]].name, me = caseOf(c), row = (a, name, v, note = '') => p.s.append(lineOf(span('w', a.padEnd(10)), span('c', name.padEnd(24)), span('n', sg(v)), span('c', '  ' + note)));
+  p.t.textContent = `One letter: ${me} in ${w}, ${nm}`; p.c.textContent = `generation ${ca.gen.toLocaleString('en-NZ')}`; const N = k.nb, note = q => q.c < 0 ? 'no letter there' : q.st ? 'state, ' + (q.dem ? 'democratic' : 'autocratic') : (q.v > 0 ? 'lower' : 'capital') + (q.hot ? ', new' : '') + (q.border ? ', border' : '');
   row('    ' + ce(N[0]), 'above', N[0].v, note(N[0])); row(`  ${ce(N[3])} ${me} ${ce(N[1])}`, 'right', N[1].v, note(N[1])); row('    ' + ce(N[2]), 'below', N[2].v, note(N[2])); row('', 'left', N[3].v, note(N[3]));
   row('', 'the word, in the book', k.word); row('', 'the letter, in the book', k.letter); row('', 'the state', k.state); if (k.watch) row('', 'watched land', k.watch);
   const out = ca.side[c] ? (k.sum < -ca.P.hold ? 'becomes a capital' : 'stays lower case') : k.sum > ca.P.hold ? 'becomes lower case' : 'stays a capital'; row('', 'sum', k.sum, k.rest ? 'resting after a change' : out) }

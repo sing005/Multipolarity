@@ -21,7 +21,7 @@ const BOOK = (() => {
   const rx = w => new RegExp('(?<![A-Za-z])(?:' + w + ')(?![A-Za-z])');
   const about = (sents, words) => { const r = rx(words); return sents.filter(o => r.test(o.t)) };
   const fold = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/\u2026/g, '...').replace(/[^\x20-\x7e]/g, '');
-  /* Leanings, in nearest neighbours: how far a word or a letter leans to democracy (+, lower case) or autocracy (-, capitals).
+  /* Leanings, in nearest neighbours: how far a word or a letter leans to democracy (+) or autocracy (-).
      Words: log odds of being in a sentence with "democra..." against one with "authoritarian..." or "autocra...", shrunk for rare words.
      Letters: how seldom the letter is a capital in the book. Both are scaled to a standard deviation of 1 over the running text and cut at 2.5. */
   function leanings(sents) {

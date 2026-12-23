@@ -1,19 +1,19 @@
-/* The letters are the cells. One letter is one cell of a 384 x 75 grid, and its case is its state: lower case democratic, capital autocratic.
+/* The letters are the cells. One letter is one cell of a 384 x 75 grid, and it is democratic (side 1) or autocratic (side 0), which the page shows by its colour.
 
    THE RULE, for every letter in every generation, all at once and with nothing random in it:
-     add up the four nearest letters (above, right, below, left): +1 for lower case, -1 for a capital
+     add up the four nearest letters (above, right, below, left): +1 for a democratic one, -1 for an autocratic one
        a neighbour that has just changed counts three times, for three generations; a neighbour across a border counts half
      add the leaning of the word and of the letter itself, both measured in the book, and the leaning of the state
      take away 1 if the land under the letter is watched
-     a letter changes when the sum is more than 1.5 against its case; then it rests for a few generations
-   ANTS follow Langton's rule on the letters: on lower case turn right, on a capital turn left, switch the case of the letter, move on one cell.
+     a letter changes when the sum is more than 1.5 against its state; then it rests for a few generations
+   ANTS follow Langton's rule on the letters: on a democratic letter turn right, on an autocratic one turn left, switch the letter, move on one cell.
    THE TEXT moves by a neighbour rule too, and stays inside its state. The land of a state is cut into lines, from border to border, and a line holds only whole words.
-   Every few generations each word moves one cell, with the case of its letters, if the cell ahead of it is free. When no word of a line can move, the line has reached
-   the border; it waits, turns round and goes back. The lines of a state are given its next words one after another, from the top, at such a turn; the new letters take the case of the cells.
+   Every few generations each word moves one cell, with the state of its letters, if the cell ahead of it is free. When no word of a line can move, the line has reached
+   the border; it waits, turns round and goes back. The lines of a state are given its next words one after another, from the top, at such a turn; the new letters take the state of the cells.
    A tap switches the letters of a word and sets down an ant there.
    THE LETTERS OF THE STATES (US, CN, IN ...) are cells of the same grid. They are always capitals and travel in a straight line, in any direction, from cell to cell.
-   They overwrite the text they are on, and their neighbours read them in its place: as a letter that has just changed, lower case while the state is democratic and
-   a capital while it is autocratic. At the border of the state they are reflected: the angle at which they leave equals the angle at which they came.
+   They overwrite the text they are on, and their neighbours read them in its place: as a letter that has just changed, democratic while the state is democratic and
+   autocratic while it is autocratic. At the border of the state they are reflected: the angle at which they leave equals the angle at which they came.
 
    The history enters through the leaning of the state. The engine (Ogden's five themes) says where a state should stand; its leaning rises or falls until
    enough letters have changed, and pulls back when they go too far. The engine's position is drawn in turn towards what the letters have done. Which letters change, when, and how far a change
@@ -109,7 +109,7 @@ const LETTERS = (() => {
       const pull = c => lw[c] + lean26[ch[c]]; // the leaning of the word and of the letter
       /* ---- the text ---- */
       function find(o) { o.s = []; o.l = []; for (let i = 0; i < o.n; i++) if (ch[o.c + i] > 32) { if (i && ch[o.c + i - 1] > 32) o.l[o.l.length - 1]++; else { o.s.push(i); o.l.push(1) } } } // where the words of a line are
-      function set(k, o) { // new words, against the border that the line is leaving; the cells keep their case
+      function set(k, o) { // new words, against the border that the line is leaving; the cells keep their state
         const ws = fill(ENT[k], o.n, P.air); o.s = []; o.l = []; let at = o.dir > 0 ? 0 : o.n - ws.reduce((n, w) => n + w[0].length + 1, -1); const Q = lines[k]; Q.at = (o.i + 1) % Q.length; Q.last = ca.gen; for (let i = 0; i < o.n; i++) { ch[o.c + i] = 32; name[o.c + i] = 0; lw[o.c + i] = 0 }
         for (const [w, h, v] of ws) { o.s.push(at); o.l.push(w.length); for (let i = 0; i < w.length; i++) { const c = o.c + at + i; ch[c] = w.charCodeAt(i); name[c] = h; lw[c] = v * P.word } at += w.length + 1 } }
       function shift(c, d, n) { // a word of n letters moves one cell, letter by letter, starting with the one in front
@@ -155,7 +155,7 @@ const LETTERS = (() => {
       ca.generation = generation;
       ca.parts = c => { const o = []; for (let q = 0; q < 4; q++) { const j = nb[c * 4 + q], st = j >= 0 && over[j] >= 0 ? states[over[j]] : null, none = !st && (j < 0 || ch[j] <= 32); o.push({ at: ['above', 'right', 'below', 'left'][q], c: none ? -1 : j, v: reads(c, q), hot: none || st ? 0 : hot[j], border: bd[c * 4 + q], st: st && (st.cell === j ? st.code[0] : st.code[1]), dem: st && st.side }) } return { nb: o, word: lw[c], letter: lean26[ch[c]], state: H0[ent[c]] + gapOf[ent[c]], watch: watched[c] ? -P.watch : 0, sum: score(c), rest: rest[c] } }; // the sum of one letter, for the panel
       ca.wordAt = c => { const ok = i => i >= 0 && ((i / W) | 0) === ((c / W) | 0) && ent[i] === ent[c] && ch[i] > 32, o = []; let a = c, b = c; while (ok(a - 1)) a--; while (ok(b + 1)) b++; for (let i = a; i <= b; i++) o.push(i); return o };
-      ca.retext = () => { for (const k of live) for (const o of lines[k]) set(k, o) }; // new words, same cases
+      ca.retext = () => { for (const k of live) for (const o of lines[k]) set(k, o) }; // new words, same states
       let year = Math.floor(S.t);
       ca.sweep = (S, g) => { if (S.release && !ca.released) { for (let a = NP; a < A.length; a++) { const s = A[a]; if (!s.sov) continue; s.sov = false; s.active = true; s.w = s.g19; for (let l = 0; l < 4; l++) s.L[l] = X(s.x91) } let sw = 0; for (let a = NP; a < A.length; a++) sw += A[a].w; for (let a = NP; a < A.length; a++) A[a].w /= sw || 1; ca.released = 1; layout() }
         for (let p = 0; p < NP; p++) { const want = Math.min(P.most, Math.round(P.ants * A[p].g * (p === 4 ? (S.cnReform ? 1 : 0) : 1) * (p === 3 && S.release ? .4 : 1))), my = ants.filter(t => t.p === p && !t.op); for (let n = my.length; n < want; n++) { const t = { p, cell: -1, dir: 0, life: 0 }; ants.push(t) } for (let n = my.length; n > want; n--) ants.splice(ants.indexOf(my[n - 1]), 1) }

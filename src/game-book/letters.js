@@ -109,9 +109,12 @@ const LETTERS = (() => {
       const pull = c => lw[c] + lean26[ch[c]]; // the leaning of the word and of the letter
       /* ---- the text ---- */
       function find(o) { o.s = []; o.l = []; for (let i = 0; i < o.n; i++) if (ch[o.c + i] > 32) { if (i && ch[o.c + i - 1] > 32) o.l[o.l.length - 1]++; else { o.s.push(i); o.l.push(1) } } } // where the words of a line are
+      function dye(e, c, n) { // each letter of a word takes one of the colours of the flag (e.hues: how much of the text each colour gets); steps of the golden ratio spread the letters evenly over the colours
+        const H = e.hues; if (!H) return; let same = true; for (let i = 0; i < n; i++) { let q = ((e.dyed = (e.dyed || 0) + 1) * .618034) % 1, k = 0; while (k < H.length - 1 && q > H[k]) q -= H[k++]; ink[c + i] = k; if (k !== ink[c]) same = false }
+        if (same && n > 1 && H.length > 1) ink[c + e.dyed % n] = (ink[c] + 1 + e.dyed % (H.length - 1)) % H.length } // a word of two letters or more has at least two colours
       function set(k, o) { // new words, against the border that the line is leaving; the cells keep their state
         const ws = fill(ENT[k], o.n, P.air); o.s = []; o.l = []; let at = o.dir > 0 ? 0 : o.n - ws.reduce((n, w) => n + w[0].length + 1, -1); const Q = lines[k]; Q.at = (o.i + 1) % Q.length; Q.last = ca.gen; for (let i = 0; i < o.n; i++) { ch[o.c + i] = 32; name[o.c + i] = 0; lw[o.c + i] = 0; ink[o.c + i] = 0 }
-        for (const [w, h, v] of ws) { const e = ENT[k], hue = Math.floor(((e.inks = (e.inks || 0) + 1) * .618034 + k * .37) % 1 * 256); o.s.push(at); /* each word takes a colour of the flag; steps of the golden ratio spread the words evenly over the colours */ o.l.push(w.length); for (let i = 0; i < w.length; i++) { const c = o.c + at + i; ch[c] = w.charCodeAt(i); name[c] = h; lw[c] = v * P.word; ink[c] = hue } at += w.length + 1 } }
+        for (const [w, h, v] of ws) { o.s.push(at); o.l.push(w.length); dye(ENT[k], o.c + at, w.length); for (let i = 0; i < w.length; i++) { const c = o.c + at + i; ch[c] = w.charCodeAt(i); name[c] = h; lw[c] = v * P.word } at += w.length + 1 } }
       function shift(c, d, n) { // a word of n letters moves one cell, letter by letter, starting with the one in front
         for (let i = 0; i < n; i++) { const b = d < 0 ? c + i : c + n - 1 - i, a = b + d; ch[a] = ch[b]; side[a] = side[b]; hot[a] = hot[b]; rest[a] = rest[b]; name[a] = name[b]; mine[a] = mine[b]; deep[a] = deep[b]; tint[a] = tint[b]; tintT[a] = tintT[b]; lw[a] = lw[b]; ink[a] = ink[b] }
         const z = d < 0 ? c + n - 1 : c; ch[z] = 32; name[z] = hot[z] = rest[z] = tintT[z] = mine[z] = deep[z] = ink[z] = 0; lw[z] = 0 }

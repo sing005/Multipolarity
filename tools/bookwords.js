@@ -15,6 +15,9 @@ const NAME = { USA: 'United States', RUS: 'Russia', GBR: 'Britain', VNM: 'Vietna
 const out = { sentences: S.length, pages: S[S.length - 1].p, st: {} }, no = [];
 for (const [id, nm] of G.countries) { if (none.has(id)) continue; const name = NAME[id] || nm, L = list(B.REFER[id] || name, ['CHN', 'USA', 'RUS'].includes(id) ? 420 : 160); if (!L.n) no.push(name); out.st[id] = { name, n: L.n, w: L.w } }
 { const L = list(B.REFER.SOV, 200); out.st.SOV = { name: 'Soviet Union', n: L.n, w: L.w } }
+const LE = B.leanings(S), used = new Set(); for (const s of Object.values(out.st)) for (const q of s.w.split(' ')) if (q) used.add(q.split(':')[0]);
+out.lean = [...used].sort().map(w => [w, Math.round((LE.word[w] || 0) * 10)]).filter(q => q[1]).map(q => q.join(':')).join(' '); // tenths of a neighbour; words not listed are 0
+out.letter = Object.fromEntries(Object.entries(LE.letter).sort().map(([l, v]) => [l, Math.round(v * 10) / 10]));
 fs.writeFileSync(__dirname + '/../src/game-book/words_data.js', '/* Index of words in Ogden, The Authoritarian Century (Bristol University Press, 2022), main text: word:count:first pages. Built by tools/bookwords.js. */\nconst BOOKWORDS = ' + JSON.stringify(out) + ';\nif (typeof module !== "undefined") module.exports = BOOKWORDS;\n');
 const top = Object.values(out.st).sort((a, b) => b.n - a.n); console.log('sentences', S.length, 'last page', out.pages, 'states', top.length, 'not mentioned', no.length); console.log(top.slice(0, 24).map(s => s.name + ' ' + s.n).join(', ')); console.log(no.join(', '));
 for (const k of ['CHN', 'USA', 'RUS', 'IND', 'SOV', 'BRA', 'AUS', 'KEN']) console.log(k, out.st[k].w.split(' ').slice(0, 26).join(' '));

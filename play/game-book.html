@@ -39,6 +39,12 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 ui-monosp
 button{font:inherit;color:var(--ink);background:none;border:0;cursor:pointer}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 #fs,#zm,#op,#pz,#st{flex:none;font-size:12px;border-left:1px solid var(--line);padding:0 14px;min-width:44px}#zm{font-size:20px}
+#tog{position:absolute;left:8px;bottom:8px;z-index:3;display:flex;gap:8px}.short #tog{bottom:44px}
+#tog button{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px 0 8px;font-size:12px;background:rgba(0,0,0,.78);border:1px solid var(--dim);color:var(--mute)}
+#tog i{font-style:normal;font-weight:700;padding:0 2px;background:#26262e;color:#8a8894}
+#tog [aria-pressed=true]{color:var(--ink)}#tog [aria-pressed=true] i{background:#33ffb6;color:#000}#tog #oc[aria-pressed=true] i{background:#1d5fc4;color:#cfe6ff}
+.short #tog span{display:none}.short #tog button{padding:0 9px;min-width:44px;justify-content:center}
+@media (pointer:coarse){#tog button{min-height:44px}}
 /* short, wide screens: the year and the timelines lie over the Arctic and the Southern Ocean */
 .short #hud,.short #tl{position:absolute;left:0;right:0;z-index:2;background:rgba(0,0,0,.6)}
 .short #hud{top:0;padding:2px 10px;gap:12px}.short #yr{font-size:17px}.short #ord{display:flex;gap:12px}.short #ot{font-size:12px;align-self:center}
@@ -51,13 +57,13 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .key{display:grid;grid-template-columns:9ch minmax(0,1fr);gap:8px 12px}
 .key span{font-weight:700;white-space:pre;overflow:hidden}
 .btn{border:1px solid var(--dim);padding:10px 14px;min-height:44px;margin:6px 0}
-body.kiosk .notes,body.kiosk #fs,body.kiosk #op,body.kiosk #zm,body.kiosk #pz,body.kiosk #st{display:none!important}
+body.kiosk .notes,body.kiosk #fs,body.kiosk #op,body.kiosk #zm,body.kiosk #pz,body.kiosk #st,body.kiosk #tog{display:none!important}
 </style>
 </head>
 <body>
 <div id="stage">
  <div id="hud"><span id="yr">1950</span><div id="ord"><div id="ob"></div><div id="ot"></div></div></div>
- <div id="map"><canvas id="gl" aria-label="World map written in words from The Authoritarian Century, 1950 to 2060: lower case for democratic land, capitals for autocratic land, a coloured background for watched land, arrows for the ants of six powers, and the two letters of each larger state moving through its land"></canvas><canvas id="ov"></canvas></div>
+ <div id="map"><canvas id="gl" aria-label="World map written in words from The Authoritarian Century, 1950 to 2060: lower case for democratic land, capitals for autocratic land, a coloured background for watched land, arrows for the ants of six powers, and the two letters of each larger state moving through its land"></canvas><canvas id="ov"></canvas><div id="tog"><button id="lb" type="button" aria-pressed="true" aria-label="Labels" title="Labels"><i>US</i><span>Labels</span></button><button id="oc" type="button" aria-pressed="false" aria-label="Ocean" title="Ocean"><i>~~</i><span>Ocean</span></button></div></div>
  <canvas id="tl" aria-label="Timeline from 1950 to 2060 with the events from the book above and US covert operations below"></canvas>
  <div id="code" aria-hidden="true"></div>
  <div id="bar"><div id="tag"><span id="lvlN"></span><span id="lvlT"></span></div><div id="tick" aria-live="off"></div><button id="pz" type="button" aria-label="Pause" title="Pause">II</button><button id="st" type="button" aria-label="One generation" title="One generation" hidden>+1</button><button id="zm" type="button" aria-label="Larger text" title="Larger text">+</button><button id="op" type="button">Open the book</button><button id="fs" type="button" hidden>Full screen</button></div>
@@ -79,6 +85,7 @@ body.kiosk .notes,body.kiosk #fs,body.kiosk #op,body.kiosk #zm,body.kiosk #pz,bo
   <span><b style="color:#29adff">par</b><b style="color:#fff;background:#11476b">&gt;</b></span><div>An ant. The arrow is the way it is facing, the colour is the power that sent it, and the coloured letters behind it are the ones it has just switched. Yellow ants are yours, or US ants on a covert operation.</div>
   <span><b style="color:#000;background:#33ffb6">US</b> <b style="color:#000;background:#33ffb6">EG</b></span><div>The letters of a state. They move through its land, over the text, and are always capitals. Their green is the complementary colour of the pink text. Germany (DE), France (FR), the United Kingdom (GB) and Italy (IT) make up Europe in the game and each has its own.</div>
  </div>
+ <p>Two buttons lie on the map. “Labels” takes the green letters of the states off the map and out of the rule, so that neighbours read the text again, and also hides the yellow labels of covert operations and of your own changes. The ticker goes on reporting them. “Ocean” fills the sea with blue. It changes nothing in the rule.</p>
  <p>Brightness is economic output. Each state’s output comes from the engine and is spread over its land according to where its cities are. The name of a state that is in the book is always bright.</p>
  <p>Where the screen has room, the first panel under the map shows the rule at work on one letter: its four neighbours, what each of them counts, and the sum. The other panels list the words for a power and for states that have just changed regime and are in the book, with how often each word occurs and the first pages it is on.</p>
  <h2>How to play</h2>
@@ -552,7 +559,7 @@ const LETTERS = (() => {
       const ent = new Int16Array(N).fill(-1), own = new Int16Array(N).fill(-1), ch = new Uint8Array(N), side = new Uint8Array(N), hot = new Uint8Array(N), rest = new Uint8Array(N), name = new Uint8Array(N), mine = new Uint16Array(N), deep = new Uint8Array(N), tint = new Uint8Array(N), tintT = new Uint8Array(N), lw = new Float32Array(N), watched = new Uint8Array(N), track = new Uint8Array(N);
       const nb = new Int32Array(N * 4).fill(-1), bd = new Uint8Array(N * 4), H0 = new Float32Array(ENT.length), gapOf = new Float32Array(ENT.length), list = ENT.map(() => []); let live = [], letters = new Float32Array(A.length), users = 0;
       const over = new Int16Array(N).fill(-1), room = new Int16Array(N).fill(-1); let states = []; // the letters of the states: which of them is on a cell, and where they have room
-      const ants = [], ops = [], taps = [], ca = { over, room, get states() { return states }, W, H, ent, own, ch, side, hot, name, mine, tint, tintT, watched, track, ants, ops, taps, flips: [], H0, list, nb, bd, P, follow: 1, gen: 0, stats: { flips: 0, rule: 0, ant: 0, tap: 0, gens: 0, mirror: 0, face: 0 }, rate: 1, due: 0 };
+      const ants = [], ops = [], taps = [], ca = { over, room, get states() { return states }, W, H, ent, own, ch, side, hot, name, mine, tint, tintT, watched, track, ants, ops, taps, flips: [], H0, list, nb, bd, P, follow: 1, labels: true, gen: 0, stats: { flips: 0, rule: 0, ant: 0, tap: 0, gens: 0, mirror: 0, face: 0 }, rate: 1, due: 0 };
       const big = (e, a) => e === SOV ? 3 : a;
       function layout(first) { // whose each cell is; again in 1991, when the Soviet republics become states
         const was = ent.slice(); for (const L of list) L.length = 0; const gap = new Uint8Array(N);
@@ -579,7 +586,7 @@ const LETTERS = (() => {
             for (let q = 0; n && q < 6 && !free(b.dx, b.dy) && inland(b, b.x + n[0] * .25, b.y + n[1] * .125); q++) { b.x += n[0] * .25; b.y += n[1] * .125 } // clear of the step in the border
             if (!free(b.dx, b.dy)) { const o = [[-b.dx, b.dy], [b.dx, -b.dy], [-b.dx, -b.dy]].find(q => free(q[0], q[1])); if (o) { b.dx = o[0]; b.dy = o[1]; ca.stats.face++ } else break } } // in a corner: reflected by the side of a cell
           b.x = (b.x + b.dx * s + W) % W; b.y += b.dy * s / 2 } b.cell = at(b.x, b.y); const x = E.pos(A[b.a]); if (b.side ? x < .47 : x > .53) b.side ^= 1 }
-      function write() { over.fill(-1); states.forEach((b, i) => { over[b.cell] = i; over[b.cell - b.cell % W + (b.cell + 1) % W] = i }) }
+      function write() { over.fill(-1); if (ca.labels) states.forEach((b, i) => { over[b.cell] = i; over[b.cell - b.cell % W + (b.cell + 1) % W] = i }) }
       const pull = c => lw[c] + lean26[ch[c]]; // the leaning of the word and of the letter
       function seed(k) { const L = list[k], x = E.pos(A[own[L[0]]]), real = []; for (const c of L) { const [q, h, v] = next(ENT[k]); ch[c] = q; name[c] = h; lw[c] = v * P.word; hot[c] = rest[c] = tintT[c] = 0; mine[c] = 0; if (q > 32) real.push(c) }
         const ph = k * 1.7, val = c => pull(c) + 1.6 * Math.sin((c % W) * .5 + ph) * Math.sin(((c / W) | 0) * .8 + ph * 1.3); const s = real.map(c => [val(c), c]).sort((a, b) => b[0] - a[0]), n = Math.round(x * s.length); s.forEach((q, i) => { side[q[1]] = i < n ? 1 : 0 }); for (const c of L) if (ch[c] <= 32) side[c] = x >= .5 ? 1 : 0; H0[k] = s.length ? -(s[Math.min(s.length - 1, Math.max(0, n - 1))][0]) * .5 : 0 }
@@ -592,7 +599,7 @@ const LETTERS = (() => {
         for (const k of live) for (const c of list[k]) { if (ch[c] <= 32 || over[c] >= 0) continue; if (rest[c]) { rest[c]--; continue } const v = score(c); if (side[c] ? v < -P.hold : v > P.hold) ready.push(c) }
         for (let i = 0; i < ready.length; i++) { const c = ready[i]; let id = 0, d = 0; for (let q = 0; q < 4; q++) { const j = nb[c * 4 + q]; if (j >= 0 && hot[j] && mine[j] && side[j] !== side[c]) { id = mine[j]; if (deep[j] > d) d = deep[j] } } ready[i] = [c, id, d ? d - 1 : 0] } // a change set off by a neighbour's change belongs to the same tap
         for (const [c, id, d] of ready) { change(c, id, d); ca.stats.rule++ }
-        antsMove(); for (const b of states) travel(b); write();
+        antsMove(); if (ca.labels) { for (const b of states) travel(b); write() }
         for (let c = 0; c < N; c++) { if (hot[c]) hot[c]--; if (tintT[c]) tintT[c]-- }
         if (ca.gen % P.shift === 0) for (const k of live) { const L = list[k], n = L.length, c0 = L[0], s0 = side[c0]; for (let i = 0; i < n - 1; i++) { const a = L[i], b = L[i + 1]; ch[a] = ch[b]; side[a] = side[b]; hot[a] = hot[b]; rest[a] = rest[b]; name[a] = name[b]; mine[a] = mine[b]; deep[a] = deep[b]; tint[a] = tint[b]; tintT[a] = tintT[b]; lw[a] = lw[b] } const z = L[n - 1], [q, h, v] = next(ENT[k]); ch[z] = q; name[z] = h; lw[z] = v * P.word; side[z] = s0; hot[z] = rest[z] = tintT[z] = 0; mine[z] = deep[z] = 0 } // the letter that comes in takes the case of the one that leaves
         letters.fill(0); for (const k of live) { let n = 0, m = 0; for (const c of list[k]) if (ch[c] > 32) { n++; m += side[c] } const a = own[list[k][0]]; letters[a] += n; if (!n) continue; ENT[k].share = m / n; const err = E.pos(A[a]) - m / n; gapOf[k] = Math.max(-6, Math.min(6, P.back * err)); if (Math.abs(err) > .55 / n) H0[k] = Math.max(-7, Math.min(7, H0[k] + P.gain * err)) } }
@@ -614,6 +621,7 @@ const LETTERS = (() => {
       ca.patch = c => { // what a tap on a letter changes: its word, by the case that most of it has, and, when few letters of the word are left to change, its nearest neighbours too
         const L = ca.wordAt(c), to = L.reduce((n, q) => n + side[q], 0) * 2 > L.length || L.length === 1 && side[c] ? 0 : 1, seen = new Set(L); let left = P.least - L.filter(q => side[q] !== to).length;
         for (let k = 0; k < L.length && left > 0; k++) for (let q = 0; q < 4; q++) { const j = nb[L[k] * 4 + q]; if (j >= 0 && !seen.has(j) && ent[j] === ent[c] && left > 0) { seen.add(j); L.push(j); if (ch[j] > 32 && side[j] !== to) left-- } } return [L, to] };
+      ca.show = v => { ca.labels = v; write() }; // without the letters of the states, the text under them is read again
       ca.generation = generation;
       ca.parts = c => { const o = []; for (let q = 0; q < 4; q++) { const j = nb[c * 4 + q], st = j >= 0 && over[j] >= 0 ? states[over[j]] : null, none = !st && (j < 0 || ch[j] <= 32); o.push({ at: ['above', 'right', 'below', 'left'][q], c: none ? -1 : j, v: reads(c, q), hot: none || st ? 0 : hot[j], border: bd[c * 4 + q], st: st && (st.cell === j ? st.code[0] : st.code[1]), dem: st && st.side }) } return { nb: o, word: lw[c], letter: lean26[ch[c]], state: H0[ent[c]] + gapOf[ent[c]], watch: watched[c] ? -P.watch : 0, sum: score(c), rest: rest[c] } }; // the sum of one letter, for the panel
       ca.wordAt = c => { const ok = i => i >= 0 && ((i / W) | 0) === ((c / W) | 0) && ent[i] === ent[c] && ch[i] > 32, o = []; let a = c, b = c; while (ok(a - 1)) a--; while (ok(b + 1)) b++; for (let i = a; i <= b; i++) o.push(i); return o };
@@ -634,7 +642,7 @@ if (typeof module !== 'undefined') module.exports = LETTERS;
 
 {
 const E = ENGINE; window.ENGINEREF = E; Object.assign(GRID, { W: MAP.W, H: MAP.H, cells: MAP.cells }); const LIGHTS = MAP.lights; // the finer map
-if (location.hash === '#kiosk') document.body.classList.add('kiosk');
+if (/kiosk/.test(location.hash)) document.body.classList.add('kiosk');
 const $ = id => document.getElementById(id), REC2 = Object.assign({}, REC, { smalls: GRID.smalls }), RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MW = GRID.W, MH = GRID.H / 2, NCH = MW * MH; // 384 x 75 letters; one letter is one cell
 const PCOL = [[41, 173, 255], [0, 228, 54], [255, 163, 0], [214, 112, 66], [255, 32, 60], [255, 140, 200]];
@@ -659,13 +667,18 @@ const CF = [
 ];
 const LAND = LETTERS.land(GRID, LIGHTS), TEXT = LETTERS.texts(GRID, BOOKWORDS), ENT = TEXT.ENT, SOV = ENT.length - 1, PLAIN = BOOKWORDS.st; let recent = [], book = null;
 let level = 0, sim, ca, told = [], mine = [], board = [], popups = [], over = 0, lastFlip = 0, lastDec = 195, look = -1, lookAge = 9, paused = false;
+/* the two switches on the map: the labels of the states, and a blue ocean. They are remembered in this browser; #ocean and #nolabels in the address set them too */
+let labelsOn = !/nolabels/.test(location.hash), ocean = /ocean/.test(location.hash); try { const v = JSON.parse(localStorage.getItem('ogden-map')); if (v && location.hash.length < 2) { labelsOn = v.labels !== false; ocean = !!v.ocean } } catch (e) { }
+function switches() { $('lb').setAttribute('aria-pressed', labelsOn); $('oc').setAttribute('aria-pressed', ocean); if (ca && ca.labels !== labelsOn) ca.show(labelsOn) }
+const flip = f => { f(); switches(); try { localStorage.setItem('ogden-map', JSON.stringify({ labels: labelsOn, ocean })) } catch (e) { } };
+$('lb').addEventListener('click', () => flip(() => { labelsOn = !labelsOn })); $('oc').addEventListener('click', () => flip(() => { ocean = !ocean }));
 const cfOf = () => CF[level % CF.length];
 function startLevel() {
   const cf = cfOf(), states = Object.assign({}, cf[0]), years = Object.assign({}, cf[2] || {});
   sim = E.makeSim(REC2, { seed: 1 + level, states, years, par: { dt: 1 / 16 }, ca: LETTERS.make(GRID, LAND, TEXT, BOOKWORDS.letter, { set: RM ? { shift: Infinity, pace: 0 } : {} }) });
   ca = sim.S.ca; mine = []; told = []; popups = []; over = 0; lastFlip = 0; lastDec = 195; flipBuf = { dem: [], aut: [] }; flipWin = 650; pending.length = 0; litAt = -1; seenOps = 0; recent = []; look = -1;
   say(level % CF.length === 0 ? 'Level ' + (level + 1) + ': history as it happened, from 1950. Tap a word to change it' : 'Level ' + (level + 1) + '. This time: ' + cf[1], 'you');
-  showLevel();
+  showLevel(); switches();
 }
 function showLevel() { const cf = cfOf(); $('lvlN').textContent = `Level ${level + 1}`; $('lvlT').textContent = (level % CF.length === 0 ? 'As it happened' : cf[1]) + (mine.length ? ' + your changes' : '') }
 
@@ -765,6 +778,7 @@ function compose(tt) {
       if (!inMap || !landCh[c]) { // sea: a slow swell, lit by the land near it
         const u = cx / MW * 6.2832, v = Math.sin(u * 5 + cy * .95 - st * .3 + 2.6 * Math.sin(u * 2 + cy * .13 + st * .06) + 1.2 * Math.sin(u * 7 - cy * .29 - st * .11)), sw = .5 + .5 * Math.sin(u * 4 - cy * .17 + st * .05 + 1.7 * Math.sin(u * 3 + cy * .1));
         const gi = (clamp(cy >> 1, 0, glowH - 1) * glowW + (cx >> 2)) * 3, b = v > 0 ? v * v * v * v * sw : 0, g = b > .5 ? 126 : b > .2 ? 45 : b > .09 ? 46 : 32, k = .25 + 1.1 * b;
+        if (ocean) { const q = .5 + .28 * v * sw + .22 * Math.sin(u * 3 - cy * .21 + st * .04), w = clamp(q, 0, 1); G[i] = g; D[o] = (90 + 80 * b) & 254; D[o + 1] = 150 + 70 * b; D[o + 2] = 225 + 30 * b; D[o + 3] = g; T[o] = 2; T[o + 1] = 4 + 14 * w; T[o + 2] = 38 + 52 * w; T[o + 3] = 112 + 74 * w; continue } // the blue ocean: the same swell, on water
         G[i] = g; D[o] = Math.min(254, (24 + glow[gi] * 1.9) * k) & 254; D[o + 1] = Math.min(255, (44 + glow[gi + 1] * 1.9) * k); D[o + 2] = Math.min(255, (92 + glow[gi + 2] * 1.9) * k); D[o + 3] = g; continue }
       if (ent[c] < 0) { G[i] = 46; D[o] = NONE[0] & 254; D[o + 1] = NONE[1]; D[o + 2] = NONE[2]; D[o + 3] = 46; continue }
       let mx = 0, sm = 0; for (let k = 0; k < 6; k++) { const t = tone[(cy * 3 + (k >> 1)) * ZW + cx * 2 + (k & 1)]; if (t > mx) mx = t; sm += t }
@@ -780,7 +794,7 @@ function compose(tt) {
   for (let pass = 0; pass < 2; pass++) { for (let y = 0; y < glowH; y++) for (let x = 0; x < glowW; x++) for (let q = 0; q < 3; q++) { const f = (xx, yy) => yy < 0 || yy >= glowH ? 0 : glowT[(yy * glowW + (xx + glowW) % glowW) * 3 + q]; glow[(y * glowW + x) * 3 + q] = f(x, y) * .36 + (f(x - 1, y) + f(x + 1, y) + f(x, y - 1) + f(x, y + 1)) * .12 + (f(x - 1, y - 1) + f(x + 1, y + 1) + f(x - 1, y + 1) + f(x + 1, y - 1)) * .04 } if (!pass) glowT.set(glow) }
   for (let k = 0; k < glowW * glowH; k++) { glow8[k * 4] = Math.min(255, glow[k * 3]); glow8[k * 4 + 1] = Math.min(255, glow[k * 3 + 1]); glow8[k * 4 + 2] = Math.min(255, glow[k * 3 + 2]); glow8[k * 4 + 3] = 255 }
   for (const t of ca.ants) if (t.cell >= 0) put(t.cell % MW, (t.cell / MW) | 0, [94, 62, 118, 60][t.dir], t.op || t.p === 6 ? [255, 236, 39] : PCOL[t.p], 1, 1); // an ant is an arrow on a block of its power's colour; yours and those of covert operations are yellow
-  for (const b of ca.states) for (let q = 0; q < 2; q++) { const x = b.cell % MW + q, y = (b.cell / MW) | 0; put(x, y, b.code.charCodeAt(q), COMP, 1); if (y + pad >= 0 && y + pad < rows) T[((y + pad) * MW + x % MW) * 4] = 1 } // the letters of a state: capitals cut out of a block, written over the text. The green lies opposite the pink of the text on the colour circle (hues 339 and 159 degrees)
+  if (ca.labels) for (const b of ca.states) for (let q = 0; q < 2; q++) { const x = b.cell % MW + q, y = (b.cell / MW) | 0; put(x, y, b.code.charCodeAt(q), COMP, 1); if (y + pad >= 0 && y + pad < rows) T[((y + pad) * MW + x % MW) * 4] = 1 } // the letters of a state: capitals cut out of a block, written over the text. The green lies opposite the pink of the text on the colour circle (hues 339 and 159 degrees)
   if (paused && look >= 0) { const at = ca.parts(look).nb.filter(q => q.c >= 0).map(q => q.c); for (const c of [look, ...at]) { const i = ((c / MW) | 0) + pad; if (i >= 0 && i < rows) { const o = (i * MW + c % MW) * 4; D[o] = 255; D[o + 1] = c === look ? 255 : 170; D[o + 2] = c === look ? 255 : 60 } } } // when paused: the letter in the panel and its four neighbours
   if (over) banner('GAME OVER');
 }
@@ -794,8 +808,8 @@ function initGL() { gl = glCv.getContext('webgl', { alpha: false, antialias: fal
   prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
   gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `precision highp float;uniform sampler2D uD,uA,uG,uT;uniform vec2 uC,uN;uniform float uH,uS,uP,uV;
 void main(){vec2 q=vec2(gl_FragCoord.x-.5+uS,uH-gl_FragCoord.y+uV);q=floor(q+.01);vec2 c=floor(q/uC),f=q-c*uC;float cx=mod(c.x,uN.x);
-vec4 d=texture2D(uD,(vec2(cx,c.y)+.5)/uN);vec4 t=texture2D(uT,(vec2(cx,c.y)+.5)/uN);float g=floor(d.a*255.+.5)-32.,cut=step(.5,t.r*255.);vec2 a=vec2(mod(g,16.),floor(g/16.));float k=texture2D(uA,(a*uC+f+.5)/(uC*vec2(16.,12.))).r;
-vec2 w=vec2(mod(q.x/uC.x,uN.x)/uN.x,(q.y/uC.y-uP)/${glowH * 2}.);vec3 b=texture2D(uG,w).rgb*step(0.,w.y)*step(w.y,1.);float w1=mod(floor(d.r*255.+.5),2.);vec3 o=mix(d.rgb*.42*w1+b*.2*(1.-w1),mix(d.rgb,vec3(1.),.42*w1),k);gl_FragColor=vec4(mix(o,d.rgb*(1.-k),cut),1.);}`));
+vec4 d=texture2D(uD,(vec2(cx,c.y)+.5)/uN);vec4 t=texture2D(uT,(vec2(cx,c.y)+.5)/uN);float g=floor(d.a*255.+.5)-32.,fl=floor(t.r*255.+.5),cut=step(.5,fl)*step(fl,1.5),sea=step(1.5,fl);vec2 a=vec2(mod(g,16.),floor(g/16.));float k=texture2D(uA,(a*uC+f+.5)/(uC*vec2(16.,12.))).r;
+vec2 w=vec2(mod(q.x/uC.x,uN.x)/uN.x,(q.y/uC.y-uP)/${glowH * 2}.);vec3 b=texture2D(uG,w).rgb*step(0.,w.y)*step(w.y,1.);float w1=mod(floor(d.r*255.+.5),2.);vec3 o=mix(d.rgb*.42*w1+b*.2*(1.-w1),mix(d.rgb,vec3(1.),.42*w1),k);o=mix(o,d.rgb*(1.-k),cut);gl_FragColor=vec4(mix(o,mix(t.gba,d.rgb,k),sea),1.);}`));
   gl.linkProgram(prog); gl.useProgram(prog); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const l = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
   for (const n of ['uD', 'uA', 'uG', 'uT', 'uC', 'uN', 'uH', 'uS', 'uP', 'uV']) uni[n] = gl.getUniformLocation(prog, n);
   ['uD', 'uA', 'uG', 'uT'].forEach((n, i) => { tex[n] = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[n]); const lin = n === 'uG' ? gl.LINEAR : gl.NEAREST; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, lin); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, lin); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.uniform1i(uni[n], i) });
@@ -806,13 +820,14 @@ function paint() {
   const sp = Math.round(scroll);
   if (gl) { if (gl.isContextLost()) return; gl.viewport(0, 0, glCv.width, glCv.height); gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, MW, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, D); gl.activeTexture(gl.TEXTURE3); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, MW, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, T); gl.activeTexture(gl.TEXTURE2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, glowW, glowH, 0, gl.RGBA, gl.UNSIGNED_BYTE, glow8);
     gl.uniform2f(uni.uC, cw, ch); gl.uniform2f(uni.uN, MW, rows); gl.uniform1f(uni.uH, glCv.height); gl.uniform1f(uni.uS, ((sp % (MW * cw)) + MW * cw) % (MW * cw)); gl.uniform1f(uni.uP, pad); gl.uniform1f(uni.uV, Math.round(vy)); gl.drawArrays(gl.TRIANGLES, 0, 3) }
-  else { c2.fillStyle = '#000'; c2.fillRect(0, 0, glCv.width, glCv.height); c2.font = `700 ${cw / .6}px ${FONT}`; c2.textBaseline = 'middle'; const c0 = Math.floor(sp / cw); for (let y = 0; y < rows; y++) for (let k = 0; k <= cols; k++) { const i = y * MW + (((c0 + k) % MW) + MW) % MW; const w1 = D[i * 4] & 1, cut = T[i * 4], q = [D[i * 4], D[i * 4 + 1], D[i * 4 + 2]]; if (w1 || cut) { c2.fillStyle = css(cut ? q : q.map(v => v * .42)); c2.fillRect((c0 + k) * cw - sp, y * ch - Math.round(vy), cw, ch) } if (G[i] === 32) continue; c2.fillStyle = cut ? '#000' : css(w1 ? q.map(v => v + (255 - v) * .42) : q); c2.fillText(String.fromCharCode(G[i]), (c0 + k) * cw - sp, (y + .5) * ch - Math.round(vy)) } }
+  else { c2.fillStyle = '#000'; c2.fillRect(0, 0, glCv.width, glCv.height); c2.font = `700 ${cw / .6}px ${FONT}`; c2.textBaseline = 'middle'; const c0 = Math.floor(sp / cw); for (let y = 0; y < rows; y++) for (let k = 0; k <= cols; k++) { const i = y * MW + (((c0 + k) % MW) + MW) % MW; const sea = T[i * 4] === 2, w1 = !sea && D[i * 4] & 1, cut = T[i * 4] === 1, q = [D[i * 4], D[i * 4 + 1], D[i * 4 + 2]]; if (w1 || cut || sea) { c2.fillStyle = css(sea ? [T[i * 4 + 1], T[i * 4 + 2], T[i * 4 + 3]] : cut ? q : q.map(v => v * .42)); c2.fillRect((c0 + k) * cw - sp, y * ch - Math.round(vy), cw, ch) } if (G[i] === 32) continue; c2.fillStyle = cut ? '#000' : css(w1 ? q.map(v => v + (255 - v) * .42) : q); c2.fillText(String.fromCharCode(G[i]), (c0 + k) * cw - sp, (y + .5) * ch - Math.round(vy)) } }
 }
 /* labels of covert operations and of the player's changes, in type large enough to read */
 function labels(dt) {
   const w = ov.width, fs = Math.round(clamp(ch * .95, 10.5 * dpr, 20 * dpr)); oc.clearRect(0, 0, w, ov.height); oc.font = `700 ${fs}px ${FONT}`; oc.textBaseline = 'middle'; oc.textAlign = 'center'; const wrap = MW * cw, taken = [];
   const draw = (s, mx, my, c, a) => { const tw = oc.measureText(s).width; let x = (((mx * cw - scroll) % wrap) + wrap) % wrap; for (const X of [x, x - wrap, x + wrap]) { if (X < -tw / 2 || X > w + tw / 2) continue; const xx = clamp(X, tw / 2 + 4, Math.max(tw / 2 + 4, w - tw / 2 - 4)); const yy = my * cw + pad * ch - vy; if (vmax && (yy < 0 || yy > ov.height)) return; let y = clamp(yy, fs, ov.height - fs); if (Math.abs(xx - X) > tw * .6) continue; let tries = 0; while (tries++ < 5 && taken.some(b => Math.abs(b[0] - xx) < (b[2] + tw) / 2 + fs * .5 && Math.abs(b[1] - y) < fs * 1.2)) y += fs * 1.25; if (tries > 5) break; taken.push([xx, y, tw]); oc.globalAlpha = a; oc.fillStyle = 'rgba(0,0,0,.78)'; oc.fillRect(Math.round(xx - tw / 2 - fs * .2), Math.round(y - fs * .6), Math.round(tw + fs * .4), Math.round(fs * 1.15)); oc.fillStyle = c; oc.fillText(s, Math.round(xx), Math.round(y)); break } oc.globalAlpha = 1 };
   if (over) popups = [];
+  if (!labelsOn) { popups = []; return }
   popups = popups.filter(q => (q.age += dt) < (q.op ? 4 : 2.6)); for (const q of [...popups].reverse()) draw(q.text, q.x, q.y - 4 - q.age * 1.6 - (q.op ? 3 : q.you ? 12 : 0), q.op ? '#ffec27' : q.dir > 0 ? '#fff1e8' : '#ff77a8', clamp((q.op ? 4 : 2.6) - q.age, 0, 1));
 }
 

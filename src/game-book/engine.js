@@ -30,7 +30,7 @@ const PAR = { // global settings, fitted loosely to the V-Dem record 1950-2025. 
   // political conditions on Chinese lending (p.77, p.122-123)
   epRate: 0.9,    // episode hazard scale (Granovetter/Kuran thresholds; V-Dem ERT episodes)
   epHalf: 0.012,
-  wave3: 0.014,   // third wave: pressure on states tied to the US and Europe
+  wave3: 0.005,   // third wave: pressure on states tied to the US and Europe
   depRate: 0.06,  // how fast dependence follows reach and size
   coldWar: 0.2,   // Cold War discount on the US-led pull (p.13, p.38, p.105)
   kTrack: 6,      // v2: how far Belt and Road track raises a state's dependence on China (SET; pp.75-79)

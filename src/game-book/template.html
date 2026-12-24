@@ -2,14 +2,18 @@
 <html lang="en-NZ">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
 <title>Authoritarian Century: Ogden’s words</title>
 <meta name="claude:search" content="Map of world order from 1950 to 2060, written in the words of Chris Ogden’s The Authoritarian Century. Each place responds to its neighbours: bright letters democratic, dark letters autocratic. Ten arguments from the book govern what happens. A tap on a word is an intervention and can change the history. Cellular automaton, Game of Life, Langton’s ant, ASCII, text art, concordance.">
 <style>
-:root{--bg:#000;--ink:#fff1e8;--mute:#9a9ba6;--dim:#5c5a66;--acc:#ffec27;--aut:#9b8f93;--us:#29adff;--line:#2a2a33}
+:root{--bg:#000;--ink:#fff1e8;--mute:#9a9ba6;--dim:#5c5a66;--acc:#ffec27;--aut:#9b8f93;--us:#29adff;--line:#2a2a33;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 ui-monospace,"SFMono-Regular",Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;overflow-x:clip}
-#stage{position:relative;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+#stage{position:relative;padding:var(--st) var(--sr) 0 var(--sl);height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 #hud{flex:none;display:flex;align-items:center;gap:14px;padding:6px 12px;white-space:pre;line-height:1.25}
 #yr{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1}
 #ord{flex:1;overflow:hidden}
@@ -53,13 +57,16 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 /* full screen on a phone: the map takes the whole page; the foot lies over it and goes when nothing is touched for five seconds */
 .bare #tl{display:none}.bare #bar{position:absolute;left:0;right:0;bottom:0;z-index:4;background:rgba(0,0,0,.88);transition:opacity .4s}.bare.nap #bar{opacity:0;pointer-events:none}
 .bare.tall #bar{flex-wrap:wrap;height:auto}.bare.tall #tag,.bare.tall #tick{height:36px}.bare.tall #tick{flex:1 1 calc(100% - 190px)}.bare.tall #tog,.bare.tall #bar>button{height:44px;border-top:1px solid var(--line)}.bare.tall #tog{flex:1 0 auto}.bare.tall #tog button{flex:1}
+@media (orientation:portrait){#stage{padding-bottom:var(--sb)}}
+/* in full screen the map also takes the parts of the display beside the notch and under the bars; the line at the foot and the caption stay clear of them */
+#stage.bare{padding:0}.bare #bar{padding:0 var(--sr) 0 var(--sl)}.bare.tall #bar{padding-bottom:var(--sb)}.bare #rule{left:calc(8px + var(--sl));top:calc(8px + var(--st))}.bare #pc{right:calc(10px + var(--sr))}
 body.full{overflow:hidden}body.full .notes{display:none}
 #pc{position:absolute;right:10px;bottom:10px;z-index:3;padding:3px 8px;background:rgba(0,0,0,.8);font-weight:700;opacity:0;transition:opacity .4s;pointer-events:none}#pc.on{opacity:1}.bare #pc{bottom:46px}
 .short #tog{position:static;gap:0;flex:none}.short #tog button{background:none;border:0;border-left:1px solid var(--line);min-height:0;height:100%}.short #fs{padding:0 8px}
 .short #code{display:none}
 @media (max-width:900px){#op{display:none}}
 @media (max-width:600px){#fs{padding:0 8px}#pz,#st,#zm,#zo{padding:0 6px}#hud{padding:6px 10px;gap:10px}#ot{font-size:12px}}
-.notes{max-width:760px;margin:0 auto;padding:22px 16px 48px;color:#c2c3c7;font-size:14px;line-height:1.55}
+.notes{max-width:760px;margin:0 auto;padding:22px max(16px,var(--sr)) 48px max(16px,var(--sl));color:#c2c3c7;font-size:14px;line-height:1.55}
 .notes h2{font-size:15px;color:var(--acc);margin:22px 0 6px}
 .notes p{margin:8px 0}
 .key{display:grid;grid-template-columns:9ch minmax(0,1fr);gap:8px 12px}
@@ -542,7 +549,8 @@ let focus = [HOMEX, HOMEY]; // the place that stays in the middle when the size 
 const reach = () => { const d = MH * ch - glCv.height; vmax = Math.max(0, d); vlow = Math.min(0, Math.round(d / 2)) }, inY = v => vmax ? clamp(v, 0, vmax) : vlow; // more room than rows: the map stands in the middle
 const centre = () => { const x = (scroll + glCv.width / 2) / cw; return [x, vmax < 1 ? (Math.abs(across(x, HOMEX)) < 40 ? HOMEY : MH / 2) : (vy + glCv.height / 2) / ch - pad] };
 function fit(force) {
-  dpr = Math.min(3, window.devicePixelRatio || 1); const W = stage.clientWidth, HH = stage.clientHeight; if (!W || !HH) return;
+  dpr = Math.min(3, window.devicePixelRatio || 1); const pads = () => { const q = getComputedStyle(stage), n = k => parseFloat(q[k]) || 0; return [stage.clientWidth - n('paddingLeft') - n('paddingRight'), stage.clientHeight - n('paddingTop') - n('paddingBottom')] };
+  stage.classList.remove('bare'); let [W, HH] = pads(); if (!W || !HH) return; if (alone) { stage.classList.add('bare'); [W, HH] = pads() }
   const cover = Math.max(W * dpr / MW, HH * dpr / (2 * MH)), bare = alone && (!FS || W < HH || MW * cover <= W * dpr * 1.15); // full screen: on a screen of about the shape of the map, or held upright, the map is alone
   stage.classList.toggle('bare', bare); stage.classList.toggle('tall', W <= 600); const sh = stage.classList.contains('short'); stage.classList.remove('short'); const H = HH - (bare ? 0 : $('bar').offsetHeight), hudH = $('hud').offsetHeight + 2; stage.classList.toggle('short', sh); // measured in the layout for higher screens, so that the choice does not depend on the present one
   const f0 = Math.floor(W * dpr / MW), full = Math.max(dpr < 1.5 ? 4 : 2, (f0 + 1) * MW <= W * dpr * 1.06 ? f0 + 1 : f0); let c = full, short = false, mh; tlH = 56;
@@ -550,7 +558,7 @@ function fit(force) {
   if (fullH < H * .38) { c = Math.max(full, Math.floor((H - hudH - tlH) * dpr / (2 * MH))); pan = true } else pan = full * MW > W * dpr * 1.06; // a tall screen: larger characters, and the world turns
   mh = MH * 2 * c / dpr; tlH = clamp(Math.floor(H - mh - hudH), 44, 56);
   if (bare) { short = true; tlH = 0; mh = H; if (MH * 2 * full < H * dpr * .97) c = Math.max(2, Math.ceil(cover - .04)); pan = c * MW > W * dpr * 1.06 }
-  else if (mh + hudH + tlH > H) { short = true; tlH = 32; mh = H - tlH; c = Math.max(2, Math.min(full, Math.round(mh * dpr / 132))) } // about 66 rows, from 72 degrees north to 57 south, are enough: the caps then have their own views
+  else if (mh + hudH + tlH > H) { short = true; tlH = 32; mh = HH - 36 - tlH; c = Math.max(2, Math.min(full, Math.round(mh * dpr / 132))) } // about 66 rows, from 72 degrees north to 57 south, are enough: the caps then have their own views
   else { const left = H - mh - hudH - tlH; if (left < 90) mh = H - hudH - tlH; codeOn = left >= 90 }
   if (short) codeOn = false;
   const c1 = c, part = v => Math.ceil(v * 4 - .01) / 4; zmin = Math.min(clamp(part(W * dpr * .75 / MW / c), .25, 1), Math.max(.25, Math.floor(mh * dpr * 1.05 / (2 * MH) / c * 4) / 4)); zmax = clamp(Math.floor(26 * dpr / c * 4) / 4, 2, 8); zp = clamp(zp, zmin, zmax);
@@ -571,12 +579,12 @@ let pcT = 0; function resize(d) { // one step is a quarter of the first size; th
 for (const [id, d] of [['zm', 1], ['zo', -1]]) { const b = $(id); let t = 0, held = false; const stop = () => { clearInterval(t); clearTimeout(t); t = 0 }; // held down, the button repeats
   b.addEventListener('pointerdown', () => { held = false; stop(); t = setTimeout(() => { held = true; resize(d); t = setInterval(() => b.disabled ? stop() : resize(d), 220) }, 450) }); for (const n of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(n, stop);
   b.addEventListener('contextmenu', e => e.preventDefault()); b.addEventListener('click', () => { if (!held) resize(d); held = false }) }
-const fsb = $('fs'), fsNow = () => document.fullscreenElement || document.webkitFullscreenElement; let napT = 0;
+const fsb = $('fs'), fsNow = () => document.fullscreenElement || document.webkitFullscreenElement; let napT = 0, inFs = false;
 function wake() { stage.classList.remove('nap'); clearTimeout(napT); if (alone) napT = setTimeout(() => stage.classList.add('nap'), 5000) }
 function setFull(on) { if (on === alone) return; alone = on; document.body.classList.toggle('full', on); fsb.textContent = on ? 'Exit' : 'Full screen'; if (on) scrollTo(0, 0); if (pan && !fly.on) focus = centre(); fitKey = ''; fit(); wake() }
 fsb.addEventListener('click', () => { if (alone) { if (fsNow()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); setFull(false); return }
   const el = document.documentElement, ask = el.requestFullscreen || el.webkitRequestFullscreen; setFull(true); if (FS && ask) Promise.resolve(ask.call(el)).catch(() => { FS = false; fitKey = ''; fit() }) }); // where a browser has no full screen for pages, as on an iPhone, the map fills the page
-for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, () => { if (!fsNow() && alone) setFull(false) });
+for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, () => { if (fsNow()) inFs = true; else if (inFs) { inFs = false; if (alone) setFull(false) } }); // only a full screen that has really begun can end
 for (const n of ['pointerdown', 'pointermove', 'keydown']) addEventListener(n, wake, { passive: true });
 addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; if (e.key === 'Escape' && alone && !fsNow()) setFull(false); else if ((e.key === '+' || e.key === '=') && !$('zm').disabled) resize(1); else if (e.key === '-' && !$('zo').disabled) resize(-1) });
 let last = performance.now(), drawn = 0;

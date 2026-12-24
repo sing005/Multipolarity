@@ -1,4 +1,4 @@
-# The sea of the version in Ogden's words: surface currents, the colour of the water and the large lakes, on the 384 x 75 grid of the map.
+# The sea of the version in Ogden's words: surface currents, the colour of the water and the large lakes, on the 384 x 95 grid of the map.
 # python3 -I tools/ocean.py path/to/pop.nc path/to/ocean_grid.csv path/to/ne_50m_lakes.geojson
 #   currents: surface velocity of the Parallel Ocean Program, NCAR/GeoCAT-datafiles (GitHub), netcdf_files/pop.nc
 #   chlorophyll: monthly climatology 2013-2022 on 2 degrees, NASA Aqua MODIS, in graenvao/planktonworld (GitHub, MIT), data/ocean_grid.csv
@@ -6,7 +6,7 @@
 import sys, csv, json, math, os
 import numpy as np, netCDF4
 from scipy.spatial import cKDTree
-W, H, HW = 384, 75, 192; DEG = 360 / W; LAT0 = 83.5; ROW = 2 * DEG
+W, H, HW = 384, 95, 192; DEG = 360 / W; LAT0 = 89.125; ROW = 2 * DEG
 A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-'
 lat = LAT0 - (np.arange(H) + .5) * ROW; lon = -180 + (np.arange(HW) + .5) * 360 / HW
 LO, LA = np.meshgrid(lon, lat); xyz = lambda la, lo: np.stack([np.cos(np.radians(la)) * np.cos(np.radians(lo)), np.cos(np.radians(la)) * np.sin(np.radians(lo)), np.sin(np.radians(la))], -1)
@@ -49,4 +49,4 @@ for f in json.load(open(sys.argv[3]))['features']:
 lake = {k for k in zip(*np.where(frac >= .5))} | set(best); s = ','.join(str(int(y) * W + int(x)) for y, x in sorted(lake))
 print('lake cells', len(lake), '| largest', sorted(best.values(), key=lambda v: -v[1])[:24]); print('speed: median', round(float(np.median(np.hypot(*uv.T))), 1), 'max', round(float(np.hypot(*uv.T).max()), 1), 'cm/s; no current data', int(far.sum()), 'of', len(far))
 o = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../src/game-book/ocean_data.js')
-open(o, 'w').write('/* Surface currents (Parallel Ocean Program, NCAR/GeoCAT-datafiles), chlorophyll (NASA Aqua MODIS 2013-2022, graenvao/planktonworld, MIT) and lakes (Natural Earth 1:50m). 192 x 75. Built by tools/ocean.py */\nconst OCEAN = { W: 192, H: 75, u: "%s", v: "%s", chl: "%s", lakes: [%s] };\nif (typeof module !== "undefined") module.exports = OCEAN;\n' % (*out, s)); print(os.path.getsize(o), 'bytes')
+open(o, 'w').write('/* Surface currents (Parallel Ocean Program, NCAR/GeoCAT-datafiles), chlorophyll (NASA Aqua MODIS 2013-2022, graenvao/planktonworld, MIT) and lakes (Natural Earth 1:50m). 192 x 95. Built by tools/ocean.py */\nconst OCEAN = { W: 192, H: 95, u: "%s", v: "%s", chl: "%s", lakes: [%s] };\nif (typeof module !== "undefined") module.exports = OCEAN;\n' % (*out, s)); print(os.path.getsize(o), 'bytes')

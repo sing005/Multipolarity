@@ -16,5 +16,5 @@ P.joinpath("game-ascii.html").write_text(a("template.html").replace("/*__DATA__*
 print("built play/game-ascii.html")
 B = S / "game-book"  # one letter is one cell: its own automaton (letters.js) and engine, a finer map made by tools/finemap.js, and the word index made by tools/bookwords.js
 b = lambda n: (B / n).read_text(encoding="utf-8")
-P.joinpath("game-book.html").write_text(b("template.html").replace("/*__DATA__*/", r("record_data.js")).replace("/*__GRID__*/", r("grid_data.js")).replace("/*__MAP__*/", b("map_data.js")).replace("/*__FLAGS__*/", b("flags_data.js")).replace("/*__SEA__*/", b("ocean_data.js") + b("sea.js")).replace("/*__WORDS__*/", b("words_data.js")).replace("/*__BOOK__*/", b("book.js")).replace("/*__ENGINE__*/", b("engine.js")).replace("/*__LETTERS__*/", b("letters.js")), encoding="utf-8")
+P.joinpath("game-book.html").write_text(b("template.html").replace("/*__DATA__*/", r("record_data.js")).replace("/*__GRID__*/", r("grid_data.js")).replace("/*__MAP__*/", b("map_data.js")).replace("/*__FLAGS__*/", b("flags_data.js")).replace("/*__SEA__*/", b("ocean_data.js") + b("sea.js") + b("ice_data.js") + b("poles.js")).replace("/*__WORDS__*/", b("words_data.js")).replace("/*__BOOK__*/", b("book.js")).replace("/*__ENGINE__*/", b("engine.js")).replace("/*__LETTERS__*/", b("letters.js")), encoding="utf-8")
 print("built play/game-book.html")

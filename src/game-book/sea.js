@@ -13,7 +13,7 @@ const SEA = (() => {
     let s = 7; const rnd = () => { s = Math.imul(s ^ s >>> 15, 1 | s); s = s + Math.imul(s ^ s >>> 7, 61 | s) ^ s; return ((s ^ s >>> 14) >>> 0) / 4294967296 }, R = Math.random;
     for (const c of O.lakes) lake[c] = 1;
     const val = (S, y, x) => { const f = (x + .5) * O.W / W - .5, a = Math.floor(f), t = f - a, g = i => at[S[y * O.W + ((i % O.W) + O.W) % O.W]]; return g(a) * (1 - t) + g(a + 1) * t };
-    for (let c = 0; c < N; c++) { noise[c] = R(); if (isLand[c]) continue; sea[c] = 1; const y = (c / W) | 0, x = c % W, lat = 83.5 - (y + .5) * 1.875, un = q => { const r = q / 63 * 2 - 1; return Math.sign(r) * r * r * 120 }; // cm/s
+    for (let c = 0; c < N; c++) { noise[c] = R(); if (isLand[c]) continue; sea[c] = 1; const y = (c / W) | 0, x = c % W, lat = 89.125 - (y + .5) * 1.875, un = q => { const r = q / 63 * 2 - 1; return Math.sign(r) * r * r * 120 }; // cm/s
       const a = un(val(O.u, y, x)), b = un(val(O.v, y, x)), m = Math.hypot(a, b), k = m > .5 ? 10 * Math.sqrt(m / 120) / m : 0; pace[c] = Math.sqrt(m / 120); u[c] = a * k; v[c] = -b * k / 2; // cells a second: the square root lets slow water be seen to move
       const chl = val(O.chl, y, x) / 63 * 3.3 - 2; fu[c] = Math.max(0, Math.min(9, (chl + 1.72) * 3.3)); rich[c] = Math.max(0, Math.min(1, (chl + 1.75) / 2)); if (lake[c]) { u[c] = v[c] = 0; pace[c] = 0 } else if (m > 1.2) seaList.push(c) }
     /* colours: a step on the scale and eight steps of light */

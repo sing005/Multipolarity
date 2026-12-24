@@ -42,9 +42,14 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 #tog{position:absolute;left:8px;bottom:8px;z-index:3;display:flex;gap:8px}
 #tog button{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px 0 8px;font-size:12px;background:rgba(0,0,0,.78);border:1px solid var(--dim);color:var(--mute)}
 #tog i{font-style:normal;font-weight:700;padding:0 2px;background:#26262e;color:#8a8894}
-#tog [aria-pressed=true]{color:var(--ink)}#tog [aria-pressed=true] i{background:#33ffb6;color:#000}#tog #oc[aria-pressed=true] i{background:#000;color:#4a9cff}
+#tog [aria-pressed=true]{color:var(--ink)}#tog [aria-pressed=true] i{background:#c9c6d6;color:#000}#tog #oc[aria-pressed=true] i{background:#000;color:#4a9cff}
 .short #tog span{display:none}.short #tog button{padding:0 9px;min-width:44px;justify-content:center}
 @media (pointer:coarse){#tog button{min-height:44px}}
+@media (max-width:600px){#rule{font-size:12px;padding:6px 8px 4px}#rule b{font-size:15px}}
+#rule{position:absolute;left:8px;top:8px;z-index:2;width:min(430px,calc(100% - 16px));padding:8px 10px 7px;background:rgba(0,0,0,.8);border-left:2px solid var(--acc);font-size:12.5px;line-height:1.4;opacity:0;transition:opacity .5s;pointer-events:none}
+#rule.on{opacity:1}#rule b{display:block;font-size:16px;color:var(--acc)}#rule b i{font-style:normal;font-weight:400;font-size:12px;color:var(--mute)}#rF{color:#8fc7ff;margin-top:3px}#rN{color:var(--mute);margin-top:3px;min-height:1.4em}
+#rule.small #rX{display:none}@media (max-width:700px),(max-height:500px){#rN{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}#rS{display:flex;gap:0;margin:5px 0 0 -6px}#rule.on #rS{pointer-events:auto}#rS button{flex:1;min-height:30px;padding:0;color:var(--dim);font-size:12.5px}#rS button[aria-current=true]{color:#000;background:var(--acc);font-weight:700}@media (pointer:coarse){#rS button{min-height:34px}}
+@media (max-height:500px){#rule{width:300px;font-size:11px;padding:6px 8px 4px}#rule b{font-size:14px}#rS button{min-height:26px}}
 /* short, wide screens (a phone held sideways): nothing lies over the map. The year, the order and the two switches go into the bar at the bottom, and the timelines have a strip of their own */
 #tyr,#tor{display:none}.short #hud{display:none}.short #bar{height:36px}
 .short #tag{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:baseline;column-gap:7px;max-width:39vw;padding:0 10px;line-height:1.2}
@@ -59,13 +64,13 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .key{display:grid;grid-template-columns:9ch minmax(0,1fr);gap:8px 12px}
 .key span{font-weight:700;white-space:pre;overflow:hidden}
 .btn{border:1px solid var(--dim);padding:10px 14px;min-height:44px;margin:6px 0}
-body.kiosk .notes,body.kiosk #fs,body.kiosk #op,body.kiosk #zm,body.kiosk #pz,body.kiosk #st,body.kiosk #tog{display:none!important}
+body.kiosk .notes,body.kiosk #fs,body.kiosk #op,body.kiosk #zm,body.kiosk #pz,body.kiosk #st,body.kiosk #tog,body.kiosk #rS{display:none!important}
 </style>
 </head>
 <body>
 <div id="stage">
  <div id="hud"><span id="yr">1950</span><div id="ord"><div id="ob"></div><div id="ot"></div></div></div>
- <div id="map"><canvas id="gl" aria-label="World map written in words from The Authoritarian Century, 1950 to 2060: in the colours of each state’s flag, bright for democratic land and dark for autocratic land, a coloured background for watched land, arrows for the ants of six powers, and the two letters of each larger state moving through its land"></canvas><canvas id="ov"></canvas><div id="tog"><button id="lb" type="button" aria-pressed="true" aria-label="Labels" title="Labels"><i>US</i><span>Labels</span></button><button id="oc" type="button" aria-pressed="false" aria-label="Ocean" title="Ocean"><i>/X</i><span>Ocean</span></button></div></div>
+ <div id="map"><canvas id="gl" aria-label="World map written in words from The Authoritarian Century, 1950 to 2060: in the colours of each state’s flag, bright for democratic land and dark for autocratic land, a coloured background for watched land, arrows for the ants of six powers, the name of each larger state moving through its land, and water that drifts with the ocean currents"></canvas><canvas id="ov"></canvas><div id="rule" role="status"><b id="rT"></b><div id="rX"></div><div id="rF"></div><div id="rN"></div><div id="rS"></div></div><div id="tog"><button id="fl" type="button" aria-pressed="true" aria-label="Fly through the ten rules" title="Fly through the ten rules"><i>^</i><span>Fly</span></button><button id="lb" type="button" aria-pressed="true" aria-label="Labels" title="Labels"><i>US</i><span>Labels</span></button><button id="oc" type="button" aria-pressed="false" aria-label="Ocean" title="Ocean"><i>/X</i><span>Ocean</span></button></div></div>
  <canvas id="tl" aria-label="Timeline from 1950 to 2060 with the events from the book above and US covert operations below"></canvas>
  <div id="code" aria-hidden="true"></div>
  <div id="bar"><div id="tag"><span id="tyr"></span><span id="lvlN"></span><span id="lvlT"></span><span id="tor"></span></div><div id="tick" aria-live="off"></div><button id="pz" type="button" aria-label="Pause" title="Pause">II</button><button id="st" type="button" aria-label="One generation" title="One generation" hidden>+1</button><button id="zm" type="button" aria-label="Larger text" title="Larger text">+</button><button id="op" type="button">Open the book</button><button id="fs" type="button" hidden>Full screen</button></div>
@@ -76,7 +81,7 @@ body.kiosk .notes,body.kiosk #fs,body.kiosk #op,body.kiosk #zm,body.kiosk #pz,bo
  <p>Ogden describes the world as something still being made. Language takes part in the making, because the repetition of a narrative makes it normal (p.4). On this map the words of the book repeat across the land and act on the places they pass over.</p>
  <p>Ogden also describes international order as social, formed by dealings between countries (p.7). Here every letter stands on a place, and each place responds to the four places beside it. The form is that of cellular automata such as Conway’s Game of Life and Langton’s ant, in which large patterns arise from what neighbours do to each other. The figure called “Order” adds these responses up, with each state weighted by its economic output.</p>
  <p>Democracy and authoritarianism are two ends of one scale (p.15). A place can hold five links: pluralism, the rule of law, a civil society, elections and freedom from control. One broken link is enough for Ogden to call a regime authoritarian (p.6). The more links a place holds, the brighter its letters. Politics belong to the place and the words travel, so one word is bright in one country and dark in the next.</p>
- <p>History is the starting point. Left alone, the map keeps close to the recorded level of democracy in the world since 1950. The years after 2026 are speculation: the same arguments go on without a record to follow. A single intervention, in any year, can lead to a different history.</p>
+ <p>History is the starting point. Left alone, or in flight, the map keeps close to the recorded level of democracy in the world since 1950. The years after 2026 are speculation: the same arguments go on without a record to follow. A single intervention, in any year, can lead to a different history.</p>
  <h2>Ten arguments on the land</h2>
  <p>Ten arguments from the book govern what happens. The page numbers are Ogden’s. The way each argument behaves on the map is an interpretation.</p>
  <ol>
@@ -99,28 +104,33 @@ body.kiosk .notes,body.kiosk #fs,body.kiosk #op,body.kiosk #zm,body.kiosk #pz,bo
   <span style="color:#cdb8ff">party</span><div>Lilac letters: the Belt and Road, from 2013.</div>
   <span><b style="color:#29adff;background:#0f3d5a">par</b></span><div>Moving light: the influence of a power. The United States is blue, Europe green, Japan orange, Russia brown, China red and India pink.</div>
   <span><b style="color:#29adff">par</b><b style="color:#fff;background:#11476b">&gt;</b></span><div>An ant: the agent of a power, in that power’s colour. It crosses the land and reverses the politics of each place it steps on. Chinese and US ants leave surveillance behind them. Yellow ants belong to US covert operations or follow a tap.</div>
-  <span><b style="color:#000;background:#33fff0">CN</b> <b style="color:#000;background:#ff33a8">NG</b></span><div>The letters of a state. They move through its land and turn back at its border.</div>
+  <span><b><span style="color:#ff6a52">K</span><span style="color:#fff">E</span><span style="color:#3ecf5a">N</span><span style="color:#ff6a52">Y</span><span style="color:#fff">A</span></b></span><div>Capitals: the name of a state. It moves through its land and turns back at its border. Where the name does not fit there are two letters.</div>
+  <span><b><span style="color:#3d6fd0">≈≈~</span><span style="color:#2f9a94"> ° o</span></b></span><div>Water. The marks drift along the surface currents of the oceans, faster where the current is stronger. Their colour is that of the water: indigo where it is clear, blue-green and green where it is rich in plankton.</div>
   <span><b style="color:#fff">trade</b></span><div>Bold letters: economic output, concentrated where the cities are.</div>
  </div>
+ <h2>The flight</h2>
+ <p>The map opens in flight. The camera passes from argument to argument, and the one shown at the top is in force while the other nine are held back, so that its way of acting can be seen. The camera goes to the place where the argument is most at work in that year. The letters it is acting on stay lit and the rest of the land goes dark. An argument with nothing to act on is passed over: there is little self-censorship before there is surveillance, and no threat without a shock.</p>
+ <p>A tap on a number from 1 to 10 calls up one argument for longer. Dragging the map ends the flight at that place, and “Fly” starts it again.</p>
  <h2>Taking part</h2>
  <p>A tap on a word is an intervention. It turns the land under the word to the opposite politics, and yellow light shows the change moving outward, quickly through cities and slowly through empty land. The neighbours decide what comes of it. The change may stop after a few letters, cross a border or alter a whole region, and the same tap in another year has another result. The moving text at the foot of the map reports how far it went.</p>
  <p>The upper timeline holds the events of the book. A tap on a mark before its year arrives switches the event off or gives it another outcome: China does not reform in 1978, or the Soviet Union survives. The lower timeline holds US covert operations, which can be switched off in the same way.</p>
  <p>In 2060 the history begins again from 1950 with one thing changed, and the endings can be compared.</p>
  <p>II stops the year. The button +1 then moves the map one step at a time, so that a change can be followed from letter to letter. On a keyboard these are the space bar and the full stop. On a wide screen the first panel under the map follows one letter and shows how its neighbours, its word and its state act on it.</p>
- <p>The + button enlarges the text, and the map can then be dragged. “Labels” takes away the letters of the states. “Ocean” fills the sea with blue hatching.</p>
+ <p>The + button enlarges the text, and the map can then be dragged. The second button changes how states are marked: names, two letters in the colours of the flag, two white letters, or nothing. “Ocean” turns the water off and on.</p>
  <p><button class="btn" id="copy" type="button">Copy this moment as text</button> <span id="copied" role="status"></span></p>
  <p>The copy is the whole map in plain characters, for printing or keeping. Autocratic letters are capitals in it.</p>
  <h2>Reading the book through the map</h2>
  <p>A copy of the book, as a PDF or a text file, can be opened here. Ogden’s sentences then run through the land in place of single words, in the order of the book, and each event is followed by a sentence from the page it rests on. The file stays in the browser and is not sent anywhere. A PDF needs an internet connection to open.</p>
  <p><input id="file" type="file" accept=".pdf,.txt,application/pdf,text/plain" hidden><button class="btn" id="open" type="button">Open a copy of the book</button> <button class="btn" id="forget" type="button" hidden>Go back to single words</button> <span id="bookSay" role="status"></span></p>
  <h2>Sources</h2>
- <p>Democracy since 1950: V-Dem, version 16. Covert operations: O’Rourke (2018), coded by Downes (2021). Surveillance: Feldstein (2019). Coastlines: Natural Earth. Cities: GeoNames (CC BY 4.0), with present-day populations for every year. Flags: flag-icons 7.9.0 (MIT licence), present-day except for the Soviet Union. The map takes no position on disputed flags or borders. Land written in grey has no record in the data used here and stays outside the arguments.</p>
+ <p>Democracy since 1950: V-Dem, version 16. Covert operations: O’Rourke (2018), coded by Downes (2021). Surveillance: Feldstein (2019). Coastlines and lakes: Natural Earth. Currents: an ocean model, the Parallel Ocean Program (National Center for Atmospheric Research). Colour of the water: chlorophyll measured by NASA’s Aqua MODIS satellite, 2013 to 2022, on the Forel–Ule scale of water colours (Novoa et al. 2013). Cities: GeoNames (CC BY 4.0), with present-day populations for every year. Flags: flag-icons 7.9.0 (MIT licence), present-day except for the Soviet Union. The map takes no position on disputed flags or borders. Land written in grey has no record in the data used here and stays outside the arguments.</p>
 </main>
 <script>
 /*__DATA__*/
 /*__GRID__*/
 /*__MAP__*/
 /*__FLAGS__*/
+/*__SEA__*/
 /*__WORDS__*/
 /*__BOOK__*/
 /*__ENGINE__*/
@@ -150,19 +160,20 @@ const CF = [
  [{ e_ccp: 'flip' }, 'Communist Party rule collapses in 2029'],
  [{ e_pan: 'on' }, 'A global panopticon from 2030'],
 ];
-const LAND = LETTERS.land(GRID, LIGHTS), TEXT = LETTERS.texts(GRID, BOOKWORDS), ENT = TEXT.ENT, SOV = ENT.length - 1, PLAIN = BOOKWORDS.st; let recent = [], book = null;
+const LAND = LETTERS.land(GRID, LIGHTS, OCEAN.lakes), TEXT = LETTERS.texts(GRID, BOOKWORDS), ENT = TEXT.ENT, SOV = ENT.length - 1, PLAIN = BOOKWORDS.st; let recent = [], book = null;
 for (const e of ENT) if (FLAGS[e.id]) { const w = FLAGS[e.id].split(' ').map(q => Math.sqrt(+q.split(':')[1])), sum = w.reduce((x, y) => x + y); e.hues = w.map(v => v / sum) } // how much of its text each colour of a flag gets
 let level = 0, sim, ca, told = [], mine = [], board = [], popups = [], over = 0, lastFlip = 0, lastDec = 195, look = -1, lookAge = 9, paused = false;
 /* the two switches on the map: the labels of the states, and a blue ocean. They are remembered in this browser; #ocean and #nolabels in the address set them too */
-let labelsOn = !/nolabels/.test(location.hash), ocean = /ocean/.test(location.hash); try { const v = JSON.parse(localStorage.getItem('ogden-map')); if (v && location.hash.length < 2) { labelsOn = v.labels !== false; ocean = !!v.ocean } } catch (e) { }
-function switches() { $('lb').setAttribute('aria-pressed', labelsOn); $('oc').setAttribute('aria-pressed', ocean); if (ca && ca.labels !== labelsOn) ca.show(labelsOn) }
-const flip = f => { f(); switches(); try { localStorage.setItem('ogden-map', JSON.stringify({ labels: labelsOn, ocean })) } catch (e) { } };
-$('lb').addEventListener('click', () => flip(() => { labelsOn = !labelsOn })); $('oc').addEventListener('click', () => flip(() => { ocean = !ocean }));
+let labelStyle = /nolabels/.test(location.hash) ? 0 : +(/labels=(\d)/.exec(location.hash) || [0, 1])[1], labelsOn = labelStyle > 0, // 0 off, 1 names, 2 two letters in the colours of the flag, 3 two letters in white
+  ocean = !/noocean/.test(location.hash); try { const v = JSON.parse(localStorage.getItem('ogden-map-2')); if (v && location.hash.length < 2) { labelStyle = v.style ?? 1; labelsOn = labelStyle > 0; ocean = v.ocean !== false } } catch (e) { }
+function switches() { $('lb').setAttribute('aria-pressed', labelsOn); $('lb').firstElementChild.textContent = ['US', 'USA', 'US', 'us'][labelStyle]; $('lb').lastElementChild.textContent = ['No labels', 'Names', 'Letters', 'White letters'][labelStyle]; $('oc').setAttribute('aria-pressed', ocean); if (ca && ca.labels !== labelsOn) ca.show(labelsOn) }
+const flip = f => { f(); switches(); try { localStorage.setItem('ogden-map-2', JSON.stringify({ style: labelStyle, ocean })) } catch (e) { } };
+$('lb').addEventListener('click', () => flip(() => { labelStyle = (labelStyle + 1) % 4; labelsOn = labelStyle > 0 })); $('oc').addEventListener('click', () => flip(() => { ocean = !ocean }));
 const cfOf = () => CF[level % CF.length];
 function startLevel() {
   const cf = cfOf(), states = Object.assign({}, cf[0]), years = Object.assign({}, cf[2] || {});
   sim = E.makeSim(REC2, { seed: 1 + level, states, years, par: { dt: 1 / 16 }, ca: LETTERS.make(GRID, LAND, TEXT, BOOKWORDS.letter, { set: RM ? { shift: Infinity, pace: 0 } : {} }) });
-  ca = sim.S.ca; mine = []; told = []; popups = []; over = 0; lastFlip = 0; lastDec = 195; flipBuf = { dem: [], aut: [] }; flipWin = 650; pending.length = 0; litAt = -1; seenOps = 0; recent = []; look = -1;
+  ca = sim.S.ca; if (fly.on && fly.r) ca.apply(fly.r); mine = []; told = []; popups = []; over = 0; lastFlip = 0; lastDec = 195; flipBuf = { dem: [], aut: [] }; flipWin = 650; pending.length = 0; litAt = -1; seenOps = 0; recent = []; look = -1;
   say(level % CF.length === 0 ? 'Level ' + (level + 1) + ': history as it happened, from 1950. Tap a word to change it' : 'Level ' + (level + 1) + '. This time: ' + cf[1], 'you');
   showLevel(); switches();
 }
@@ -240,12 +251,13 @@ function light() { // four times a year
 
 /* ---------- characters: chosen by the shape of the light in six zones, from the measured ink of each glyph ---------- */
 const FONT = 'ui-monospace,"SFMono-Regular",Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace';
-let atlasCv, cw = 8, ch = 16; // size of a character in device pixels
-function buildAtlas() { // 95 characters in regular weight, then the same in bold
-  const a = document.createElement('canvas'); a.width = cw * 16; a.height = ch * 12; const g = a.getContext('2d', { willReadFrequently: true });
+let atlasCv, cw = 8, ch = 16, atW = 8; // size of a character in device pixels; atW: the size at which the characters were drawn
+function buildAtlas(cw = Math.max(2, Math.round(window.CW || 8))) { const ch = cw * 2; atW = cw; // 95 characters in regular weight, then the same in bold
+  const a = document.createElement('canvas'); a.width = cw * 16; a.height = ch * 14; const g = a.getContext('2d', { willReadFrequently: true });
   g.font = `700 100px ${FONT}`; const fs = cw / (g.measureText('M').width / 100); g.textBaseline = 'alphabetic'; g.fillStyle = '#fff';
   for (let b = 0; b < 2; b++) { g.font = `${b ? 700 : 400} ${fs}px ${FONT}`; const m = g.measureText('Hg'), asc = m.fontBoundingBoxAscent || fs * .93, desc = m.fontBoundingBoxDescent || fs * .24, base = Math.round((ch - (asc + desc)) / 2 + asc);
     for (let k = 0; k < 95; k++) { const q = k + b * 95, x = q % 16 * cw, y = (q / 16 | 0) * ch; g.save(); g.beginPath(); g.rect(x, y, cw, ch); g.clip(); g.fillText(String.fromCharCode(k + 32), x, y + base); g.restore() } }
+  { g.font = `700 ${fs}px ${FONT}`; const m = g.measureText('Hg'), asc = m.fontBoundingBoxAscent || fs * .93, desc = m.fontBoundingBoxDescent || fs * .24, base = Math.round((ch - (asc + desc)) / 2 + asc); SEA.GLYPHS.forEach(([q, dy], k) => { k += 190; const x = k % 16 * cw, y = (k / 16 | 0) * ch, w = g.measureText(q).width; g.save(); g.beginPath(); g.rect(x, y, cw, ch); g.clip(); g.translate(x + cw / 2, y + base + dy * ch); if (w > cw * 1.05) g.scale(cw / w, 1); g.fillText(q, -w / 2, 0); g.restore() }) } // the characters of the sea
   atlasCv = a }
 
 /* ---------- composing the text ---------- */
@@ -266,8 +278,13 @@ function flagOf(k) { const F = flagIn(ENT[k].id), six = [0, 1, 2, 3, 4, 5].map(v
   return FLAGC[k] = six }
 const col = [0, 0, 0];
 function put(x, y, g, c, a = 1, w = 0) { y += pad; if (y < 0 || y >= rows) return; x = ((x % MW) + MW) % MW; const i = y * MW + x, o = i * 4; G[i] = g; D[o] = (c[0] * a) & 254 | w; D[o + 1] = c[1] * a; D[o + 2] = c[2] * a; D[o + 3] = g + 95; T[o] = 0 }
-let caps = false;
+let caps = false, veil = 0; const mark = new Float32Array(NCH), markTo = new Float32Array(NCH);
 const SWELL = .52; // how bright the light of a wave is behind the letters
+/* The letters of a state, three ways: its name in capitals or its two letters, both in the colours of its flag at full light and without a block, or the two letters in white */
+function nameState(b) { const y = (b.cell / MW) | 0, x0 = b.cell % MW, F = (FLAGC[b.k] || flagOf(b.k))[5], own = x => ca.ent[y * MW + ((x % MW) + MW) % MW] === b.k; let w = b.code, x = x0;
+  if (labelStyle === 1) { const n = ENT[b.k].name.toUpperCase().replace(/^THE /, ''); let a = x0, z = x0 + 1; while (own(a - 1) && x0 - a < 24) a--; while (own(z + 1) && z - x0 < 24) z++; if (z - a + 1 >= n.length + 2) { w = n; x = clamp(x0 + 1 - (n.length >> 1), a + 1, z - n.length) } }
+  put(x - 1, y, 32, [0, 0, 0]); put(x + w.length, y, 32, [0, 0, 0]); for (let q = 0; q < w.length; q++) put(x + q, y, w.charCodeAt(q), labelStyle === 3 ? [255, 255, 255] : F[q % Math.min(3, F.length)], 1) }
+let water; const LETTER = g => g < 222 ? String.fromCharCode(g) : (SEA.GLYPHS[g - 222] || [' '])[0];
 function compose(tt) {
   const S = sim.S, { side, lev, wF, wP, ch: txt, watched: wat, track: trk, own, ent, hot, tint, tintT, name } = ca; light();
   const techF = Math.max(0, S.tech - .05) / .85, pw = []; for (let p = 0; p < 6; p++) pw[p] = clamp((S.A[p].c - .1) / .8, 0, 1) * techF; // powers: the engine's control, scaled by the technology
@@ -275,13 +292,9 @@ function compose(tt) {
   { const e = RM ? 1 : .16; for (const L of ca.list) for (const c of L) { const f = wF[c] / ca.P.deep, p = f ? PCOL[wP[c]] : null, y = f ? 0 : ca.first[c] / 9; for (let k = 0; k < 3; k++) swell[c * 3 + k] += ((f ? p[k] * f : y ? [255, 236, 39][k] * .5 * y : 0) - swell[c * 3 + k]) * e } } // a wave is a swell of light on the land behind the letters, without an edge
   for (let ry = 0; ry < rows; ry++) { const cy = ry - pad, inMap = cy >= 0 && cy < MH;
     for (let cx = 0; cx < MW; cx++) { const c = cy * MW + cx, i = ry * MW + cx, o = i * 4; T[o] = 0;
-      if (!inMap || !landCh[c]) { // sea: a slow swell, lit by the land near it
-        const u = cx / MW * 6.2832, v = Math.sin(u * 5 + cy * .95 - st * .3 + 2.6 * Math.sin(u * 2 + cy * .13 + st * .06) + 1.2 * Math.sin(u * 7 - cy * .29 - st * .11)), sw = .5 + .5 * Math.sin(u * 4 - cy * .17 + st * .05 + 1.7 * Math.sin(u * 3 + cy * .1));
-        const gi = (clamp(cy >> 1, 0, glowH - 1) * glowW + (cx >> 2)) * 3, b = v > 0 ? v * v * v * v * sw : 0, g = b > .5 ? 126 : b > .2 ? 45 : b > .09 ? 46 : 32, k = .25 + 1.1 * b;
-        if (ocean) { // the blue ocean is drawn with hatching alone, on black: strokes one way on one side of a swell and the other way on the other, crossed in the trough, level on the crest.
-          const p = u * 5 + cy * .62 - st * .3 + 2.6 * Math.sin(u * 2 + cy * .09 + st * .06) + 1.2 * Math.sin(u * 7 - cy * .2 - st * .11), h = Math.sin(p), up = Math.cos(p) > 0, m = h > .86 ? 45 : h > -.62 ? (up ? 47 : 92) : h > -.93 ? 88 : 35, w = .5 + .5 * h;
-          G[i] = m; D[o] = (8 + 32 * w * w) & 254; D[o + 1] = 40 + 62 * w; D[o + 2] = 112 + 72 * w; D[o + 3] = m; T[o] = 2; T[o + 1] = T[o + 2] = T[o + 3] = 0; continue }
-        G[i] = g; D[o] = Math.min(254, (24 + glow[gi] * 1.9) * k) & 254; D[o + 1] = Math.min(255, (44 + glow[gi + 1] * 1.9) * k); D[o + 2] = Math.min(255, (92 + glow[gi + 2] * 1.9) * k); D[o + 3] = g; continue }
+      if (!inMap || !landCh[c]) { // water: see sea.js. The colour is in the characters only
+        T[o] = 2; T[o + 1] = T[o + 2] = T[o + 3] = 0; if (!ocean || !inMap) { G[i] = 32; D[o] = D[o + 1] = D[o + 2] = 0; D[o + 3] = 32; continue }
+        const q = water.look(c, st); G[i] = q.g; D[o] = q.c[0] & 254; D[o + 1] = q.c[1]; D[o + 2] = q.c[2]; D[o + 3] = q.g; continue }
       if (ent[c] < 0) { const k = LAND.cell[c], t = (k < 0 ? '' : (NOREC[GRID.countries[k][0]] || GRID.countries[k][1]).toLowerCase()) + '.', d = cy % 2 ? 1 : -1, g = t.charCodeAt((((cx - d * Math.floor((ca.gen + cy) / 3) + cy * 5) % t.length) + t.length) % t.length); G[i] = g; D[o] = NONE[0] & 254; D[o + 1] = NONE[1]; D[o + 2] = NONE[2]; D[o + 3] = g; continue } // land without a record in the game has only its name, in grey, and is outside the rule
       let mx = 0, sm = 0; for (let k = 0; k < 6; k++) { const t = tone[(cy * 3 + (k >> 1)) * ZW + cx * 2 + (k & 1)]; if (t > mx) mx = t; sm += t }
       const isD = side[c], q = txt[c], isW = own[c] < 6 ? rnd[c] < pw[own[c]] : wat[c], tr = trk[c], yours = tintT[c] && tint[c] === 7; let g = caps && !isD && q >= 97 && q <= 122 ? q - 32 : q || 32, b = clamp(mx * .8 + sm / 6 * .45, 0, 1); // the colour is the state of the cell; capitals are only for the copied text, which has no colour
@@ -292,13 +305,14 @@ function compose(tt) {
       if (wF[c]) { const p = PCOL[wP[c]], f = wF[c] / ca.P.deep; for (let k = 0; k < 3; k++) col[k] += (p[k] - col[k]) * f; if (f > .6) b = 1 } // the wave of a power, on its way from cell to cell
       { let l = 0; for (let k = 0; k < 3; k++) { const i = c * 3 + k, a = cx ? i - 3 : i, z = cx < MW - 1 ? i + 3 : i, u = cy ? i - MW * 3 : i, w = cy < MH - 1 ? i + MW * 3 : i, v = (swell[i] * .4 + (swell[a] + swell[z]) * .18 + (swell[u] + swell[w]) * .12) * SWELL; T[o + 1 + k] = v; if (v > l) l = v } if (l > 2) T[o] = 3 }
       if (edge) { col[0] += (255 - col[0]) * edge; col[1] += (236 - col[1]) * edge; col[2] += (39 - col[2]) * edge } else if (tintT[c] && tint[c] < 7) { const p = tint[c] === 6 ? [255, 236, 39] : PCOL[tint[c]], f = .25 + .75 * tintT[c] / 14; for (let k = 0; k < 3; k++) col[k] += (p[k] - col[k]) * f; b = 1 } // the letters an ant has switched
+      if (veil > .01) { const k = 1 - veil * (1 - mark[c]); col[0] *= k; col[1] *= k; col[2] *= k; if (T[o] === 3) for (let q = 1; q < 4; q++) T[o + q] *= .35 + .65 * k; if (mark[c] > .6) b = 1; else if (mark[c] < .2) b = Math.min(b, .4) } // the flight: the cells on which the rule in front is at work stay bright
       G[i] = g; D[o] = (col[0] & 254) | (isW ? 1 : 0); D[o + 1] = col[1]; D[o + 2] = col[2]; D[o + 3] = g + (b > .5 ? 95 : 0) } } // the last bit of red marks watched land
   // light on the sea and behind the characters: the same colours, blurred
   for (let k = 0; k < glowT.length; k++) glowT[k] /= 8;
   for (let pass = 0; pass < 2; pass++) { for (let y = 0; y < glowH; y++) for (let x = 0; x < glowW; x++) for (let q = 0; q < 3; q++) { const f = (xx, yy) => yy < 0 || yy >= glowH ? 0 : glowT[(yy * glowW + (xx + glowW) % glowW) * 3 + q]; glow[(y * glowW + x) * 3 + q] = f(x, y) * .36 + (f(x - 1, y) + f(x + 1, y) + f(x, y - 1) + f(x, y + 1)) * .12 + (f(x - 1, y - 1) + f(x + 1, y + 1) + f(x - 1, y + 1) + f(x + 1, y - 1)) * .04 } if (!pass) glowT.set(glow) }
   for (let k = 0; k < glowW * glowH; k++) { glow8[k * 4] = Math.min(255, glow[k * 3]); glow8[k * 4 + 1] = Math.min(255, glow[k * 3 + 1]); glow8[k * 4 + 2] = Math.min(255, glow[k * 3 + 2]); glow8[k * 4 + 3] = 255 }
   for (const t of ca.ants) if (t.cell >= 0) put(t.cell % MW, (t.cell / MW) | 0, [94, 62, 118, 60][t.dir], t.op || t.p === 6 ? [255, 236, 39] : PCOL[t.p], 1, 1); // an ant is an arrow on a block of its power's colour; yours and those of covert operations are yellow
-  if (ca.labels) for (const b of ca.states) for (let q = 0; q < 2; q++) { const x = b.cell % MW + q, y = (b.cell / MW) | 0; put(x, y, b.code.charCodeAt(q), COMP[b.k], 1); if (y + pad >= 0 && y + pad < rows) T[((y + pad) * MW + x % MW) * 4] = 1 } // the letters of a state: capitals cut out of a block, written over the text
+  if (ca.labels) for (const b of ca.states) nameState(b);
   if (paused && look >= 0) { const at = ca.parts(look).nb.filter(q => q.c >= 0).map(q => q.c); for (const c of [look, ...at]) { const i = ((c / MW) | 0) + pad; if (i >= 0 && i < rows) { const o = (i * MW + c % MW) * 4; D[o] = 255; D[o + 1] = c === look ? 255 : 170; D[o + 2] = c === look ? 255 : 60 } } } // when paused: the letter in the panel and its four neighbours
   if (over) banner('GAME OVER');
 }
@@ -310,21 +324,22 @@ const glCv = $('gl'), ov = $('ov'), oc = ov.getContext('2d'); let gl = null, pro
 function initGL() { gl = glCv.getContext('webgl', { alpha: false, antialias: false }); if (!gl) { c2 = glCv.getContext('2d'); return }
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o };
   prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
-  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `precision highp float;uniform sampler2D uD,uA,uG,uT;uniform vec2 uC,uN;uniform float uH,uS,uP,uV;
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `precision highp float;uniform sampler2D uD,uA,uG,uT;uniform vec2 uC,uN;uniform float uH,uS,uP,uV;uniform vec2 uB;
+vec4 L(vec2 c){vec4 t=texture2D(uT,(vec2(mod(c.x,uN.x),c.y)+.5)/uN);return vec4(t.gba*step(2.5/255.,t.r),1.);}
 void main(){vec2 q=vec2(gl_FragCoord.x-.5+uS,uH-gl_FragCoord.y+uV);q=floor(q+.01);vec2 c=floor(q/uC),f=q-c*uC;float cx=mod(c.x,uN.x);
-vec4 d=texture2D(uD,(vec2(cx,c.y)+.5)/uN);vec4 t=texture2D(uT,(vec2(cx,c.y)+.5)/uN);float g=floor(d.a*255.+.5)-32.,fl=floor(t.r*255.+.5),cut=step(.5,fl)*step(fl,1.5),sea=step(1.5,fl)*step(fl,2.5),lit=step(2.5,fl);vec2 a=vec2(mod(g,16.),floor(g/16.));float k=texture2D(uA,(a*uC+f+.5)/(uC*vec2(16.,12.))).r;
-vec2 w=vec2(mod(q.x/uC.x,uN.x)/uN.x,(q.y/uC.y-uP)/${glowH * 2}.);vec3 b=texture2D(uG,w).rgb*step(0.,w.y)*step(w.y,1.);float w1=mod(floor(d.r*255.+.5),2.);vec3 o=mix(d.rgb*.42*w1+b*.2*(1.-w1)+t.gba*lit,mix(d.rgb,vec3(1.),.42*w1),k);o=mix(o,d.rgb*(1.-k),cut);gl_FragColor=vec4(mix(o,mix(t.gba,d.rgb,k),sea),1.);}`));
+vec4 d=texture2D(uD,(vec2(cx,c.y)+.5)/uN);vec4 t=texture2D(uT,(vec2(cx,c.y)+.5)/uN);float g=floor(d.a*255.+.5)-32.,fl=floor(t.r*255.+.5),cut=step(.5,fl)*step(fl,1.5),sea=step(1.5,fl)*step(fl,2.5),lit=step(2.5,fl);vec2 a=vec2(mod(g,16.),floor(g/16.));float k=texture2D(uA,(a*uB+clamp((f+.5)/uC*uB,vec2(.5),uB-.5))/(uB*vec2(16.,14.))).r;
+vec2 w=vec2(mod(q.x/uC.x,uN.x)/uN.x,(q.y/uC.y-uP)/${glowH * 2}.);vec3 b=texture2D(uG,w).rgb*step(0.,w.y)*step(w.y,1.);float w1=mod(floor(d.r*255.+.5),2.);vec2 e=q/uC-.5,e0=floor(e),ef=smoothstep(0.,1.,e-e0);vec4 l0=L(e0),l1=L(e0+vec2(1.,0.)),l2=L(e0+vec2(0.,1.)),l3=L(e0+vec2(1.,1.));vec3 sw=mix(mix(l0,l1,ef.x),mix(l2,l3,ef.x),ef.y).rgb*(1.-sea)*(1.-cut);vec3 o=mix(d.rgb*.2*w1+b*.2*(1.-w1)+sw,mix(d.rgb,vec3(1.),.25*w1),k);o=mix(o,d.rgb*(1.-k),cut);gl_FragColor=vec4(mix(o,mix(t.gba,d.rgb,k),sea),1.);}`));
   gl.linkProgram(prog); gl.useProgram(prog); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const l = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
-  for (const n of ['uD', 'uA', 'uG', 'uT', 'uC', 'uN', 'uH', 'uS', 'uP', 'uV']) uni[n] = gl.getUniformLocation(prog, n);
-  ['uD', 'uA', 'uG', 'uT'].forEach((n, i) => { tex[n] = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[n]); const lin = n === 'uG' ? gl.LINEAR : gl.NEAREST; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, lin); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, lin); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.uniform1i(uni[n], i) });
+  for (const n of ['uD', 'uA', 'uG', 'uT', 'uC', 'uN', 'uH', 'uS', 'uP', 'uV', 'uB']) uni[n] = gl.getUniformLocation(prog, n);
+  ['uD', 'uA', 'uG', 'uT'].forEach((n, i) => { tex[n] = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[n]); const lin = n === 'uG' || n === 'uA' ? gl.LINEAR : gl.NEAREST; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, lin); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, lin); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.uniform1i(uni[n], i) });
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false) }
 glCv.addEventListener('webglcontextlost', e => { e.preventDefault() }); glCv.addEventListener('webglcontextrestored', () => { initGL(); fit(true) });
 function sendAtlas() { if (!gl) return; const g = atlasCv.getContext('2d').getImageData(0, 0, atlasCv.width, atlasCv.height).data, n = g.length / 4, r = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { r[i * 4] = g[i * 4 + 3]; r[i * 4 + 3] = 255 } gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, atlasCv.width, atlasCv.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, r) }
 function paint() {
   const sp = Math.round(scroll);
   if (gl) { if (gl.isContextLost()) return; gl.viewport(0, 0, glCv.width, glCv.height); gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, MW, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, D); gl.activeTexture(gl.TEXTURE3); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, MW, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, T); gl.activeTexture(gl.TEXTURE2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, glowW, glowH, 0, gl.RGBA, gl.UNSIGNED_BYTE, glow8);
-    gl.uniform2f(uni.uC, cw, ch); gl.uniform2f(uni.uN, MW, rows); gl.uniform1f(uni.uH, glCv.height); gl.uniform1f(uni.uS, ((sp % (MW * cw)) + MW * cw) % (MW * cw)); gl.uniform1f(uni.uP, pad); gl.uniform1f(uni.uV, Math.round(vy)); gl.drawArrays(gl.TRIANGLES, 0, 3) }
-  else { c2.fillStyle = '#000'; c2.fillRect(0, 0, glCv.width, glCv.height); c2.font = `700 ${cw / .6}px ${FONT}`; c2.textBaseline = 'middle'; const c0 = Math.floor(sp / cw); for (let y = 0; y < rows; y++) for (let k = 0; k <= cols; k++) { const i = y * MW + (((c0 + k) % MW) + MW) % MW; const lit = T[i * 4] === 3, sea = T[i * 4] === 2, w1 = !sea && !lit && D[i * 4] & 1, cut = T[i * 4] === 1, q = [D[i * 4], D[i * 4 + 1], D[i * 4 + 2]]; if (w1 || cut || sea || lit) { c2.fillStyle = css(sea || lit ? [T[i * 4 + 1], T[i * 4 + 2], T[i * 4 + 3]] : cut ? q : q.map(v => v * .42)); c2.fillRect((c0 + k) * cw - sp, y * ch - Math.round(vy), cw, ch) } if (G[i] === 32) continue; c2.fillStyle = cut ? '#000' : css(w1 ? q.map(v => v + (255 - v) * .42) : q); c2.fillText(String.fromCharCode(G[i]), (c0 + k) * cw - sp, (y + .5) * ch - Math.round(vy)) } }
+    gl.uniform2f(uni.uC, cw, ch); gl.uniform2f(uni.uB, atW, atW * 2); gl.uniform2f(uni.uN, MW, rows); gl.uniform1f(uni.uH, glCv.height); gl.uniform1f(uni.uS, ((sp % (MW * cw)) + MW * cw) % (MW * cw)); gl.uniform1f(uni.uP, pad); gl.uniform1f(uni.uV, Math.round(vy)); gl.drawArrays(gl.TRIANGLES, 0, 3) }
+  else { c2.fillStyle = '#000'; c2.fillRect(0, 0, glCv.width, glCv.height); c2.font = `700 ${cw / .6}px ${FONT}`; c2.textBaseline = 'middle'; const c0 = Math.floor(sp / cw); for (let y = 0; y < rows; y++) for (let k = 0; k <= cols; k++) { const i = y * MW + (((c0 + k) % MW) + MW) % MW; const lit = T[i * 4] === 3, sea = T[i * 4] === 2, w1 = !sea && !lit && D[i * 4] & 1, cut = T[i * 4] === 1, q = [D[i * 4], D[i * 4 + 1], D[i * 4 + 2]]; if (w1 || cut || sea || lit) { c2.fillStyle = css(sea || lit ? [T[i * 4 + 1], T[i * 4 + 2], T[i * 4 + 3]] : cut ? q : q.map(v => v * .2)); c2.fillRect((c0 + k) * cw - sp, y * ch - Math.round(vy), cw, ch) } if (G[i] === 32) continue; c2.fillStyle = cut ? '#000' : css(w1 ? q.map(v => v + (255 - v) * .25) : q); c2.fillText(LETTER(G[i]), (c0 + k) * cw - sp, (y + .5) * ch - Math.round(vy)) } }
 }
 /* labels of covert operations and of the player's changes, in type large enough to read */
 function labels(dt) {
@@ -405,13 +420,14 @@ function quoteFor(label, pg) { // with the book open: the sentence on the event'
 
 /* ---------- input ---------- */
 let drag = null, idle = 9;
-glCv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, s: scroll, v: vy, moved: false }; if (pan) glCv.setPointerCapture(e.pointerId) });
-glCv.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 8 || (vmax && Math.abs(e.clientY - drag.y) > 8)) drag.moved = true; if (pan && drag.moved) { scroll = drag.s - dx * dpr; vy = clamp(drag.v - (e.clientY - drag.y) * dpr, 0, vmax); idle = 0 } });
+glCv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, s: scroll, v: vy, moved: false }; if (pan || fly.on) glCv.setPointerCapture(e.pointerId) });
+glCv.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 8 || (vmax && Math.abs(e.clientY - drag.y) > 8)) { if (!drag.moved && fly.on) { zoomC = Math.max(2, Math.round(cw)); zoom = true; const k = zoomC / cw; flight(false, true); $('zm').textContent = '\u2013'; drag.s = scroll; drag.v = vy; drag.x = e.clientX; drag.y = e.clientY } drag.moved = true } if (pan && drag.moved) { scroll = drag.s - dx * dpr; vy = clamp(drag.v - (e.clientY - drag.y) * dpr, 0, vmax); idle = 0 } });
 glCv.addEventListener('pointercancel', () => { drag = null });
 glCv.addEventListener('pointerup', e => { const d = drag; drag = null; if (!d || d.moved || Math.abs(e.clientY - d.y) > 8 || over) return; const r = glCv.getBoundingClientRect(), S = sim.S;
   const x = ((Math.floor(((e.clientX - r.left) * dpr + Math.round(scroll)) / cw) % MW) + MW) % MW, y = Math.floor(((e.clientY - r.top) * dpr + Math.round(vy)) / ch) - pad; let c = -1, bd = 9;
   for (let j = -1; j <= 1; j++) for (let i = -2; i <= 2; i++) { const yy = y + j, q = yy * MW + (x + i + MW) % MW, d = i * i + j * j * 4; if (yy < 0 || yy >= MH || ca.ent[q] < 0 || ca.ch[q] <= 32 || d >= bd) continue; bd = d; c = q } // the letter under the finger, or the nearest one
   if (c < 0) { say('Sea. Tap a word to change it', 'you'); return }
+  if (fly.on) fly.stay = Math.max(fly.stay, 9); // a tap holds the flight here for a while
   const [list, to] = ca.patch(c);
   const w = ca.wordAt(c).map(letterOf).join(''), t = ca.tap(list, to, c); t.word = w; t.name = ENT[ca.ent[c]].name; told.push(t); const n0 = ca.nb.subarray(c * 4, c * 4 + 4).find(j => j >= 0 && ca.ch[j] > 32 && !list.includes(j)); look = n0 === undefined ? c : n0; lookAge = 0; lookGen = -1;
   popups.push({ text: `${t.name}: ${w}, ${kind(to)}`, x: c % MW, y: ((c / MW) | 0) * 2, dir: to ? 1 : -1, age: 0, you: 1 }); while (popups.length > 5) popups.shift();
@@ -422,11 +438,53 @@ function tellTaps() { told = told.filter(t => { if (ca.gen - t.last < 12 && ca.g
 const setPause = v => { paused = v; $('pz').textContent = v ? '\u25b6' : 'II'; $('pz').ariaLabel = $('pz').title = v ? 'Go on' : 'Pause'; $('st').hidden = !v; lookGen = -1 }, stepOne = () => { ca.generation(); tellTaps(); lookGen = -1 };
 $('pz').addEventListener('click', () => setPause(!paused)); $('st').addEventListener('click', stepOne);
 addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; if (e.key === ' ' && !(e.target.closest && e.target.closest('button'))) { e.preventDefault(); setPause(!paused) } else if ((e.key === '.' || e.key === 'ArrowRight') && paused) { e.preventDefault(); stepOne() } });
-function asText() { const [nd, n] = countDem(), S = sim.S, keep = [G, D, T, rows, pad]; rows = MH; pad = 0; G = new Uint8Array(NCH); D = new Uint8Array(NCH * 4); T = new Uint8Array(NCH * 4); caps = true; compose(performance.now() / 1000); caps = false; const full = G; [G, D, T, rows, pad] = keep; const L = [`Authoritarian Century, ${Math.floor(S.t)}. Order ${Math.round(S.O * 100)}%. ${nd} of ${n} states democratic. Level ${level + 1}: ${$('lvlT').textContent}`]; for (let y = 0; y < MH; y++) { let s = ''; for (let x = 0; x < MW; x++) s += String.fromCharCode(full[y * MW + x]); L.push(s.trimEnd()) } return L.join('\n') }
+function asText() { const [nd, n] = countDem(), S = sim.S, keep = [G, D, T, rows, pad]; rows = MH; pad = 0; G = new Uint8Array(NCH); D = new Uint8Array(NCH * 4); T = new Uint8Array(NCH * 4); caps = true; compose(performance.now() / 1000); caps = false; const full = G; [G, D, T, rows, pad] = keep; const L = [`Authoritarian Century, ${Math.floor(S.t)}. Order ${Math.round(S.O * 100)}%. ${nd} of ${n} states democratic. Level ${level + 1}: ${$('lvlT').textContent}`]; for (let y = 0; y < MH; y++) { let s = ''; for (let x = 0; x < MW; x++) s += LETTER(full[y * MW + x]); L.push(s.trimEnd()) } return L.join('\n') }
 $('copy').addEventListener('click', () => { const s = asText(); navigator.clipboard.writeText(s).then(() => { $('copied').textContent = `Copied the map of ${Math.floor(sim.S.t)}.` }, () => { $('copied').textContent = 'The browser did not allow copying.' }) });
 
+/* ---------- the flight: over the map from rule to rule. The rule of a leg is put in front and the others are held back (letters.js, ca.apply); the camera goes to where it is most at work ---------- */
+const RULES = [null,
+ ['Continuum', 'pp.5\u20136, 15', 'Democracy and authoritarianism are two ends of one scale. A place moves along it by degrees.', 'push = closeness \u00d7 (neighbour \u2212 place)'],
+ ['Pluralism', 'pp.6, 31', 'Democratic land answers to the words that cross it. Autocratic land hardly responds to them.', 'push = leaning of the word \u00d7 links / 5'],
+ ['Alternation', 'pp.6, 21', 'In a democracy power changes hands. The colours of a flag circulate only where all five links hold.', 'if links = 5: colour = next colour of a neighbour'],
+ ['Facilitation', 'pp.8, 15, 41', 'The politics of the great powers shape the order around them, carried by moving light.', 'push = wave \u00d7 (power \u2212 place)'],
+ ['Assimilation', 'pp.15, 79, 140', 'Influence weakens with distance and at every border. Along the Belt and Road, China\u2019s keeps its strength.', 'wave = wave \u2212 1 a step, \u2212 4 at a border'],
+ ['Normalisation', 'pp.4, 16', 'What neighbours do for long enough becomes usual, and a place returns to it.', 'push = usual \u2212 place'],
+ ['Longevity', 'p.16', 'What has lasted is hard to change. The lit letters have stood unchanged for longest.', 'needed to change = age of the place'],
+ ['Self-censorship', 'pp.31, 125, 132\u2013138', 'A watched place hides its dissent from its neighbours.', 'if watched: show usual, not place'],
+ ['Dissent and suppression', 'pp.19, 25', 'Dissent spreads from city to city. It is put down unless enough neighbours join.', 'if dissent has < 3 neighbours: links = 0'],
+ ['Threat', 'pp.3, 156', 'After a shock, disagreement between neighbours counts against democracy.', 'push = \u2212 threat \u00d7 disagreement']];
+const fly = { on: false, r: 0, phase: '', t: 0, stay: 0, x: 200, y: 26, w: 120, n: 0, gen: -1, last: [], path: null }, HOVER = 9, act = new Float32Array(NCH); // SET: seconds over a place
+for (let i = 1; i < 11; i++) { const b = document.createElement('button'); b.type = 'button'; b.textContent = i; b.ariaLabel = b.title = RULES[i][0]; b.addEventListener('click', () => leg(i, 18)); $('rS').append(b) }
+const across = (a, b) => { let d = (b - a) % MW; if (d > MW / 2) d -= MW; if (d < -MW / 2) d += MW; return d };
+function aimAt(r) { // the part of the map where the rule is most at work: the densest window of 26 x 9 cells, away from the places just visited
+  const bw = 8, bh = 3, nx = MW / bw, ny = MH / bh, B = new Float32Array(nx * ny); fly.n = ca.acts(r, act); for (const L of ca.list) for (const c of L) if (act[c]) B[(((c / MW) | 0) / bh | 0) * nx + (c % MW / bw | 0)] += act[c] * act[c];
+  let best = 0, at = null; for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { let v = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (y + j >= 0 && y + j < ny) v += B[(y + j) * nx + (x + i + nx) % nx] * (i || j ? .7 : 1); const X = (x + .5) * bw, Y = (y + .5) * bh; for (const [a, b] of fly.last) { const d = Math.hypot(across(a, X), (Y - b) * 2); if (d < 70) v *= .25 + .75 * d / 70 } if (v > best) { best = v; at = [X, Y] } }
+  return best > 5 ? at : null }
+/* the path between two views: zooming out, over and in again at a speed that looks even (van Wijk and Nuij 2003) */
+function pathTo(x1, y1, w1) { const rho = 1.35, x0 = fly.x, y0 = fly.y, w0 = fly.w, dx = across(x0, x1), dy = (y1 - y0) * 2, d = Math.max(.01, Math.hypot(dx, dy)), r2 = rho * rho, b0 = (w1 * w1 - w0 * w0 + r2 * r2 * d * d) / (2 * w0 * r2 * d), b1 = (w1 * w1 - w0 * w0 - r2 * r2 * d * d) / (2 * w1 * r2 * d), r0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0), r1 = Math.log(Math.sqrt(b1 * b1 + 1) - b1), S = (r1 - r0) / rho;
+  return { T: clamp(S * 1.25, 2.4, 6), at: f => { f = f * f * (3 - 2 * f); const s = f * S, u = w0 / r2 / d * (Math.cosh(r0) * Math.tanh(rho * s + r0) - Math.sinh(r0)); return [x0 + dx * u, y0 + dy * u / 2, w0 * Math.cosh(r0) / Math.cosh(rho * s + r0)] } } }
+const nearW = () => glCv.width / Math.max(baseC, Math.min(clamp(stage.clientWidth / 54, 7.4, 13.5) * dpr, glCv.height / 36)); // how many characters fit across when the camera is close
+function leg(r, stay) { if (!fly.on) flight(true); let n = 0; while (!stay && !aimAt(r) && n++ < 10) r = r % 10 + 1; // a rule with nothing to act on in this year is passed over
+  fly.r = r; fly.phase = 'lift'; fly.t = 0; fly.w0 = fly.w; fly.stay = stay || HOVER; fly.gen = -1; ca.apply(r); caption() }
+function setOff() { const at = aimAt(fly.r) || [fly.x, fly.y]; fly.last.push(at); if (fly.last.length > 3) fly.last.shift(); fly.path = pathTo(at[0], at[1], nearW()); fly.phase = 'go'; fly.t = 0 }
+function caption() { const R = RULES[fly.r]; if (!R) return; $('rule').classList.remove('small'); $('rT').textContent = `${R[0]} `; const i = document.createElement('i'); i.textContent = R[1]; $('rT').append(i); $('rX').textContent = R[2]; $('rF').textContent = R[3]; $('rN').textContent = ''; [...$('rS').children].forEach((b, k) => b.setAttribute('aria-current', k + 1 === fly.r)) }
+function where() { const x = Math.round(fly.x), y = Math.round(fly.y), v = {}; for (let j = -4; j <= 4; j++) for (let i = -9; i <= 9; i++) { const q = y + j; if (q < 0 || q >= MH) continue; const c = q * MW + ((x + i) % MW + MW) % MW, k = ca.ent[c]; if (k >= 0) v[k] = (v[k] || 0) + .1 + act[c] } let b = -1; for (const k in v) if (b < 0 || v[k] > v[b]) b = +k; return b }
+function detail() { const k = where(); if (k < 0) return; const e = ENT[k], L = ca.list[k], sh = e.share * 5, n = fly.n.toLocaleString('en-NZ'), cnt = f => L.reduce((a, c) => a + (f(c) ? 1 : 0), 0), S = sim.S;
+  const own = [null, () => `${sh.toFixed(1)} links of five`, () => `${sh.toFixed(1)} links of five`, () => `${cnt(c => ca.lev[c] === 5)} of ${L.length} places hold all five links`, () => { const p = {}; for (const c of L) if (ca.wF[c]) p[ca.wP[c]] = (p[ca.wP[c]] || 0) + 1; const q = Object.keys(p).sort((a, b) => p[b] - p[a])[0]; return !q ? 'between two waves' : ca.own[L[0]] === +q ? 'its own wave' : `drawn towards ${PNAME[q]}` }, () => { let m = 0, p = 0; for (const c of L) if (ca.wF[c] && ca.wS[c] > m) { m = ca.wS[c]; p = ca.wP[c] } return m ? `wave from ${PNAME[p]}, ${Math.round(m)} steps left` : `${cnt(c => ca.track[c])} places on the Belt and Road` }, () => { let m = 0; for (const c of L) m += ca.hab[c] / L.length; return `usual here: ${m.toFixed(1)} links` }, () => `${cnt(c => ca.age[c] >= 100)} of ${L.length} places have long stood unchanged`, () => `${cnt(c => ca.watched[c])} of ${L.length} places watched`, () => `${cnt(c => act[c] > .5)} places in dissent`, () => `threat ${Math.round(Math.min(1, S.threat) * 100)} of 100`][fly.r];
+  $('rN').textContent = `${e.name}: ${own()}${innerWidth < 700 || innerHeight < 500 ? '' : `. At work in ${n} places`}` }
+function setView() { const pw = glCv.width, ph = glCv.height, c = Math.max(baseC, pw / fly.w); cw = c; ch = 2 * c; cols = Math.ceil(pw / cw) + 1; vmax = Math.max(0, rows * ch - ph); scroll = fly.x * cw - pw / 2; vy = clamp((fly.y + pad) * ch - ph * (stage.classList.contains('short') ? .5 : .56), 0, vmax); const a = Math.max(2, Math.round(c)); if (a !== atW) { if (gl) { if (!atlases.has(a)) { atlases.set(a, gl.createTexture()); tex.uA = atlases.get(a); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex.uA); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); buildAtlas(a); sendAtlas(); if (atlases.size > 26) { const k = atlases.keys().next().value; gl.deleteTexture(atlases.get(k)); atlases.delete(k) } } else { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, atlases.get(a)); atW = a } } } }
+const atlases = new Map(); // one drawing of the characters for each size the flight has passed through
+function flyStep(dt) { fly.t += dt; if (ca.gen !== fly.gen) { fly.gen = ca.gen; fly.n = ca.acts(fly.r, markTo); act.set(markTo); if (fly.phase === 'stay' && ca.gen % 3 === 0) detail() } const e = 1 - Math.exp(-dt * 5); for (const L of ca.list) for (const c of L) mark[c] += (markTo[c] - mark[c]) * e;
+  if (fly.phase === 'lift') { const f = Math.min(1, fly.t / 2), wide = glCv.width / baseC; fly.w = fly.w0 + (Math.min(wide, Math.max(fly.w0, nearW() * 1.7)) - fly.w0) * f * f * (3 - 2 * f); veil += (.3 - veil) * Math.min(1, dt * 2.5); if (f >= 1) setOff() }
+  else if (fly.phase === 'go') { const f = Math.min(1, fly.t / fly.path.T); [fly.x, fly.y, fly.w] = fly.path.at(f); veil += ((f > .55 ? .72 : .3) - veil) * Math.min(1, dt * 2.5); if (f >= 1) { fly.phase = 'stay'; fly.t = 0; detail() } }
+  else { let sx = 0, sy = 0, m = 0; const X = Math.round(fly.x), Y = Math.round(fly.y); for (let j = -8; j <= 8; j += 2) for (let i = -18; i <= 18; i += 2) { const q = Y + j; if (q < 0 || q >= MH) continue; const a = act[q * MW + ((X + i) % MW + MW) % MW]; sx += a * i; sy += a * j; m += a } if (m > 1) { fly.x += sx / m * dt * .22; fly.y += sy / m * dt * .22 } fly.x += dt * .5; fly.w *= 1 - dt * .012; veil += (.72 - veil) * Math.min(1, dt * 2.5); $('rule').classList.toggle('small', fly.t > 6 && (innerWidth < 700 || innerHeight < 500)); if (!paused && fly.t > fly.stay) leg(fly.r % 10 + 1) } // the camera follows the rule at work, drifts east and closes in slowly
+  setView() }
+function flight(on, keep) { if (on === fly.on) return; fly.on = on; $('fl').setAttribute('aria-pressed', on); $('rule').classList.toggle('on', on); stage.classList.toggle('fly', on);
+  if (on) { zoom = false; zoomC = 0; $('zm').textContent = '+'; fit(); fly.w = glCv.width / cw; fly.x = (scroll + glCv.width / 2) / cw; fly.y = clamp((vy + glCv.height / 2) / ch - pad, 0, MH); fly.phase = 'go' } else { ca.apply(0); fit(true) } }
+$('fl').addEventListener('click', () => { if (fly.on) flight(false); else { flight(true); leg(fly.r % 10 + 1) } });
+
 /* ---------- fitting the screen ---------- */
-const stage = $('stage'), mapEl = $('map'); let fitKey = '', wasPan = false;
+const stage = $('stage'), mapEl = $('map'); let fitKey = '', wasPan = false, baseC = 8, zoomC = 0;
 function fit(force) {
   const W = stage.clientWidth, H = stage.clientHeight - $('bar').offsetHeight; dpr = Math.min(3, window.devicePixelRatio || 1); if (!W || !H) return;
   const hudH = 58, f0 = Math.floor(W * dpr / MW), full = Math.max(dpr < 1.5 ? 5 : 2, (f0 + 1) * MW <= W * dpr * 1.06 ? f0 + 1 : f0); let c = full, short = false, rowsN = MH, padN = 0, mh; tlH = 56;
@@ -436,31 +494,33 @@ function fit(force) {
   if (mh + hudH + tlH > H) { short = true; tlH = 32; mh = H - tlH; c = Math.max(2, Math.min(full, Math.round(mh * dpr / (2 * MH)))); rowsN = Math.max(8, Math.ceil(mh * dpr / (2 * c))); padN = rowsN >= MH ? (rowsN - MH) >> 1 : Math.max(-6, rowsN - MH) } // when a few lines are missing, they are taken from the Arctic
   else { const left = H - mh - hudH - tlH; if (left < 90) { const add = Math.floor(left * dpr / (2 * c)); rowsN += add; padN = add >> 1; mh = rowsN * 2 * c / dpr } codeOn = left >= 90 }
   if (short) codeOn = false;
-  if (zoom) { c = Math.max(Math.round(6.5 * dpr), Math.round(c * 1.8)); pan = true; padN = 0; rowsN = Math.max(MH, Math.ceil(mh * dpr / (2 * c))) } // larger text: drag to move
+  if (zoom) { c = zoomC || Math.max(Math.round(6.5 * dpr), Math.round(c * 1.8)); pan = true; padN = 0; rowsN = Math.max(MH, Math.ceil(mh * dpr / (2 * c))) } // larger text: drag to move
   const key = [W, H, dpr, c, rowsN, padN, short, pan, zoom, codeOn].join(); if (key === fitKey && !force) return; const was = fitKey ? [(scroll + glCv.width / 2) / cw, (vy + glCv.height / 2) / ch - pad, wasPan] : null; fitKey = key; wasPan = pan;
   stage.classList.toggle('short', short); if (short !== ($('tog').parentNode !== mapEl)) short ? $('bar').insertBefore($('tog'), $('pz')) : mapEl.append($('tog')); stage.classList.toggle('pan', pan); stage.classList.toggle('zoom', zoom); $('code').style.display = codeOn ? 'flex' : 'none';
   cw = c; ch = 2 * c; rows = rowsN; pad = padN; G = new Uint8Array(MW * rows); D = new Uint8Array(MW * rows * 4); T = new Uint8Array(MW * rows * 4); const pw = Math.round(W * dpr), ph = Math.min(rows * ch, Math.round(mh * dpr)); cols = Math.ceil(pw / cw);
   for (const k of [glCv, ov]) { k.width = pw; k.height = ph; k.style.width = pw / dpr + 'px'; k.style.height = ph / dpr + 'px' } mapEl.style.height = ph / dpr + 'px';
   vmax = Math.max(0, rows * ch - ph); { const [mx, my] = was && was[2] ? was : [pan ? 213 : 192, 28.5]; scroll = pan ? Math.round(mx * cw - pw / 2) : -Math.floor((pw - MW * cw) / 2); vy = clamp((my + pad) * ch - ph / 2, 0, vmax) } // keep the same place in view
   tlW = W; tl.width = pw; tl.height = Math.round(tlH * dpr); tl.style.height = tlH + 'px'; 
-  buildAtlas(); sendAtlas(); if (codeOn) makePanes(clamp(Math.floor(W / 430), 1, 4)); hudKey = ''; tickPx = parseFloat(getComputedStyle(tick).fontSize);
+  baseC = c; if (gl) { for (const t of atlases.values()) if (t !== tex.base) gl.deleteTexture(t); atlases.clear(); tex.base = tex.base || tex.uA; tex.uA = tex.base; gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex.base); atlases.set(c, tex.base) } buildAtlas(c); sendAtlas(); if (codeOn) makePanes(clamp(Math.floor(W / 430), 1, 4)); hudKey = ''; tickPx = parseFloat(getComputedStyle(tick).fontSize);
   oc.font = `700 ${14}px ${FONT}`; { const m = document.createElement('span'); m.textContent = 'X'.repeat(50); m.style.cssText = 'position:absolute;visibility:hidden;white-space:pre'; $('ob').append(m); const w = m.getBoundingClientRect().width / 50; m.remove(); hudCh = w || oc.measureText('M').width } } // measured in the page: on an iPhone the page's font is wider than the one that a canvas gets
 initGL(); const fitObs = new ResizeObserver(() => fit()); fitObs.observe(stage);
-$('zm').addEventListener('click', () => { zoom = !zoom; $('zm').textContent = zoom ? '\u2013' : '+'; $('zm').ariaLabel = $('zm').title = zoom ? 'Whole map' : 'Larger text'; fit() });
+$('zm').addEventListener('click', () => { if (fly.on) flight(false); zoomC = 0; zoom = !zoom; $('zm').textContent = zoom ? '\u2013' : '+'; $('zm').ariaLabel = $('zm').title = zoom ? 'Whole map' : 'Larger text'; fit() });
 const fsb = $('fs');
 if (document.fullscreenEnabled) { fsb.hidden = false;
   fsb.addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else document.documentElement.requestFullscreen().catch(() => {}) });
   document.addEventListener('fullscreenchange', () => { fsb.textContent = document.fullscreenElement ? 'Exit' : 'Full screen' }) }
 let last = performance.now(), drawn = 0;
-function show(now, dt) { compose(now / 1000); paint(); labels(dt); hud(); timeline(); indexPanes(dt) }
+function show(now, dt) { if (ocean && !RM) water.step(Math.min(.1, dt)); compose(now / 1000); paint(); labels(dt); hud(); timeline(); indexPanes(dt) }
 function frame(now) { const dt = Math.min(.1, (now - last) / 1000); last = now; if (!paused) advance(dt); trackCross(); ticker(dt); idle += dt;
-  if (pan && !RM && !drag && !paused && idle > 4) scroll += dt * MW * cw / 240; // one turn in four minutes, so that words can be read
+  if (fly.on) flyStep(dt); else veil += (0 - veil) * Math.min(1, dt * 3);
+  if (pan && !fly.on && !RM && !drag && !paused && idle > 4) scroll += dt * MW * cw / 240; // one turn in four minutes, so that words can be read
   if (now - drawn > 30) { show(now, Math.min(.2, (now - drawn) / 1000)); drawn = now }
   if (over && now - over > 14000) { level++; crossT = null; wasAbove = false; logIdx = 0; startLevel() }
   requestAnimationFrame(frame) }
-startLevel(); fit(); try { const t = localStorage.getItem(KEEP); if (t) openText(t, false) } catch (e) { }
+water = SEA.make(OCEAN, MW, MH, landCh, toLab, fromLab, RM); startLevel(); fit(); try { const t = localStorage.getItem(KEEP); if (t) openText(t, false) } catch (e) { }
+if (!RM && !/nofly/.test(location.hash)) { flight(true); leg(1) }
 requestAnimationFrame(frame);
-window.__game = { to: y => { while (sim.S.t < y - 1e-6) { advance(.25) } }, get S() { return sim.S }, text: asText, scroll: v => { scroll = v * cw }, get ca() { return ca }, pause: setPause, step: stepOne, place: c => { const r = glCv.getBoundingClientRect(), w = MW * cw; return [r.left + (((c % MW + .5) * cw - Math.round(scroll)) % w + w) % w / dpr, r.top + ((((c / MW) | 0) + .5 + pad) * ch - Math.round(vy)) / dpr] }, ENT, cw: () => cw, openText, closeBook, get book() { return book }, pdfText, bench: () => { const t = performance.now(); for (let i = 0; i < 20; i++) compose(i); return (performance.now() - t) / 20 } };
+window.__game = { fly, leg, flight, to: y => { while (sim.S.t < y - 1e-6) { advance(.25) } }, get S() { return sim.S }, text: asText, scroll: v => { scroll = v * cw }, get ca() { return ca }, pause: setPause, step: stepOne, place: c => { const r = glCv.getBoundingClientRect(), w = MW * cw; return [r.left + (((c % MW + .5) * cw - Math.round(scroll)) % w + w) % w / dpr, r.top + ((((c / MW) | 0) + .5 + pad) * ch - Math.round(vy)) / dpr] }, ENT, cw: () => cw, openText, closeBook, get book() { return book }, pdfText, bench: () => { const t = performance.now(); for (let i = 0; i < 20; i++) compose(i); return (performance.now() - t) / 20 } };
 }
 </script>
 </body>

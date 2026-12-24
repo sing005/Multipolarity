@@ -7,11 +7,12 @@
      2  PLURALISM (pp.6, 31)            the fewer links a cell holds, the more closely it follows its neighbours and the less it hears the words that pass over it.
      3  ALTERNATION (pp.6, 21)          where all five links hold, and only there, a cell takes the next colour of the flag from a neighbour that has it, once a term at most.
      4  FACILITATION (pp.8, 15)         the letters of each great power send out a wave, more often and farther the larger its share of world output. It passes from cell to cell and draws each one towards the power's own level.
+                                      People carry it (pp.25, 41): it passes on soon where many live and the politics are alike, late or never in empty land, so it follows the settled land.
      5  ASSIMILATION (pp.15, 79, 140)   a wave weakens with every cell and at every border; on Belt and Road track the Chinese wave loses nothing.
      6  NORMALISATION (pp.4, 16)        a cell keeps a slow average of what its neighbours show, and is drawn back to it.
      7  LONGEVITY (p.16)                the longer a cell has stood unchanged, the more it takes to change it, much more so with few links. A change makes the neighbours younger.
      8  SELF-CENSORSHIP (pp.31, 125, 132-138)  a watched cell that stands higher than is usual there shows its neighbours what is usual.
-     9  DISSENT AND ITS SUPPRESSION (pp.19, 25)  a change spreads to neighbours two links or more behind it. In land used to few links, a cell that stands out falls to none unless three neighbours stand as high.
+     9  DISSENT AND ITS SUPPRESSION (pp.19, 25)  a change spreads to neighbours two links or more behind it, once they have stood next to it for a while: soon in cities, late in empty land. In land used to few links, a cell that stands out falls to none unless three neighbours stand as high.
     10  THREAT (pp.3, 156)              while the threat lasts, disagreement among the neighbours counts against democracy.
    A cell adds up what 1, 2, 4, 6, 8, 9 and 10 give, the leaning of the word and the letter on it, and the leaning of its state. It rises or falls one link when the sum is larger than what 7 asks.
    ANTS follow Langton's rule: on a cell with three links or more turn right, with fewer turn left, turn its level round (0 to 5, 1 to 4, 2 to 3), move on one cell.
@@ -30,7 +31,8 @@ const LETTERS = (() => {
     conform: .22, tolerate: .12, fresh: 3, gapTo: 2, hot: 3, rest: 2, hold: .9, border: .5, watch: 1, word: 1, letter: .5,
     old: 3.2, open: .3, age: 90,               // longevity: what a cell needs on top of `hold` once it has stood unchanged for `age` generations
     norm: .25, habit: 150,            // normalisation: how strongly a cell returns to what is usual there, and how many generations it takes for something to become usual
-    wave: 3, deep: 4, reach0: 10, reach1: 220, beat: 4, toll: 3, still: 6, // facilitation: what the wave of a power counts, how far it goes (cells, and cells per share of world output), how often it starts, what a border costs it, and how long a cell cannot pass on another
+    wave: 3, deep: 6, slow: 6, against: 2.5, by: 1, reach0: 10, reach1: 220, beat: 7, toll: 3, still: 10, // facilitation: what the wave of a power counts, how far it goes (cells, and cells per share of world output), how often it starts, how much longer empty land and a different politics hold it up and what a word is worth to it, what a border costs it, and how long a cell cannot pass on another
+    thin: .12, thick: 1.8, mine: .5, wait: 4, long: 10, speak: 2.5,          // people carry a change (pp.25, 41): what a new change counts in empty land and in the most crowded land, the least that a change you set off counts, the generations it can take to be passed on, how much longer yours stays new, and how much faster it persuades
     fear: 3,                         // threat: what the disagreement of the neighbours counts when the threat is 1
     dark: 2.3, above: 1.5, grace: 14, stand: 3, quiet: 14, // suppression: land used to less than `dark` links; a cell `above` that for `grace` generations falls unless `stand` neighbours stand as high; it then rests for `quiet` generations
     mute: .1,                        // censorship: what a word counts on a cell with no link
@@ -41,7 +43,7 @@ const LETTERS = (() => {
     shift: 3, // generations between two moves of the text on a line
     ants: 100, most: 90, life: 90,   // version 2's numbers for a map with 2.25 times as many letters
     qWatch: .5, usWatch: 32 / 63, qTrack: .1, opCells: 25, // as in version 2
-    push: 6, reach: 24, least: 20,               // a neighbour changed by a tap counts this much, up to this many cells from the tap; a tap changes at least this many letters
+    push: 6, reach: 50, least: 20,               // a neighbour changed by a tap counts this much, up to this many cells from the tap; a tap changes at least this many letters
     yours: 220,                      // generations an ant of the player lives
     pace: .9, room: 12, state: 3     // the letters of a state: widths of a letter they move in a generation, the least number of places a smaller state must have for them, and what they count for a neighbour
   };
@@ -80,10 +82,14 @@ const LETTERS = (() => {
     return S => { const E = ENGINEREF, A = S.A, R = S.R, NP = 6, X = v => Math.max(.01, Math.min(.99, v));
       const small = {}; for (let a = NP; a < A.length; a++) { small[A[a].id] = a; if (A[a].sov) A[a].wasSov = 1 }
       const KEY = { USA: 0, DEU: 1, GBR: 1, FRA: 1, ITA: 1, JPN: 2, RUS: 3, CHN: 4, IND: 5 }, act = GRID.countries.map(c => KEY[c[0]] ?? small[c[0]] ?? -1);
-      const ent = new Int16Array(N).fill(-1), own = new Int16Array(N).fill(-1), ch = new Uint8Array(N), side = new Uint8Array(N), lev = new Uint8Array(N), dirn = new Int8Array(N), age = new Uint8Array(N), out = new Uint8Array(N), turn = new Uint8Array(N), wF = new Uint8Array(N), wP = new Uint8Array(N), wS = new Uint8Array(N), wR = new Uint8Array(N), hot = new Uint8Array(N), rest = new Uint8Array(N), name = new Uint8Array(N), mine = new Uint16Array(N), deep = new Uint8Array(N), tint = new Uint8Array(N), tintT = new Uint8Array(N), ink = new Uint8Array(N), sep = new Uint8Array(N), lw = new Float32Array(N), watched = new Uint8Array(N), track = new Uint8Array(N); let hab = new Float32Array(N), hab2 = new Float32Array(N);
+      const ent = new Int16Array(N).fill(-1), own = new Int16Array(N).fill(-1), ch = new Uint8Array(N), side = new Uint8Array(N), lev = new Uint8Array(N), dirn = new Int8Array(N), age = new Uint8Array(N), out = new Uint8Array(N), turn = new Uint8Array(N), wF = new Uint8Array(N), wP = new Uint8Array(N), wS = new Uint8Array(N), wR = new Uint8Array(N), wC = new Float32Array(N), met = new Float32Array(N), first = new Uint8Array(N), hot = new Uint8Array(N), rest = new Uint8Array(N), name = new Uint8Array(N), mine = new Uint16Array(N), deep = new Uint8Array(N), tint = new Uint8Array(N), tintT = new Uint8Array(N), ink = new Uint8Array(N), sep = new Uint8Array(N), lw = new Float32Array(N), watched = new Uint8Array(N), track = new Uint8Array(N); let hab = new Float32Array(N), hab2 = new Float32Array(N);
       const nb = new Int32Array(N * 4).fill(-1), bd = new Uint8Array(N * 4), H0 = new Float32Array(ENT.length), gapOf = new Float32Array(ENT.length), list = ENT.map(() => []), lines = ENT.map(() => []); let live = [], letters = new Float32Array(A.length), users = 0;
       const over = new Int16Array(N).fill(-1), room = new Int16Array(N).fill(-1); let states = []; // the letters of the states: which of them is on a cell, and where they have room
-      const ants = [], ops = [], taps = [], ca = { over, room, lines, ink, sep, get states() { return states }, W, H, ent, own, ch, side, lev, wF, wP, wS, wR, age, get hab() { return hab }, hot, name, mine, tint, tintT, watched, track, ants, ops, taps, flips: [], H0, list, nb, bd, P, follow: 1, labels: true, gen: 0, stats: { flips: 0, moves: 0, crushed: 0, turns: 0, rule: 0, ant: 0, tap: 0, gens: 0, mirror: 0, face: 0 }, rate: 1, due: 0 };
+      const dens = new Float32Array(N), vert = [.5, 1, .5, 1]; // PEOPLE: how many live around a cell (GeoNames cities), 0 to 1 on a logarithmic scale; and a step up or down is twice as long as a step to the side
+      { const pop = new Float64Array(N); for (let y = 0; y < H * 3; y++) for (let x = 0; x < LAND.ZW; x++) pop[((y / 3) | 0) * W + (x >> 1)] += LAND.zpop[y * LAND.ZW + x];
+        for (let c = 0; c < N; c++) { if (cell[c] < 0) continue; const x = c % W, y = (c / W) | 0; let m = 0; for (let j = -2; j <= 2; j++) for (let i = -4; i <= 4; i++) { const yy = y + j; if (yy < 0 || yy >= H) continue; m += pop[yy * W + (x + i + W) % W] * Math.exp(-(i * i + 4 * j * j) / 4) } dens[c] = Math.max(0, Math.min(1, (Math.log10(m + 1) - 3.5) / 3.2)) } }
+      const carry = c => P.thin + (P.thick - P.thin) * dens[c];
+      const ants = [], ops = [], taps = [], ca = { over, room, lines, ink, sep, get states() { return states }, W, H, ent, own, ch, side, lev, wF, wP, wS, wR, met, first, dens, age, get hab() { return hab }, hot, name, mine, tint, tintT, watched, track, ants, ops, taps, flips: [], H0, list, nb, bd, P, follow: 1, labels: true, gen: 0, stats: { flips: 0, moves: 0, crushed: 0, turns: 0, rule: 0, ant: 0, tap: 0, gens: 0, mirror: 0, face: 0 }, rate: 1, due: 0 };
       const big = (e, a) => e === SOV ? 3 : a;
       function layout(first) { // whose each cell is; again in 1991, when the Soviet republics become states
         const was = ent.slice(); for (const L of list) L.length = 0; const old0 = lines.slice(); for (let k = 0; k < lines.length; k++) lines[k] = [];
@@ -125,8 +131,10 @@ const LETTERS = (() => {
       /* ---- the rules ---- */
       const shown = j => watched[j] && lev[j] > hab[j] ? hab[j] : lev[j]; // SELF-CENSORSHIP: a watched cell that stands higher than is usual there shows its neighbours what is usual
       const bond = l => P.conform + (P.tolerate - P.conform) * l / 5; // PLURALISM: how closely a cell follows a neighbour. With no link it conforms, with all five it tolerates difference
+      const ripe = c => 1 + P.wait * (1 - dens[c]) + P.wait * .5 * Math.min(1, age[c] / P.age); // PEOPLE: how long a cell has to stand next to a change before it is open to it: longer where few live and where nothing has changed for long
+      function meet() { for (const k of live) for (const c of list[k]) { let got = 0; for (let q = 0; q < 4; q++) { const j = nb[c * 4 + q]; if (j >= 0 && hot[j] && over[j] < 0 && (shown(j) - lev[c]) * dirn[j] >= (deep[j] ? 1 : P.gapTo)) got += vert[q] * (deep[j] ? P.speak : 1) } met[c] = got ? met[c] + got : met[c] * .6 } }
       const reads = (c, q) => { const j = nb[c * 4 + q]; if (j < 0) return 0; const w = bd[c * 4 + q] ? P.border : 1; if (over[j] >= 0) return (states[over[j]].pos * 5 - lev[c]) * bond(lev[c]) * P.state * w;
-        const u = shown(j) - lev[c]; return (u * bond(lev[c]) + (hot[j] && u * dirn[j] >= (deep[j] ? 1 : P.gapTo) ? dirn[j] * (deep[j] ? P.push : P.fresh) : 0)) * w }; // CONTINUUM: a neighbour draws the cell towards its own level, and more when it has just changed to there
+        const u = shown(j) - lev[c]; return (u * bond(lev[c]) + (met[c] >= ripe(c) && hot[j] && u * dirn[j] >= (deep[j] ? 1 : P.gapTo) ? dirn[j] * (deep[j] ? P.push * Math.max(P.mine, carry(c)) : P.fresh * carry(c)) * (q % 2 ? 1 : .6) : 0)) * w }; // CONTINUUM: a neighbour draws the cell towards its own level, and more when it has just changed to there
       const wavePush = c => wF[c] ? P.wave * (E.pos(A[wP[c]]) * 5 - lev[c]) / 2.5 * Math.min(1, wS[c] / 20) : 0; // FACILITATION: the wave draws the cell towards the power's own politics, less the farther it has come
       const usual = c => P.norm * (hab[c] - lev[c]); // NORMALISATION
       const fear = c => { const T = Math.min(1, S.threat); if (T < .02) return 0; let lo = 9, hi = -9; for (let q = 0; q < 4; q++) { const j = nb[c * 4 + q]; if (j < 0) continue; const v = shown(j); if (v < lo) lo = v; if (v > hi) hi = v } return hi > lo ? -P.fear * T * (hi - lo) / 5 : 0 }; // THREAT
@@ -134,28 +142,30 @@ const LETTERS = (() => {
       const heard = c => pull(c) * (P.mute + (1 - P.mute) * lev[c] / 5); // CENSORSHIP: the fewer links a cell holds, the less the words on it count
       const score = c => reads(c, 0) + reads(c, 1) + reads(c, 2) + reads(c, 3) + heard(c) + H0[ent[c]] + gapOf[ent[c]] - (watched[c] ? P.watch : 0) + usual(c) + wavePush(c) + fear(c);
       ca.score = score; ca.pull = pull; ca.holdOf = holdOf; ca.shown = shown;
-      function change(c, to, id, d) { const from = lev[c]; if (to === from) return; deep[c] = d || 0; dirn[c] = to > from ? 1 : -1; lev[c] = to; hot[c] = P.hot + 1; rest[c] = P.rest; mine[c] = id; age[c] = 0; ca.stats.moves++;
+      function change(c, to, id, d) { const from = lev[c]; if (to === from) return; if (id && mine[c] !== id) first[c] = 9; deep[c] = d || 0; dirn[c] = to > from ? 1 : -1; lev[c] = to; hot[c] = P.hot + 1 + (id ? P.long : 0); rest[c] = P.rest; mine[c] = id; age[c] = 0; ca.stats.moves++;
         for (let q = 0; q < 4; q++) { const j = nb[c * 4 + q]; if (j >= 0) age[j] >>= 1 } // LONGEVITY: a change makes its neighbours younger, so that what has stood long can go quickly once it starts
         const s = to > 2 ? 1 : 0, f = s !== side[c]; if (f) { side[c] = s; ca.stats.flips++ } if (id) { tint[c] = 7; tintT[c] = 50; const t = taps[id - 1], a = own[c], d = (to - from) / 5 / Math.max(1, letters[a]); if (f) { t.n++; t.by[ent[c]] = (t.by[ent[c]] || 0) + 1 } t.last = ca.gen; for (let l = 0; l < 4; l++) A[a].L[l] = X(A[a].L[l] + d) } } // what a tap sets off moves the engine's position of the state
       const ready = [], next = [], fresh = [];
       function waves() { // FACILITATION: each power's letters are the source of a wave that passes from cell to cell and loses strength on the way (a cell passes a wave on once, then not again for a while: Greenberg and Hastings 1978)
-        next.length = 0; for (const k of live) for (const c of list[k]) { if (wF[c]) continue; if (wR[c]) { wR[c]--; continue } let p = -1, m = 0; for (let q = 0; q < 4; q++) { const j = nb[c * 4 + q]; if (j < 0 || wF[j] !== P.deep) continue; const v = wS[j] - (track[c] && wP[j] === 4 ? 0 : 1) - (bd[c * 4 + q] && !(track[c] && wP[j] === 4) ? P.toll : 0); if (v > m) { m = v; p = wP[j] } } if (p >= 0) next.push([c, p, m]) } // ASSIMILATION: on Belt and Road track the Chinese wave loses nothing
+        next.length = 0; for (const k of live) for (const c of list[k]) { if (wF[c]) continue; if (wR[c]) { wR[c]--; wC[c] = 0; continue } let p = -1, m = 0, got = 0; for (let q = 0; q < 4; q++) { const j = nb[c * 4 + q]; if (j < 0 || !wF[j]) continue; const road = track[c] && wP[j] === 4, v = wS[j] - (road ? 0 : 1) - (bd[c * 4 + q] && !road ? P.toll : 0); got += vert[q]; if (v > m) { m = v; p = wP[j] } }
+          if (p < 0) { wC[c] = 0; continue } wC[c] += got; // the cell is persuaded a little in every generation that a neighbour stands in the wave, and passes it on when it has had enough: soon where many people live and the politics are alike, late or never in empty land
+          const to = E.pos(A[p]), need = track[c] && p === 4 ? 1 : 1 + P.slow * (1 - dens[c]) + P.against * Math.abs(lev[c] / 5 - to) - P.by * heard(c) * (to > .5 ? 1 : -1); if (wC[c] >= need) next.push([c, p, m]) } // ASSIMILATION: on Belt and Road track the Chinese wave loses nothing
         for (const k of live) for (const c of list[k]) if (wF[c] && !--wF[c]) wR[c] = P.still
         for (const b of states) { if (b.a >= NP || b.k !== ent[b.cell]) continue; const g = A[b.a].g; if (++b.beat >= P.beat / Math.max(.02, g) * (b.a === 1 ? 2 : 1)) { b.beat = 0; next.push([b.cell, b.a, Math.min(250, Math.round(P.reach0 + P.reach1 * g))]) } }
-        for (const [c, p, m] of next) { wF[c] = P.deep; wP[c] = p; wS[c] = m } }
-      function generation() { ca.gen++; ca.stats.gens++; ready.length = 0; fresh.length = 0; waves();
+        for (const [c, p, m] of next) { wF[c] = P.deep; wP[c] = p; wS[c] = m; wC[c] = 0 } }
+      function generation() { ca.gen++; ca.stats.gens++; ready.length = 0; fresh.length = 0; waves(); meet();
         for (const k of live) { const hues = ENT[k].hues ? ENT[k].hues.length : 1; for (const c of list[k]) {
           let m = 0, n = 0, alt = 0; for (let q = 0; q < 4; q++) { const j = nb[c * 4 + q]; if (j < 0) continue; n++; m += shown(j); if (ent[j] === k && ink[j] === (ink[c] + 1) % hues) alt = 1 } hab2[c] = n ? hab[c] + (m / n - hab[c]) / P.habit : hab[c]; if (age[c] < 250) age[c]++;
           if (turn[c]) turn[c]--; else if (alt && lev[c] === 5 && !watched[c] && hues > 1) fresh.push(c); // ALTERNATION: only where all five links hold does a cell take the next colour of the flag from a neighbour
           if (over[c] >= 0) continue; const up = hab[c] < P.dark && lev[c] >= hab[c] + P.above; if (!up) out[c] = 0; else if (++out[c] > P.grace) { let s = 0; for (let q = 0; q < 4; q++) { const j = nb[c * 4 + q]; if (j >= 0 && lev[j] >= hab[c] + P.above) s++ } if (s < P.stand) { ready.push([c, 0, 1]); continue } } // SUPPRESSION
           if (rest[c]) { rest[c]--; continue } const v = score(c), h = holdOf(c); if (v > h && lev[c] < 5) ready.push([c, lev[c] + 1, 0]); else if (v < -h && lev[c] > 0) ready.push([c, lev[c] - 1, 0]) } }
         for (const o of ready) { const c = o[0], up = o[1] > lev[c] ? 1 : -1; let id = 0, d = 0; if (!o[2]) for (let q = 0; q < 4; q++) { const j = nb[c * 4 + q]; if (j >= 0 && hot[j] && mine[j] && dirn[j] === up) { id = mine[j]; if (deep[j] > d) d = deep[j] } } o[3] = id; o[4] = d ? d - 1 : 0 } // a change set off by a neighbour's change belongs to the same tap
-        for (const [c, to, x, id, d] of ready) { change(c, to, id, d); ca.stats.rule++; if (x) { ca.stats.crushed++; rest[c] = P.quiet; out[c] = 0 } }
+        for (const [c, to, x, id, d] of ready) { change(c, to, id, id ? Math.max(0, d - Math.round(2 * (1 - dens[c]))) : d); ca.stats.rule++; if (x) { ca.stats.crushed++; rest[c] = P.quiet; out[c] = 0 } }
         for (const c of fresh) { const to = (ink[c] + 1) % ENT[ent[c]].hues.length, a = nb[c * 4 + 3], b = nb[c * 4 + 1], in1 = a >= 0 && ent[a] === ent[c] && !sep[a], in2 = b >= 0 && ent[b] === ent[c] && !sep[b]; // a word keeps at least two colours
           if (!sep[c] && (in1 || in2) && !(in1 && ink[a] !== to || in2 && ink[b] !== to)) continue; ink[c] = to; turn[c] = P.term; ca.stats.turns++ }
         const h = hab; hab = hab2; hab2 = h;
         antsMove(); if (ca.labels) { for (const b of states) travel(b); write() }
-        for (let c = 0; c < N; c++) { if (hot[c]) hot[c]--; if (tintT[c]) tintT[c]-- }
+        for (let c = 0; c < N; c++) { if (hot[c]) hot[c]--; if (first[c]) first[c]--; if (tintT[c]) tintT[c]-- }
         for (const k of live) for (const o of lines[k]) if ((ca.gen + ((o.c / W) | 0)) % P.shift === 0) slide(k, o); // a third of the lines at a time
         letters.fill(0); for (const k of live) { let n = 0, m = 0; for (const c of list[k]) { n++; m += lev[c] } const a = own[list[k][0]]; letters[a] += n; if (!n) continue; ENT[k].share = m / n / 5; const off = E.pos(A[a]) - ENT[k].share, err = Math.sign(off) * Math.max(0, Math.abs(off) - P.slack); gapOf[k] = Math.max(-6, Math.min(6, P.back * err)); if (Math.abs(off) > .55 / n) H0[k] = Math.max(-7, Math.min(7, H0[k] + P.gain * off)) } }
       const wgt = (a, p) => A[a].D[p] * (S.t < 1989.9 && p <= 2 ? S.P.coldWar * 2.5 : 1);

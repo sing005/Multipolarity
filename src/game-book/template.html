@@ -29,21 +29,19 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 ui-monosp
 .ln{display:block;height:16px;padding-left:10px}
 .c{color:#8a8894}.k{color:var(--acc);font-weight:700}.n{color:#ffa300}.w{color:var(--ink);font-weight:700}.b{color:#6a5f63}
 #bar{flex:none;height:clamp(34px,6vh,60px);display:flex;align-items:stretch;border-top:1px solid var(--line);font-weight:700}
-#tag{flex:none;max-width:34vw;background:var(--ink);color:#000;padding:0 12px;display:flex;flex-direction:column;justify-content:center;line-height:1.15}
-#lvlN{font-size:clamp(13px,1.9vh,17px)}
-#lvlT{font-size:clamp(10px,1.4vh,13px);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#tick{position:relative;flex:1;overflow:hidden;font-size:clamp(14px,2.4vh,22px)}
+#tag{display:none;flex:none;align-items:center;gap:.75em;padding-left:10px;font-size:clamp(14px,2.4vh,22px);white-space:nowrap}
+#tor{font-weight:400;color:var(--mute)}
+#tick{position:relative;flex:1;overflow:hidden;font-size:clamp(14px,2.4vh,22px);margin-left:10px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px);mask-image:linear-gradient(90deg,transparent,#000 34px)}
 #tick .it{position:absolute;left:0;top:50%;white-space:nowrap;padding-right:2em;will-change:transform}
 #tick .it::before{content:"***";color:var(--dim);margin-right:1em}
 #tick .ev{color:var(--ink)}#tick .op{color:var(--us)}#tick .dem{color:#ffe0c4}#tick .aut{color:var(--aut)}#tick .you,#tick .over{color:var(--acc)}#tick .stat{color:var(--mute)}#tick .bk{color:#ffcf8a}
 button{font:inherit;color:var(--ink);background:none;border:0;cursor:pointer}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
-#fs,#zm,#op,#pz,#st{flex:none;font-size:12px;border-left:1px solid var(--line);padding:0 14px;min-width:44px}#zm{font-size:20px}
+#fs,#zm,#zo,#op,#pz,#st{flex:none;font-size:12px;border-left:1px solid var(--line);padding:0 14px;min-width:44px}#zm,#zo{font-size:20px;touch-action:manipulation}#zm:disabled,#zo:disabled{color:var(--dim);cursor:default}
 #tog{position:absolute;left:8px;bottom:8px;z-index:3;display:flex;gap:8px}
-#tog button{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px 0 8px;font-size:12px;background:rgba(0,0,0,.78);border:1px solid var(--dim);color:var(--mute)}
-#tog i{font-style:normal;font-weight:700;padding:0 2px;background:#26262e;color:#8a8894}
-#tog [aria-pressed=true]{color:var(--ink)}#tog [aria-pressed=true] i{background:#c9c6d6;color:#000}#tog #oc[aria-pressed=true] i{background:#000;color:#4a9cff}
-.short #tog button:not(#lb) span{display:none}.short #tog button{padding:0 9px;min-width:44px;justify-content:center}
+#tog button{display:flex;align-items:center;min-height:32px;padding:0 10px;font-size:12px;background:rgba(0,0,0,.78);border:1px solid var(--dim);color:var(--mute)}
+#tog [aria-pressed=true]{color:var(--ink)}
+.short #tog button{padding:0 9px;min-width:44px;justify-content:center}
 @media (pointer:coarse){#tog button{min-height:44px}}
 @media (max-width:600px){#rule{font-size:12px;padding:6px 8px 4px}#rule b{font-size:15px}}
 #rule{position:absolute;left:8px;top:8px;z-index:2;width:min(430px,calc(100% - 16px));padding:8px 10px 7px;background:rgba(0,0,0,.8);border-left:2px solid var(--acc);font-size:12.5px;line-height:1.4;opacity:0;transition:opacity .5s;pointer-events:none}
@@ -51,29 +49,32 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 #rule.small #rX{display:none}@media (max-width:700px),(max-height:500px){#rN{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}#rS{display:flex;gap:0;margin:5px 0 0 -6px}#rule.on #rS{pointer-events:auto}#rS button{flex:1;min-height:30px;padding:0;color:var(--dim);font-size:12.5px}#rS button[aria-current=true]{color:#000;background:var(--acc);font-weight:700}@media (pointer:coarse){#rS button{min-height:34px}}
 @media (max-height:500px){#rule{width:300px;font-size:11px;padding:6px 8px 4px}#rule b{font-size:14px}#rS button{min-height:26px}}
 /* short, wide screens (a phone held sideways): nothing lies over the map. The year, the order and the two switches go into the bar at the bottom, and the timelines have a strip of their own */
-#tyr,#tor{display:none}.short #hud{display:none}.short #bar{height:36px}
-.short #tag{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:baseline;column-gap:7px;max-width:39vw;padding:0 10px;line-height:1.2}
-.short #tyr{display:block;grid-row:1/3;font-size:23px;letter-spacing:-.02em;line-height:1;align-self:center;margin-right:3px}.short #lvlN,.short #lvlT,.short #tor{font-size:10.5px;white-space:nowrap}.short #tor{display:block;grid-column:2/4;font-weight:400;overflow:hidden;text-overflow:ellipsis}
+.short #hud{display:none}.short #bar{height:36px}.short #tag{display:flex}
+/* full screen on a phone: the map takes the whole page; the foot lies over it and goes when nothing is touched for five seconds */
+.bare #tl{display:none}.bare #bar{position:absolute;left:0;right:0;bottom:0;z-index:4;background:rgba(0,0,0,.88);transition:opacity .4s}.bare.nap #bar{opacity:0;pointer-events:none}
+.bare.tall #bar{flex-wrap:wrap;height:auto}.bare.tall #tag,.bare.tall #tick{height:36px}.bare.tall #tick{flex:1 1 calc(100% - 190px)}.bare.tall #tog,.bare.tall #bar>button{height:44px;border-top:1px solid var(--line)}.bare.tall #tog{flex:1 0 auto}.bare.tall #tog button{flex:1}
+body.full{overflow:hidden}body.full .notes{display:none}
+#pc{position:absolute;right:10px;bottom:10px;z-index:3;padding:3px 8px;background:rgba(0,0,0,.8);font-weight:700;opacity:0;transition:opacity .4s;pointer-events:none}#pc.on{opacity:1}.bare #pc{bottom:46px}
 .short #tog{position:static;gap:0;flex:none}.short #tog button{background:none;border:0;border-left:1px solid var(--line);min-height:0;height:100%}.short #fs{padding:0 8px}
 .short #code{display:none}
 @media (max-width:900px){#op{display:none}}
-@media (max-width:600px){#fs{display:none}#tag{padding:0 8px;max-width:24vw}#pz,#st,#zm{padding:0 6px}#hud{padding:6px 10px;gap:10px}#ot{font-size:12px}}
+@media (max-width:600px){#fs{padding:0 8px}#pz,#st,#zm,#zo{padding:0 6px}#hud{padding:6px 10px;gap:10px}#ot{font-size:12px}}
 .notes{max-width:760px;margin:0 auto;padding:22px 16px 48px;color:#c2c3c7;font-size:14px;line-height:1.55}
 .notes h2{font-size:15px;color:var(--acc);margin:22px 0 6px}
 .notes p{margin:8px 0}
 .key{display:grid;grid-template-columns:9ch minmax(0,1fr);gap:8px 12px}
 .key span{font-weight:700;white-space:pre;overflow:hidden}
 .btn{border:1px solid var(--dim);padding:10px 14px;min-height:44px;margin:6px 0}
-body.kiosk .notes,body.kiosk #fs,body.kiosk #op,body.kiosk #zm,body.kiosk #pz,body.kiosk #st,body.kiosk #tog,body.kiosk #rS{display:none!important}
+body.kiosk .notes,body.kiosk #fs,body.kiosk #op,body.kiosk #zm,body.kiosk #zo,body.kiosk #pz,body.kiosk #st,body.kiosk #tog,body.kiosk #rS{display:none!important}
 </style>
 </head>
 <body>
 <div id="stage">
  <div id="hud"><span id="yr">1950</span><div id="ord"><div id="ob"></div><div id="ot"></div></div></div>
- <div id="map"><canvas id="gl" aria-label="World map written in words from The Authoritarian Century, 1950 to 2060: in the colours of each state’s flag, bright for democratic land and dark for autocratic land, a coloured background for watched land, arrows for the ants of six powers, the name of each larger state moving through its land, and water that drifts with the ocean currents"></canvas><canvas id="ov"></canvas><div id="rule" role="status"><b id="rT"></b><div id="rX"></div><div id="rF"></div><div id="rN"></div><div id="rS"></div></div><div id="tog"><button id="fl" type="button" aria-pressed="true" aria-label="Fly through the ten rules" title="Fly through the ten rules"><i>^</i><span>Fly</span></button><button id="lb" type="button" aria-pressed="true" aria-label="Labels" title="Labels"><span>Labels</span></button><button id="oc" type="button" aria-pressed="false" aria-label="Ocean" title="Ocean"><i>/X</i><span>Ocean</span></button></div></div>
+ <div id="map"><canvas id="gl" aria-label="World map written in words from The Authoritarian Century, 1950 to 2060: in the colours of each state’s flag, bright for democratic land and dark for autocratic land, a coloured background for watched land, arrows for the ants of six powers, the name of each larger state moving through its land, and water that drifts with the ocean currents"></canvas><canvas id="ov"></canvas><div id="pc" role="status"></div><div id="rule" role="status"><b id="rT"></b><div id="rX"></div><div id="rF"></div><div id="rN"></div><div id="rS"></div></div><div id="tog"><button id="fl" type="button" aria-pressed="true" aria-label="Fly through the ten rules" title="Fly through the ten rules"><span>Fly</span></button><button id="lb" type="button" aria-pressed="true" aria-label="Labels" title="Labels"><span>Labels</span></button><button id="oc" type="button" aria-pressed="false" aria-label="Ocean" title="Ocean"><span>Ocean</span></button></div></div>
  <canvas id="tl" aria-label="Timeline from 1950 to 2060 with the events from the book above and US covert operations below"></canvas>
  <div id="code" aria-hidden="true"></div>
- <div id="bar"><div id="tag"><span id="tyr"></span><span id="lvlN"></span><span id="lvlT"></span><span id="tor"></span></div><div id="tick" aria-live="off"></div><button id="pz" type="button" aria-label="Pause" title="Pause">II</button><button id="st" type="button" aria-label="One generation" title="One generation" hidden>+1</button><button id="zm" type="button" aria-label="Larger text" title="Larger text">+</button><button id="op" type="button">Open the book</button><button id="fs" type="button" hidden>Full screen</button></div>
+ <div id="bar"><div id="tag"><b id="tyr"></b><span id="tor"></span></div><div id="tick" aria-live="off"></div><button id="pz" type="button" aria-label="Pause" title="Pause">II</button><button id="st" type="button" aria-label="One generation" title="One generation" hidden>+1</button><button id="zo" type="button" aria-label="Smaller by 25 per cent" title="Smaller by 25 per cent">−</button><button id="zm" type="button" aria-label="Larger by 25 per cent" title="Larger by 25 per cent">+</button><button id="op" type="button">Open the book</button><button id="fs" type="button">Full screen</button></div>
 </div>
 <main class="notes" id="notes">
  <h2>Conceptual framework</h2>
@@ -116,7 +117,7 @@ body.kiosk .notes,body.kiosk #fs,body.kiosk #op,body.kiosk #zm,body.kiosk #pz,bo
  <p>The upper timeline holds the events of the book. A tap on a mark before its year arrives switches the event off or gives it another outcome: China does not reform in 1978, or the Soviet Union survives. The lower timeline holds US covert operations, which can be switched off in the same way.</p>
  <p>In 2060 the history begins again from 1950 with one thing changed, and the endings can be compared.</p>
  <p>II stops the year. The button +1 then moves the map one step at a time, so that a change can be followed from letter to letter. On a keyboard these are the space bar and the full stop. On a wide screen the first panel under the map follows one letter and shows how its neighbours, its word and its state act on it.</p>
- <p>The + button enlarges the text, and the map can then be dragged. “Labels” changes how states are marked: names, two letters in the colours of the flag, two white letters, or nothing. “Ocean” turns the water off and on.</p>
+ <p>The map is centred on Aotearoa New Zealand, and its edges meet in the Atlantic. The buttons − and + change its size by 25 per cent at a time, and an enlarged map can be dragged. “Full screen” gives the whole page to the map. On a phone the line at the foot then goes after five seconds and comes back at a touch. “Labels” changes how states are marked: names, two letters in the colours of the flag, two white letters, or nothing. “Ocean” turns the water off and on.</p>
  <p><button class="btn" id="copy" type="button">Copy this moment as text</button> <span id="copied" role="status"></span></p>
  <p>The copy is the whole map in plain characters, for printing or keeping. Autocratic letters are capitals in it.</p>
  <h2>Reading the book through the map</h2>
@@ -162,7 +163,7 @@ const CF = [
 ];
 const LAND = LETTERS.land(GRID, LIGHTS, OCEAN.lakes), TEXT = LETTERS.texts(GRID, BOOKWORDS), ENT = TEXT.ENT, SOV = ENT.length - 1, PLAIN = BOOKWORDS.st; let recent = [], book = null;
 for (const e of ENT) if (FLAGS[e.id]) { const w = FLAGS[e.id].split(' ').map(q => Math.sqrt(+q.split(':')[1])), sum = w.reduce((x, y) => x + y); e.hues = w.map(v => v / sum) } // how much of its text each colour of a flag gets
-let level = 0, sim, ca, told = [], mine = [], board = [], popups = [], over = 0, lastFlip = 0, lastDec = 195, look = -1, lookAge = 9, paused = false;
+let level = 0, sim, ca, told = [], mine = [], board = [], popups = [], over = 0, lastFlip = 0, lastDec = 390, look = -1, lookAge = 9, paused = false;
 /* the two switches on the map: the labels of the states, and a blue ocean. They are remembered in this browser; #ocean and #nolabels in the address set them too */
 let labelStyle = /nolabels/.test(location.hash) ? 0 : +(/labels=(\d)/.exec(location.hash) || [0, 1])[1], labelsOn = labelStyle > 0, // 0 off, 1 names, 2 two letters in the colours of the flag, 3 two letters in white
   ocean = !/noocean/.test(location.hash); try { const v = JSON.parse(localStorage.getItem('ogden-map-2')); if (v && location.hash.length < 2) { labelStyle = v.style ?? 1; labelsOn = labelStyle > 0; ocean = v.ocean !== false } } catch (e) { }
@@ -173,11 +174,11 @@ const cfOf = () => CF[level % CF.length];
 function startLevel() {
   const cf = cfOf(), states = Object.assign({}, cf[0]), years = Object.assign({}, cf[2] || {});
   sim = E.makeSim(REC2, { seed: 1 + level, states, years, par: { dt: 1 / 16 }, ca: LETTERS.make(GRID, LAND, TEXT, BOOKWORDS.letter, { set: RM ? { shift: Infinity, pace: 0 } : {} }) });
-  ca = sim.S.ca; if (fly.on && fly.r) ca.apply(fly.r); mine = []; told = []; popups = []; over = 0; lastFlip = 0; lastDec = 195; flipBuf = { dem: [], aut: [] }; flipWin = 650; pending.length = 0; litAt = -1; seenOps = 0; recent = []; look = -1;
+  ca = sim.S.ca; if (fly.on && fly.r) ca.apply(fly.r); mine = []; told = []; popups = []; over = 0; lastFlip = 0; lastDec = 390; flipBuf = { dem: [], aut: [] }; flipWin = 650; pending.length = 0; litAt = -1; seenOps = 0; recent = []; look = -1;
   say(level % CF.length === 0 ? 'Level ' + (level + 1) + ': history as it happened, from 1950. Tap a word to change it' : 'Level ' + (level + 1) + '. This time: ' + cf[1], 'you');
-  showLevel(); switches();
+  switches();
 }
-function showLevel() { const cf = cfOf(); $('lvlN').textContent = `Level ${level + 1}`; $('lvlT').textContent = (level % CF.length === 0 ? 'As it happened' : cf[1]) + (mine.length ? ' + changes' : '') }
+const levelName = () => level % CF.length === 0 ? (mine.length ? 'history with changes' : 'as it happened') : cfOf()[1] + (mine.length ? ', with changes' : '');
 
 /* ---------- news ticker (as version 2) ---------- */
 const tick = $('tick'), items = [], pending = [];
@@ -205,7 +206,7 @@ function flushFlips() { const parts = [[`${flipWin * 3}\u2013${String(flipWin * 
 function countDem() { const S = sim.S; let nd = 0, n = 0; for (let a = 6; a < S.A.length; a++) if (S.A[a].active) { n++; if (E.pos(S.A[a]) >= .5) nd++ } return [nd, n] }
 function statsLine() { const S = sim.S, wv = [0, 0, 0, 0]; let nw = 0, tk = 0; for (let i = 0; i < ca.watched.length; i++) if (ca.own[i] >= 6) { nw++; wv[ca.watched[i]]++; tk += ca.track[i] }
   const pc = v => Math.round(v / nw * 100), [nd, n] = countDem();
-  return `${Math.floor(S.t)}: order ${Math.round(S.O * 100)}%, ${nd} of ${n} states democratic, ${pc(wv[1] + wv[2] + wv[3])}% of land watched (China ${pc(wv[1])}, US ${pc(wv[2])}, spread ${pc(wv[3])}), Belt and Road track ${pc(tk)}%, threat ${S.threat > .4 ? 'high' : S.threat > .15 ? 'raised' : 'low'}` }
+  return `Level ${level + 1}, ${levelName()}. ${Math.floor(S.t)}: order ${Math.round(S.O * 100)}%, ${nd} of ${n} states democratic, ${pc(wv[1] + wv[2] + wv[3])}% of land watched (China ${pc(wv[1])}, US ${pc(wv[2])}, spread ${pc(wv[3])}), Belt and Road track ${pc(tk)}%, threat ${S.threat > .4 ? 'high' : S.threat > .15 ? 'raised' : 'low'}` }
 const NAMEOF = id => { const k = GRID.countries.findIndex(cn => cn[0] === id); return k < 0 ? id : GRID.countries[k][1] };
 
 /* ---------- stepping: the history runs in sixteenths of a year, the letters in generations ---------- */
@@ -222,13 +223,13 @@ function advance(dt) {
     while (lastFlip < ca.flips.length) { const [, a, dir] = ca.flips[lastFlip++], nm = NAMEOF(S.A[a].id); flipBuf[dir > 0 ? 'dem' : 'aut'].push(nm); const e = ENT.find(q => q.id === S.A[a].id); if (e) { recent = [e, ...recent.filter(q => q !== e)].slice(0, 12) } }
     while (popups.length > 5) popups.shift();
     if (Math.floor(S.t / 3) !== flipWin) { flushFlips(); flipWin = Math.floor(S.t / 3) }
-    if (Math.floor(S.t / 10) !== lastDec) { lastDec = Math.floor(S.t / 10); say(statsLine(), 'stat') }
+    if (Math.floor(S.t / 5) !== lastDec) { lastDec = Math.floor(S.t / 5); say(statsLine(), 'stat') }
   }
   tellTaps(); if (S.t >= 2060 - 1e-9 && !over) finishLevel();
 }
 function finishLevel() {
   over = performance.now(); const S = sim.S, [nd, n] = countDem(), cr = crossT, cf = cfOf();
-  board.unshift(`level ${level + 1}, ${level % CF.length === 0 && !mine.length ? 'as it happened' : cf[1] + (mine.length ? ' + changes' : '')}: order ${Math.round(S.O * 100)}%, ${nd}/${n} states democratic, ${cr ? 'passed to the autocracies in ' + cr : 'held by the democracies'}`);
+  board.unshift(`level ${level + 1}, ${levelName()}: order ${Math.round(S.O * 100)}%, ${nd}/${n} states democratic, ${cr ? 'passed to the autocracies in ' + cr : 'held by the democracies'}`);
   say(`2060: game over. The order stands at ${Math.round(S.O * 100)} per cent and ${nd} of ${n} states are democratic. ` + (cr ? `Most output passed to the autocracies in ${cr}` : 'Most output stays with the democracies'), 'over');
   say('Scores: ' + board.slice(0, 6).join(' | '), 'over');
 }
@@ -320,7 +321,7 @@ const L5 = { G: ['.###', '#...', '#.##', '#..#', '.###'], A: ['.##.', '#..#', '#
 function banner(s) { const sc = cols >= 150 ? 2 : 1; let w = 0; for (const q of s) w += (L5[q][0].length + 1) * sc; const x0 = Math.round(scroll / cw + cols / 2 - w / 2), y0 = Math.round((vy + ov.height / 2) / ch) - pad - 3; for (let y = -1; y < 6; y++) for (let x = -2; x < w + 1; x++) put(x0 + x, y0 + y, 32, [0, 0, 0]); let x = x0; for (const q of s) { L5[q].forEach((r, y) => { for (let k = 0; k < r.length; k++) if (r[k] === '#') for (let e = 0; e < sc; e++) put(x + k * sc + e, y0 + y, 35, [255, 236, 39]) }); x += (L5[q][0].length + 1) * sc } }
 
 /* ---------- drawing the characters: WebGL, or plain canvas text where it is missing ---------- */
-const glCv = $('gl'), ov = $('ov'), oc = ov.getContext('2d'); let gl = null, prog, uni = {}, tex = {}, c2 = null, cols = 256, scroll = 0, vy = 0, vmax = 0, zoom = false, pan = false, dpr = 1;
+const glCv = $('gl'), ov = $('ov'), oc = ov.getContext('2d'); let gl = null, prog, uni = {}, tex = {}, c2 = null, cols = 256, scroll = 0, vy = 0, vmax = 0, zp = 1, pan = false, dpr = 1;
 function initGL() { gl = glCv.getContext('webgl', { alpha: false, antialias: false }); if (!gl) { c2 = glCv.getContext('2d'); return }
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o };
   prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
@@ -341,11 +342,22 @@ function paint() {
     gl.uniform2f(uni.uC, cw, ch); gl.uniform2f(uni.uB, atW, atW * 2); gl.uniform2f(uni.uN, MW, rows); gl.uniform1f(uni.uH, glCv.height); gl.uniform1f(uni.uS, ((sp % (MW * cw)) + MW * cw) % (MW * cw)); gl.uniform1f(uni.uP, pad); gl.uniform1f(uni.uV, Math.round(vy)); gl.drawArrays(gl.TRIANGLES, 0, 3) }
   else { c2.fillStyle = '#000'; c2.fillRect(0, 0, glCv.width, glCv.height); c2.font = `700 ${cw / .6}px ${FONT}`; c2.textBaseline = 'middle'; const c0 = Math.floor(sp / cw); for (let y = 0; y < rows; y++) for (let k = 0; k <= cols; k++) { const i = y * MW + (((c0 + k) % MW) + MW) % MW; const lit = T[i * 4] === 3, sea = T[i * 4] === 2, w1 = !sea && !lit && D[i * 4] & 1, cut = T[i * 4] === 1, q = [D[i * 4], D[i * 4 + 1], D[i * 4 + 2]]; if (w1 || cut || sea || lit) { c2.fillStyle = css(sea || lit ? [T[i * 4 + 1], T[i * 4 + 2], T[i * 4 + 3]] : cut ? q : q.map(v => v * .2)); c2.fillRect((c0 + k) * cw - sp, y * ch - Math.round(vy), cw, ch) } if (G[i] === 32) continue; c2.fillStyle = cut ? '#000' : css(w1 ? q.map(v => v + (255 - v) * .25) : q); c2.fillText(LETTER(G[i]), (c0 + k) * cw - sp, (y + .5) * ch - Math.round(vy)) } }
 }
+/* A screen wider than the world shows its edges twice. Land that is already on the map is covered with water there, taken from the nearest open sea in the same row. */
+let rimKey = '', rimList = [], rimAt = null, rimT = -1; const rimCv = document.createElement('canvas');
+function rim() {
+  if (pan || fly.on || glCv.width <= MW * cw) { rimAt = null; return }
+  const c0 = Math.floor(scroll / cw), c1 = Math.floor((scroll + glCv.width - 1) / cw), a = clamp(165, c0, Math.max(c0, c1 + 1 - MW)), b = a + MW, key = [a, c0, c1, rows, pad].join(), at = (x, y) => y * MW + ((x % MW) + MW) % MW; rimAt = a; // the edges meet in the Atlantic, at 25 degrees west
+rimAt = 1;
+  if (key !== rimKey) { rimKey = key; rimList = []; for (let ry = 0; ry < rows; ry++) { const y = ry - pad; if (y < 0 || y >= MH) continue; const xs = []; for (let x = c0; x <= c1; x++) if ((x < a || x >= b) && landCh[at(x, y)]) xs.push(x); if (!xs.length) continue;
+    let k = 0; for (let d = 1; d < MW && !k; d++) for (const s of [d, -d]) if (xs.every(x => !landCh[at(x + s, y)])) { k = s; break } for (const x of xs) rimList.push([x, ry, at(x + k, y)]) } rimT = -1 }
+  const now = performance.now(), w = glCv.width, h = glCv.height; if (rimT < 0 || now - rimT > 120 || rimCv.width !== w) { rimT = now; if (rimCv.width !== w || rimCv.height !== h) { rimCv.width = w; rimCv.height = h } const rc = rimCv.getContext('2d'); rc.clearRect(0, 0, w, h); rc.fillStyle = '#000'; for (const [x, ry] of rimList) rc.fillRect(x * cw - Math.round(scroll), ry * ch - Math.round(vy), cw, ch);
+    if (ocean) { rc.font = `700 ${cw / .6}px ${FONT}`; rc.textBaseline = 'middle'; rc.textAlign = 'center'; const st = RM ? 0 : now / 1000; for (const [x, ry, c] of rimList) { if (landCh[c]) continue; const q = water.look(c, st), z = !gl || q.g < 222 ? 0 : SEA.GLYPHS[q.g - 222][1]; if (q.g === 32) continue; rc.fillStyle = css(q.c); rc.fillText(LETTER(q.g), (x + .5) * cw - Math.round(scroll), (ry + .5 + z) * ch - Math.round(vy)) } } }
+  oc.drawImage(rimCv, 0, 0) }
 /* labels of covert operations and of the player's changes, in type large enough to read */
 function labels(dt) {
-  const w = ov.width, fs = Math.round(clamp(ch * .95, 10.5 * dpr, 20 * dpr)); oc.clearRect(0, 0, w, ov.height); oc.font = `700 ${fs}px ${FONT}`; oc.textBaseline = 'middle'; oc.textAlign = 'center'; const wrap = MW * cw, taken = [];
-  const draw = (s, mx, my, c, a) => { const tw = oc.measureText(s).width; let x = (((mx * cw - scroll) % wrap) + wrap) % wrap; for (const X of [x, x - wrap, x + wrap]) { if (X < -tw / 2 || X > w + tw / 2) continue; const xx = clamp(X, tw / 2 + 4, Math.max(tw / 2 + 4, w - tw / 2 - 4)); const yy = my * cw + pad * ch - vy; if (vmax && (yy < 0 || yy > ov.height)) return; let y = clamp(yy, fs, ov.height - fs); if (Math.abs(xx - X) > tw * .6) continue; let tries = 0; while (tries++ < 5 && taken.some(b => Math.abs(b[0] - xx) < (b[2] + tw) / 2 + fs * .5 && Math.abs(b[1] - y) < fs * 1.2)) y += fs * 1.25; if (tries > 5) break; taken.push([xx, y, tw]); oc.globalAlpha = a; oc.fillStyle = 'rgba(0,0,0,.78)'; oc.fillRect(Math.round(xx - tw / 2 - fs * .2), Math.round(y - fs * .6), Math.round(tw + fs * .4), Math.round(fs * 1.15)); oc.fillStyle = c; oc.fillText(s, Math.round(xx), Math.round(y)); break } oc.globalAlpha = 1 };
-  if (over) popups = [];
+  const w = ov.width, fs = Math.round(clamp(ch * .95, 10.5 * dpr, 20 * dpr)); oc.clearRect(0, 0, w, ov.height); oc.font = `700 ${fs}px ${FONT}`; oc.textBaseline = 'middle'; oc.textAlign = 'center'; const wrap = MW * cw, taken = [], type = oc.font;
+  const draw = (s, mx, my, c, a) => { const tw = oc.measureText(s).width; let x = (((mx * cw - scroll) % wrap) + wrap) % wrap; for (const X of [x, x - wrap, x + wrap]) { if (rimAt !== null && ((X + scroll) / cw < rimAt || (X + scroll) / cw >= rimAt + MW)) continue; if (X < -tw / 2 || X > w + tw / 2) continue; const xx = clamp(X, tw / 2 + 4, Math.max(tw / 2 + 4, w - tw / 2 - 4)); const yy = my * cw + pad * ch - vy; if (vmax && (yy < 0 || yy > ov.height)) return; let y = clamp(yy, fs, ov.height - fs); if (Math.abs(xx - X) > tw * .6) continue; let tries = 0; while (tries++ < 5 && taken.some(b => Math.abs(b[0] - xx) < (b[2] + tw) / 2 + fs * .5 && Math.abs(b[1] - y) < fs * 1.2)) y += fs * 1.25; if (tries > 5) break; taken.push([xx, y, tw]); oc.globalAlpha = a; oc.fillStyle = 'rgba(0,0,0,.78)'; oc.fillRect(Math.round(xx - tw / 2 - fs * .2), Math.round(y - fs * .6), Math.round(tw + fs * .4), Math.round(fs * 1.15)); oc.fillStyle = c; oc.fillText(s, Math.round(xx), Math.round(y)); break } oc.globalAlpha = 1 };
+  rim(); oc.font = type; if (over) popups = [];
   if (!labelsOn) { popups = []; return }
   popups = popups.filter(q => (q.age += dt) < (q.op ? 4 : 2.6)); for (const q of [...popups].reverse()) draw(q.text, q.x, q.y - 4 - q.age * 1.6 - (q.op ? 3 : q.you ? 12 : 0), q.op ? '#ffec27' : q.dir > 0 ? '#fff1e8' : '#ff77a8', clamp((q.op ? 4 : 2.6) - q.age, 0, 1));
 }
@@ -356,10 +368,10 @@ let hudKey = ''; function hud() {
   $('yr').textContent = y; const k = Math.round(S.O * chars), mid = chars >> 1; const ob = $('ob'); ob.textContent = '['; const add = (t, s) => { const e = document.createElement(t); e.textContent = s; ob.append(e) };
   const seg = (a, b) => { if (b <= a) return; const d = clamp(k, a, b); if (d > a) ob.append('@'.repeat(d - a)); if (b > d) add('u', 'X'.repeat(b - d)) }; seg(0, mid); add('i', '|'); seg(mid, chars); ob.append(']');
   const room = short ? 40 : ($('ord').clientWidth) / (hudCh * (innerWidth <= 600 ? 12 : 13) / 14) - 1, side = S.side > 0 ? 'democratic' : 'autocratic', T = Math.floor(S.T);
-  $('ot').textContent = [`Order ${o}%, ${side} for ${T} year${T === 1 ? '' : 's'}. ${nd} of ${n} states democratic`, `Order ${o}%. ${nd} of ${n} states democratic`, `Order ${o}%. ${nd}/${n} democratic`].find(t => t.length <= room) || `Order ${o}%`; $('tyr').textContent = y; $('tor').textContent = `Order ${o}%, ${nd}/${n} democratic` }
+  $('ot').textContent = [`Order ${o}%, ${side} for ${T} year${T === 1 ? '' : 's'}. ${nd} of ${n} states democratic`, `Order ${o}%. ${nd} of ${n} states democratic`, `Order ${o}%. ${nd}/${n} democratic`].find(t => t.length <= room) || `Order ${o}%`; $('tyr').textContent = y; $('tor').textContent = `Order ${o}%` }
 let hudCh = 8.4;
 const tl = $('tl'), tc = tl.getContext('2d'); let tlW = 0, tlH = 54; const tlx = y => 14 + (y - 1950) / 110 * (tlW - 28);
-function timeline() {
+function timeline() { if (!tlH) return;
   const S = sim.S, h = tlH, y1 = h * .34, y2 = h * .74, fs = Math.min(15, h * .3); tc.setTransform(dpr, 0, 0, dpr, 0, 0); tc.clearRect(0, 0, tlW, h); tc.font = `700 ${fs}px ${FONT}`; tc.textAlign = 'center'; tc.textBaseline = 'middle';
   const step = fs * .6, xn = tlx(S.t), mk = [[], []], cap = 'US covert operations', cx0 = tlx(1991) + 4, cx1 = cx0 + cap.length * 6.8 + 8, capOn = h > 48 && cx1 < tlW; for (const k of E.DECK) mk[k.op ? 1 : 0].push(tlx(sim.yr(k.id)));
   for (let x = 14; x <= tlW - 14; x += step) { if (!mk[0].some(m => Math.abs(m - x) < step * .8)) { tc.fillStyle = x < xn ? '#ffec27' : '#45434f'; tc.fillText(x < xn ? '=' : '-', x, y1) } if (!mk[1].some(m => Math.abs(m - x) < step * .8) && !(capOn && x > cx0 - step && x < cx1)) { tc.fillStyle = '#34323d'; tc.fillText('-', x, y2) } }
@@ -373,7 +385,7 @@ tl.addEventListener('click', ev => { if (over) return; const r = tl.getBoundingC
   for (const k of E.DECK) { if (!!k.op !== opRow) continue; const yr = sim.yr(k.id); if (yr <= S.t + .2 || sim.fired.has(k.id)) continue; const d = Math.abs(tlx(yr) - x); if (d < bd) { bd = d; best = k } }
   if (!best) return; const cyc = best.ev ? (best.alt ? ['off', 'on', 'flip'] : ['off', 'on']) : (best.alt ? ['on', 'off', 'flip'] : ['on', 'off']), m = cyc[(cyc.indexOf(sim.mode(best.id)) + 1) % cyc.length]; sim.states[best.id] = m;
   mine = mine.filter(q => !q.startsWith(best.label)); if (m !== (best.ev ? 'off' : 'on')) mine.push(best.label + (m === 'off' ? ' (off)' : m === 'flip' ? ' (instead: ' + best.alt + ')' : ''));
-  say('Changed: ' + best.label + ' - ' + (m === 'off' ? 'off' : m === 'flip' ? 'instead, ' + best.alt : best.ev ? 'on' : 'as it happened'), 'you'); showLevel() });
+  say('Changed: ' + best.label + ' - ' + (m === 'off' ? 'off' : m === 'flip' ? 'instead, ' + best.alt : best.ev ? 'on' : 'as it happened'), 'you');  });
 
 /* ---------- the panels: an index of the words, or, with the book open, the lines in which it mentions the state ---------- */
 let panes = [], codeOn = false; const HOLD = 11, POWERS = ['CHN', 'USA', 'RUS', 'IND', 'JPN', 'GBR', 'DEU', 'FRA'].map(id => ENT.findIndex(e => e.id === id)), RANK = ENT.filter(e => e.on && e.n > 1 && !POWERS.includes(ENT.indexOf(e))).sort((a, b) => b.n - a.n);
@@ -419,26 +431,26 @@ function quoteFor(label, pg) { // with the book open: the sentence on the event'
 { const B = BOOKWORDS.st, no = Object.values(B).filter(q => !q.n).length, f = n => n.toLocaleString('en-NZ'); $('nCHN').textContent = f(B.CHN.n); $('nUSA').textContent = f(B.USA.n); $('nS').textContent = f(BOOKWORDS.sentences); $('nNo').textContent = f(no) }
 
 /* ---------- input ---------- */
-let drag = null, idle = 9;
+let drag = null;
 glCv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, s: scroll, v: vy, moved: false }; if (pan || fly.on) glCv.setPointerCapture(e.pointerId) });
-glCv.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 8 || (vmax && Math.abs(e.clientY - drag.y) > 8)) { if (!drag.moved && fly.on) { zoomC = Math.max(2, Math.round(cw)); zoom = true; const k = zoomC / cw; flight(false, true); $('zm').textContent = '\u2013'; drag.s = scroll; drag.v = vy; drag.x = e.clientX; drag.y = e.clientY } drag.moved = true } if (pan && drag.moved) { scroll = drag.s - dx * dpr; vy = clamp(drag.v - (e.clientY - drag.y) * dpr, 0, vmax); idle = 0 } });
+glCv.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 8 || (vmax && Math.abs(e.clientY - drag.y) > 8)) { if (!drag.moved && fly.on) { focus = centre(); zp = cw / baseC; flight(false, true); drag.s = scroll; drag.v = vy; drag.x = e.clientX; drag.y = e.clientY } drag.moved = true } if (pan && drag.moved) { scroll = drag.s - dx * dpr; vy = clamp(drag.v - (e.clientY - drag.y) * dpr, 0, vmax); focus = centre() } });
 glCv.addEventListener('pointercancel', () => { drag = null });
 glCv.addEventListener('pointerup', e => { const d = drag; drag = null; if (!d || d.moved || Math.abs(e.clientY - d.y) > 8 || over) return; const r = glCv.getBoundingClientRect(), S = sim.S;
-  const x = ((Math.floor(((e.clientX - r.left) * dpr + Math.round(scroll)) / cw) % MW) + MW) % MW, y = Math.floor(((e.clientY - r.top) * dpr + Math.round(vy)) / ch) - pad; let c = -1, bd = 9;
+  const x0 = Math.floor(((e.clientX - r.left) * dpr + Math.round(scroll)) / cw), x = ((x0 % MW) + MW) % MW, rimmed = rimAt !== null && (x0 < rimAt || x0 >= rimAt + MW), y = Math.floor(((e.clientY - r.top) * dpr + Math.round(vy)) / ch) - pad; let c = -1, bd = 9;
   for (let j = -1; j <= 1; j++) for (let i = -2; i <= 2; i++) { const yy = y + j, q = yy * MW + (x + i + MW) % MW, d = i * i + j * j * 4; if (yy < 0 || yy >= MH || ca.ent[q] < 0 || ca.ch[q] <= 32 || d >= bd) continue; bd = d; c = q } // the letter under the finger, or the nearest one
-  if (c < 0) { say('Sea. Tap a word to change it', 'you'); return }
+  if (c < 0 || rimmed) { say('Sea. Tap a word to change it', 'you'); return }
   if (fly.on) fly.stay = Math.max(fly.stay, 9); // a tap holds the flight here for a while
   const [list, to] = ca.patch(c);
   const w = ca.wordAt(c).map(letterOf).join(''), t = ca.tap(list, to, c); t.word = w; t.name = ENT[ca.ent[c]].name; told.push(t); const n0 = ca.nb.subarray(c * 4, c * 4 + 4).find(j => j >= 0 && ca.ch[j] > 32 && !list.includes(j)); look = n0 === undefined ? c : n0; lookAge = 0; lookGen = -1;
   popups.push({ text: `${t.name}: ${w}, ${kind(to)}`, x: c % MW, y: ((c / MW) | 0) * 2, dir: to ? 1 : -1, age: 0, you: 1 }); while (popups.length > 5) popups.shift();
-  if (!mine.includes('words changed on the map')) { mine.push('words changed on the map'); showLevel() } });
+  if (!mine.includes('words changed on the map')) { mine.push('words changed on the map') } });
 function tellTaps() { told = told.filter(t => { if (ca.gen - t.last < 12 && ca.gen - t.from < 60) return true; const L = Object.entries(t.by).sort((p, q) => q[1] - p[1]).map(p => ENT[+p[0]].name), more = L.length - 4, sh = ENT[t.ent].share; // what came of it
   say(`"${t.word}" in ${t.name} turned ${kind(t.to)}. ` + (t.n > t.seed ? `${t.n - t.seed} more changes followed` + (L.length > 1 ? `, in ${L.slice(0, 4).join(', ')}${more > 0 ? ` and ${more} more` : ''}` : '') : 'Nothing followed') + (sh === undefined ? '' : `. ${t.name} is now ${Math.round(sh * 100)}% democratic`), 'you'); pending.unshift(pending.pop()); return false }) }
 /* pausing, and stepping one generation at a time */
 const setPause = v => { paused = v; $('pz').textContent = v ? '\u25b6' : 'II'; $('pz').ariaLabel = $('pz').title = v ? 'Go on' : 'Pause'; $('st').hidden = !v; lookGen = -1 }, stepOne = () => { ca.generation(); tellTaps(); lookGen = -1 };
 $('pz').addEventListener('click', () => setPause(!paused)); $('st').addEventListener('click', stepOne);
 addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; if (e.key === ' ' && !(e.target.closest && e.target.closest('button'))) { e.preventDefault(); setPause(!paused) } else if ((e.key === '.' || e.key === 'ArrowRight') && paused) { e.preventDefault(); stepOne() } });
-function asText() { const [nd, n] = countDem(), S = sim.S, keep = [G, D, T, rows, pad]; rows = MH; pad = 0; G = new Uint8Array(NCH); D = new Uint8Array(NCH * 4); T = new Uint8Array(NCH * 4); caps = true; compose(performance.now() / 1000); caps = false; const full = G; [G, D, T, rows, pad] = keep; const L = [`Authoritarian Century, ${Math.floor(S.t)}. Order ${Math.round(S.O * 100)}%. ${nd} of ${n} states democratic. Level ${level + 1}: ${$('lvlT').textContent}`]; for (let y = 0; y < MH; y++) { let s = ''; for (let x = 0; x < MW; x++) s += LETTER(full[y * MW + x]); L.push(s.trimEnd()) } return L.join('\n') }
+function asText() { const [nd, n] = countDem(), S = sim.S, keep = [G, D, T, rows, pad]; rows = MH; pad = 0; G = new Uint8Array(NCH); D = new Uint8Array(NCH * 4); T = new Uint8Array(NCH * 4); caps = true; compose(performance.now() / 1000); caps = false; const full = G; [G, D, T, rows, pad] = keep; const L = [`Authoritarian Century, ${Math.floor(S.t)}. Order ${Math.round(S.O * 100)}%. ${nd} of ${n} states democratic. Level ${level + 1}: ${levelName()}`]; for (let y = 0; y < MH; y++) { let s = ''; for (let x = 0; x < MW; x++) s += LETTER(full[y * MW + (x + 165) % MW]); L.push(s.trimEnd()) } return L.join('\n') }
 $('copy').addEventListener('click', () => { const s = asText(); navigator.clipboard.writeText(s).then(() => { $('copied').textContent = `Copied the map of ${Math.floor(sim.S.t)}.` }, () => { $('copied').textContent = 'The browser did not allow copying.' }) });
 
 /* ---------- the flight: over the map from rule to rule. The rule of a leg is put in front and the others are held back (letters.js, ca.apply); the camera goes to where it is most at work ---------- */
@@ -480,40 +492,56 @@ function flyStep(dt) { fly.t += dt; if (ca.gen !== fly.gen) { fly.gen = ca.gen; 
   else { let sx = 0, sy = 0, m = 0; const X = Math.round(fly.x), Y = Math.round(fly.y); for (let j = -8; j <= 8; j += 2) for (let i = -18; i <= 18; i += 2) { const q = Y + j; if (q < 0 || q >= MH) continue; const a = act[q * MW + ((X + i) % MW + MW) % MW]; sx += a * i; sy += a * j; m += a } if (m > 1) { fly.x += sx / m * dt * .22; fly.y += sy / m * dt * .22 } fly.x += dt * .5; fly.w *= 1 - dt * .012; veil += (.72 - veil) * Math.min(1, dt * 2.5); $('rule').classList.toggle('small', fly.t > 6 && (innerWidth < 700 || innerHeight < 500)); if (!paused && fly.t > fly.stay) leg(fly.r % 10 + 1) } // the camera follows the rule at work, drifts east and closes in slowly
   setView() }
 function flight(on, keep) { if (on === fly.on) return; fly.on = on; $('fl').setAttribute('aria-pressed', on); $('rule').classList.toggle('on', on); stage.classList.toggle('fly', on);
-  if (on) { zoom = false; zoomC = 0; $('zm').textContent = '+'; fit(); fly.w = glCv.width / cw; fly.x = (scroll + glCv.width / 2) / cw; fly.y = clamp((vy + glCv.height / 2) / ch - pad, 0, MH); fly.phase = 'go' } else { ca.apply(0); fit(true) } }
+  if (on) { fly.w = glCv.width / cw; fly.x = (scroll + glCv.width / 2) / cw; fly.y = clamp((vy + glCv.height / 2) / ch - pad, 0, MH); zp = 1; fit(); $('zo').disabled = $('zm').disabled = false; fly.phase = 'go' } else { ca.apply(0); if (!keep) { zp = 1; focus = [HOMEX, HOMEY] } fit(true) } }
 $('fl').addEventListener('click', () => { if (fly.on) flight(false); else { flight(true); leg(fly.r % 10 + 1) } });
 
 /* ---------- fitting the screen ---------- */
-const stage = $('stage'), mapEl = $('map'); let fitKey = '', wasPan = false, baseC = 8, zoomC = 0;
+const stage = $('stage'), mapEl = $('map'); let fitKey = '', baseC = 8, alone = false, FS = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled), zmin = 1, zmax = 4;
+const HOMEX = 376.5, HOMEY = 66; // the map is centred on Aotearoa New Zealand, 173 degrees east
+let focus = [HOMEX, HOMEY]; // the place that stays in the middle when the size changes
+const centre = () => { const x = (scroll + glCv.width / 2) / cw; return [x, vmax < 1 ? (Math.abs(across(x, HOMEX)) < 40 ? HOMEY : MH / 2) : (vy + glCv.height / 2) / ch - pad] };
 function fit(force) {
-  const W = stage.clientWidth, H = stage.clientHeight - $('bar').offsetHeight; dpr = Math.min(3, window.devicePixelRatio || 1); if (!W || !H) return;
-  const hudH = 58, f0 = Math.floor(W * dpr / MW), full = Math.max(dpr < 1.5 ? 5 : 2, (f0 + 1) * MW <= W * dpr * 1.06 ? f0 + 1 : f0); let c = full, short = false, rowsN = MH, padN = 0, mh; tlH = 56;
+  dpr = Math.min(3, window.devicePixelRatio || 1); const W = stage.clientWidth, HH = stage.clientHeight; if (!W || !HH) return;
+  const cover = Math.max(W * dpr / MW, HH * dpr / (2 * MH)), bare = alone && (!FS || W < HH || MW * cover <= W * dpr * 1.15); // full screen: on a screen of about the shape of the map, or held upright, the map is alone
+  stage.classList.toggle('bare', bare); stage.classList.toggle('tall', W <= 600); const sh = stage.classList.contains('short'); stage.classList.remove('short'); const H = HH - (bare ? 0 : $('bar').offsetHeight), hudH = $('hud').offsetHeight + 2; stage.classList.toggle('short', sh); // measured in the layout for higher screens, so that the choice does not depend on the present one
+  const f0 = Math.floor(W * dpr / MW), full = Math.max(dpr < 1.5 ? 5 : 2, (f0 + 1) * MW <= W * dpr * 1.06 ? f0 + 1 : f0); let c = full, short = false, rowsN = MH, padN = 0, mh; tlH = 56;
   const fullH = MH * 2 * full / dpr;
   if (fullH < H * .38) { c = Math.max(full, Math.floor((H - hudH - tlH) * dpr / (2 * MH))); pan = true } else pan = full * MW > W * dpr * 1.06; // a tall screen: larger characters, and the world turns
-  mh = MH * 2 * c / dpr;
-  if (mh + hudH + tlH > H) { short = true; tlH = 32; mh = H - tlH; c = Math.max(2, Math.min(full, Math.round(mh * dpr / (2 * MH)))); rowsN = Math.max(8, Math.ceil(mh * dpr / (2 * c))); padN = rowsN >= MH ? (rowsN - MH) >> 1 : Math.max(-6, rowsN - MH) } // when a few lines are missing, they are taken from the Arctic
+  mh = MH * 2 * c / dpr; tlH = clamp(Math.floor(H - mh - hudH), 44, 56);
+  if (bare) { short = true; tlH = 0; mh = H; c = Math.max(2, Math.ceil(cover - .04)); rowsN = Math.max(MH, Math.ceil(mh * dpr / (2 * c))); pan = c * MW > W * dpr * 1.06 }
+  else if (mh + hudH + tlH > H) { short = true; tlH = 32; mh = H - tlH; c = Math.max(2, Math.min(full, Math.round(mh * dpr / (2 * MH)))); rowsN = Math.max(8, Math.ceil(mh * dpr / (2 * c))); padN = rowsN >= MH ? (rowsN - MH) >> 1 : Math.max(-6, rowsN - MH) } // when a few lines are missing, they are taken from the Arctic
   else { const left = H - mh - hudH - tlH; if (left < 90) { const add = Math.floor(left * dpr / (2 * c)); rowsN += add; padN = add >> 1; mh = rowsN * 2 * c / dpr } codeOn = left >= 90 }
   if (short) codeOn = false;
-  if (zoom) { c = zoomC || Math.max(Math.round(6.5 * dpr), Math.round(c * 1.8)); pan = true; padN = 0; rowsN = Math.max(MH, Math.ceil(mh * dpr / (2 * c))) } // larger text: drag to move
-  const key = [W, H, dpr, c, rowsN, padN, short, pan, zoom, codeOn].join(); if (key === fitKey && !force) return; const was = fitKey ? [(scroll + glCv.width / 2) / cw, (vy + glCv.height / 2) / ch - pad, wasPan] : null; fitKey = key; wasPan = pan;
-  stage.classList.toggle('short', short); if (short !== ($('tog').parentNode !== mapEl)) short ? $('bar').insertBefore($('tog'), $('pz')) : mapEl.append($('tog')); stage.classList.toggle('pan', pan); stage.classList.toggle('zoom', zoom); $('code').style.display = codeOn ? 'flex' : 'none';
+  const c1 = c, part = v => Math.ceil(v * 4 - .01) / 4; zmin = clamp(part(W * dpr * .75 / MW / c), .25, 1); zmax = clamp(Math.floor(26 * dpr / c * 4) / 4, 2, 8); zp = clamp(zp, zmin, zmax);
+  if (Math.abs(zp - 1) > .001) { c = c1 * zp; pan = c * MW > W * dpr * 1.06; rowsN = Math.max(MH, Math.ceil(mh * dpr / (2 * c))); padN = (rowsN - MH) >> 1 } // larger or smaller, in quarters of the first size
+  const key = [W, H, dpr, c, rowsN, padN, short, pan, bare, codeOn].join(); if (key === fitKey && !force) return; fitKey = key; if (!pan) focus = [HOMEX, HOMEY];
+  stage.classList.toggle('short', short); if (short !== ($('tog').parentNode !== mapEl)) short ? $('bar').insertBefore($('tog'), $('pz')) : mapEl.append($('tog')); stage.classList.toggle('pan', pan); stage.classList.toggle('zoom', zp > 1); $('zo').disabled = !fly.on && zp <= zmin; $('zm').disabled = !fly.on && zp >= zmax; $('code').style.display = codeOn ? 'flex' : 'none';
   cw = c; ch = 2 * c; rows = rowsN; pad = padN; G = new Uint8Array(MW * rows); D = new Uint8Array(MW * rows * 4); T = new Uint8Array(MW * rows * 4); const pw = Math.round(W * dpr), ph = Math.min(rows * ch, Math.round(mh * dpr)); cols = Math.ceil(pw / cw);
-  for (const k of [glCv, ov]) { k.width = pw; k.height = ph; k.style.width = pw / dpr + 'px'; k.style.height = ph / dpr + 'px' } mapEl.style.height = ph / dpr + 'px';
-  vmax = Math.max(0, rows * ch - ph); { const [mx, my] = was && was[2] ? was : [pan ? 213 : 192, 28.5]; scroll = pan ? Math.round(mx * cw - pw / 2) : -Math.floor((pw - MW * cw) / 2); vy = clamp((my + pad) * ch - ph / 2, 0, vmax) } // keep the same place in view
+  const turned = fly.on && glCv.width !== pw ? pw / glCv.width : 0; for (const k of [glCv, ov]) { if (k.width !== pw) k.width = pw; if (k.height !== ph) k.height = ph; k.style.width = pw / dpr + 'px'; k.style.height = ph / dpr + 'px' } mapEl.style.height = ph / dpr + 'px';
+  vmax = Math.max(0, rows * ch - ph); scroll = Math.round(focus[0] * cw - pw / 2); vy = clamp((focus[1] + pad) * ch - ph / 2, 0, vmax);
   tlW = W; tl.width = pw; tl.height = Math.round(tlH * dpr); tl.style.height = tlH + 'px'; 
-  baseC = c; if (gl) { for (const t of atlases.values()) if (t !== tex.base) gl.deleteTexture(t); atlases.clear(); tex.base = tex.base || tex.uA; tex.uA = tex.base; gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex.base); atlases.set(c, tex.base) } buildAtlas(c); sendAtlas(); if (codeOn) makePanes(clamp(Math.floor(W / 430), 1, 4)); hudKey = ''; tickPx = parseFloat(getComputedStyle(tick).fontSize);
-  oc.font = `700 ${14}px ${FONT}`; { const m = document.createElement('span'); m.textContent = 'X'.repeat(50); m.style.cssText = 'position:absolute;visibility:hidden;white-space:pre'; $('ob').append(m); const w = m.getBoundingClientRect().width / 50; m.remove(); hudCh = w || oc.measureText('M').width } } // measured in the page: on an iPhone the page's font is wider than the one that a canvas gets
+  baseC = c1; const ca0 = Math.max(2, Math.round(c)); if (gl) { for (const t of atlases.values()) if (t !== tex.base) gl.deleteTexture(t); atlases.clear(); tex.base = tex.base || tex.uA; tex.uA = tex.base; gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex.base); atlases.set(ca0, tex.base) } buildAtlas(ca0); sendAtlas(); if (codeOn) makePanes(clamp(Math.floor(W / 430), 1, 4)); hudKey = ''; tickPx = parseFloat(getComputedStyle(tick).fontSize);
+  oc.font = `700 ${14}px ${FONT}`; { const m = document.createElement('span'); m.textContent = 'X'.repeat(50); m.style.cssText = 'position:absolute;visibility:hidden;white-space:pre'; $('ob').append(m); const w = m.getBoundingClientRect().width / 50; m.remove(); hudCh = w || oc.measureText('M').width }
+  if (turned) { fly.w *= turned; fly.w0 *= turned; if (fly.phase === 'go') { fly.last.pop(); setOff() } setView() } } // measured in the page: on an iPhone the page's font is wider than the one that a canvas gets
 initGL(); const fitObs = new ResizeObserver(() => fit()); fitObs.observe(stage);
-$('zm').addEventListener('click', () => { if (fly.on) flight(false); zoomC = 0; zoom = !zoom; $('zm').textContent = zoom ? '\u2013' : '+'; $('zm').ariaLabel = $('zm').title = zoom ? 'Whole map' : 'Larger text'; fit() });
-const fsb = $('fs');
-if (document.fullscreenEnabled) { fsb.hidden = false;
-  fsb.addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else document.documentElement.requestFullscreen().catch(() => {}) });
-  document.addEventListener('fullscreenchange', () => { fsb.textContent = document.fullscreenElement ? 'Exit' : 'Full screen' }) }
+let pcT = 0; function resize(d) { // one step is a quarter of the first size; the flight stops where it is
+  const q = fly.on ? cw / baseC : zp; if (fly.on) focus = centre(); zp = d > 0 ? Math.floor(q * 4 + 1.01) / 4 : Math.ceil(q * 4 - 1.01) / 4; if (fly.on) flight(false, true); else fit();
+  const e = $('pc'); e.textContent = Math.round(zp * 100) + '%'; e.classList.add('on'); clearTimeout(pcT); pcT = setTimeout(() => e.classList.remove('on'), 1400) }
+for (const [id, d] of [['zm', 1], ['zo', -1]]) { const b = $(id); let t = 0, held = false; const stop = () => { clearInterval(t); clearTimeout(t); t = 0 }; // held down, the button repeats
+  b.addEventListener('pointerdown', () => { held = false; stop(); t = setTimeout(() => { held = true; resize(d); t = setInterval(() => b.disabled ? stop() : resize(d), 220) }, 450) }); for (const n of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(n, stop);
+  b.addEventListener('contextmenu', e => e.preventDefault()); b.addEventListener('click', () => { if (!held) resize(d); held = false }) }
+const fsb = $('fs'), fsNow = () => document.fullscreenElement || document.webkitFullscreenElement; let napT = 0;
+function wake() { stage.classList.remove('nap'); clearTimeout(napT); if (alone) napT = setTimeout(() => stage.classList.add('nap'), 5000) }
+function setFull(on) { if (on === alone) return; alone = on; document.body.classList.toggle('full', on); fsb.textContent = on ? 'Exit' : 'Full screen'; if (on) scrollTo(0, 0); if (pan && !fly.on) focus = centre(); fitKey = ''; fit(); wake() }
+fsb.addEventListener('click', () => { if (alone) { if (fsNow()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); setFull(false); return }
+  const el = document.documentElement, ask = el.requestFullscreen || el.webkitRequestFullscreen; setFull(true); if (FS && ask) Promise.resolve(ask.call(el)).catch(() => { FS = false; fitKey = ''; fit() }) }); // where a browser has no full screen for pages, as on an iPhone, the map fills the page
+for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, () => { if (!fsNow() && alone) setFull(false) });
+for (const n of ['pointerdown', 'pointermove', 'keydown']) addEventListener(n, wake, { passive: true });
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; if (e.key === 'Escape' && alone && !fsNow()) setFull(false); else if ((e.key === '+' || e.key === '=') && !$('zm').disabled) resize(1); else if (e.key === '-' && !$('zo').disabled) resize(-1) });
 let last = performance.now(), drawn = 0;
 function show(now, dt) { if (ocean && !RM) water.step(Math.min(.1, dt)); compose(now / 1000); paint(); labels(dt); hud(); timeline(); indexPanes(dt) }
-function frame(now) { const dt = Math.min(.1, (now - last) / 1000); last = now; if (!paused) advance(dt); trackCross(); ticker(dt); idle += dt;
+function frame(now) { const dt = Math.min(.1, (now - last) / 1000); last = now; if (!paused) advance(dt); trackCross(); ticker(dt);
   if (fly.on) flyStep(dt); else veil += (0 - veil) * Math.min(1, dt * 3);
-  if (pan && !fly.on && !RM && !drag && !paused && idle > 4) scroll += dt * MW * cw / 240; // one turn in four minutes, so that words can be read
   if (now - drawn > 30) { show(now, Math.min(.2, (now - drawn) / 1000)); drawn = now }
   if (over && now - over > 14000) { level++; crossT = null; wasAbove = false; logIdx = 0; startLevel() }
   requestAnimationFrame(frame) }

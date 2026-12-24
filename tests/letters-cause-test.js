@@ -1,6 +1,8 @@
-// How much do the neighbours decide? For every change that the rule makes: what did the four neighbours say, and would it have happened without them?
-const T = require('./letters-test.js'); const tot = { n: 0, against: 0, silent: 0, without: 0, stay: 0, held: 0 };
-for (const seed of [1, 2]) for (const y of [1960, 1990, 2015]) { const s = T.make(seed), ca = s.S.ca, h = ca.P.hold; while (s.S.t < y) s.step();
-  for (let g = 0; g < 60; g++) { for (const L of ca.list) for (const c of L) { if (ca.over[c] >= 0) continue; const v = ca.score(c), d = ca.side[c] ? -1 : 1; const p = ca.parts(c); if (p.rest) continue; const near = p.nb.reduce((a, q) => a + q.v, 0), alone = v - near;
-        if (v * d > h) { tot.n++; if (near * d > 0) tot.against++; else tot.silent++; if (alone * d > h) tot.without++ } else if (alone * d > h) tot.held++; } ca.generation() } }
-const pc = (a, b) => (100 * a / b).toFixed(0) + '%'; console.log('changes by the rule', tot.n, '| neighbours pushed for it', pc(tot.against, tot.n), '| would not have happened without the neighbours', pc(tot.n - tot.without, tot.n), '| changes that the neighbours prevented', tot.held, '(for each change made:', (tot.held / tot.n).toFixed(1) + ')');
+// What decides? For every change that the rule makes: which parts of the sum could not be left out? A part decides when the change would not have happened without it. By kind of land.
+const T = require('./letters-test.js'), KIND = {}, PART = ['neighbours', 'words', 'state', 'usual', 'wave', 'threat', 'watched'];
+for (const seed of [1, 2]) for (const y of [1958, 1974, 1990, 2003, 2015, 2021, 2035]) { const s = T.make(seed), ca = s.S.ca; while (s.S.t < y) s.step();
+  const kind = ca.list.map(L => { if (!L.length) return ''; let m = 0; for (const c of L) m += ca.lev[c] / 5 / L.length; return m > .66 ? 'democratic' : m < .33 ? 'autocratic' : 'hybrid' });
+  for (let g = 0; g < 40; g++) { for (const L of ca.list) for (const c of L) { if (ca.over[c] >= 0) continue; const p = ca.parts(c); if (p.rest) continue; const v = p.sum, d = v > 0 ? 1 : -1; if (v * d <= p.hold || (d > 0 ? p.lev === 5 : p.lev === 0)) continue;
+      const o = KIND[kind[ca.ent[c]]] ??= { n: 0, age: 0, by: PART.map(_ => 0) }, val = [p.nb.reduce((a, q) => a + q.v, 0), p.word + p.letter, p.state, p.usual, p.wave, p.fear, p.watch]; o.n++; val.forEach((u, i) => { if ((v - u) * d <= p.hold) o.by[i]++ }); if (p.hold > ca.P.hold * 2) o.age++ }
+    ca.generation() } }
+for (const k in KIND) { const o = KIND[k]; console.log(k.padEnd(11), String(o.n).padStart(6), 'changes | would not have happened without:', PART.map((q, i) => q + ' ' + (o.by[i] / o.n * 100).toFixed(0) + '%').join(', ')) }

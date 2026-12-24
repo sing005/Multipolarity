@@ -15,15 +15,14 @@ for a3, a2 in codes.items():
     if not f.exists(): missing.append(a3); continue
     im = Image.open(io.BytesIO(cairosvg.svg2png(url=str(f), output_width=640, output_height=480))).convert("RGBA")
     bg = Image.new("RGBA", im.size, (255, 255, 255, 255)); bg.alpha_composite(im); im = bg.convert("RGB")
-    q = im.quantize(6, method=Image.Quantize.MEDIANCUT, kmeans=3, dither=Image.Dither.NONE); pal = q.getpalette()[:18]
-    cols, n = [tuple(pal[i:i + 3]) for i in range(0, len(pal), 3)], collections.Counter(q.tobytes()); total = im.width * im.height
-    # blends at the edges of shapes are not colours of the flag: a colour is kept if it covers 2 per cent and is not close to one kept already
-    keep, far = {}, lambda a, b: sum((x - y) ** 2 for x, y in zip(cols[a], cols[b]))
+    n = collections.Counter(im.get_flattened_data() if hasattr(im, "get_flattened_data") else im.getdata()); total = im.width * im.height  # the drawings use flat colours, so the exact colours are counted
+    keep, far = {}, lambda a, b: sum((x - y) ** 2 for x, y in zip(a, b))
+    # blends at the edges of shapes are not colours of the flag: a colour is kept if it covers 0.8 per cent and is not close to one kept already
     for i, c in n.most_common():
         near = min(keep, key=lambda k: far(i, k), default=None)
-        if near is None or c / total >= .02 and far(i, near) > 45 ** 2: keep[i] = c
+        if near is None or c / total >= .008 and far(i, near) > 45 ** 2 and len(keep) < 6: keep[i] = c
         else: keep[near] += c
-    out[a3] = " ".join("%02x%02x%02x:%d" % (*cols[i], max(1, round(100 * c / total))) for i, c in sorted(keep.items(), key=lambda kv: -kv[1]))
+    out[a3] = " ".join("%02x%02x%02x:%d" % (*i, max(1, round(100 * c / total))) for i, c in sorted(keep.items(), key=lambda kv: -kv[1]))
 body = json.dumps(out, separators=(",", ":"))
 (root / "src/game-book/flags_data.js").write_text("/* The colours of each flag and the share of the flag that each covers, in per cent. From flag-icons (MIT), built by tools/flags.py */\nconst FLAGS = " + body + ";\nif (typeof module !== 'undefined') module.exports = FLAGS;\n", encoding="utf-8")
 print(len(out), "flags, missing", missing, "bytes", len(body))

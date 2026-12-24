@@ -1,0 +1,6 @@
+// How much do the neighbours decide? For every change that the rule makes: what did the four neighbours say, and would it have happened without them?
+const T = require('./letters-test.js'); const tot = { n: 0, against: 0, silent: 0, without: 0, stay: 0, held: 0 };
+for (const seed of [1, 2]) for (const y of [1960, 1990, 2015]) { const s = T.make(seed), ca = s.S.ca, h = ca.P.hold; while (s.S.t < y) s.step();
+  for (let g = 0; g < 60; g++) { for (const L of ca.list) for (const c of L) { if (ca.over[c] >= 0) continue; const v = ca.score(c), d = ca.side[c] ? -1 : 1; const p = ca.parts(c); if (p.rest) continue; const near = p.nb.reduce((a, q) => a + q.v, 0), alone = v - near;
+        if (v * d > h) { tot.n++; if (near * d > 0) tot.against++; else tot.silent++; if (alone * d > h) tot.without++ } else if (alone * d > h) tot.held++; } ca.generation() } }
+const pc = (a, b) => (100 * a / b).toFixed(0) + '%'; console.log('changes by the rule', tot.n, '| neighbours pushed for it', pc(tot.against, tot.n), '| would not have happened without the neighbours', pc(tot.n - tot.without, tot.n), '| changes that the neighbours prevented', tot.held, '(for each change made:', (tot.held / tot.n).toFixed(1) + ')');

@@ -1,0 +1,4 @@
+// The generation adds up all cells in one fast loop (sumOf). The panel for one cell and the tests use the rules written one by one (score). Do both give the same sum?
+const T = require('./chapters-test.js'); let n = 0, bad = 0, worst = 0; const at = [1951, 1968, 1985, 1996, 2009, 2020, 2035, 2052]; let i = 0;
+T.run(1, { first: 0, fly: 1 }, 2053, (S, ca) => { if (i >= at.length || S.t < at[i]) return; i++; if (i % 3 === 0) { const L = ca.list.filter(q => q.length > 60)[i], c = L[L.length >> 1], [l, to] = ca.patch(c); ca.tap(l, to, c); ca.generation() } for (const L of ca.list) for (const c of L) { n++; const d = Math.abs(ca.sumOf(c) - ca.score(c)); if (d > worst) worst = d; if (d > 1e-5) bad++ } });
+console.log(bad ? 'FAIL' : 'ok', n, 'sums compared,', bad, 'differ, largest difference', worst.toExponential(1)); process.exit(bad ? 1 : 0);

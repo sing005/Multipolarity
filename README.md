@@ -127,13 +127,28 @@ The settings new in version 2 are mine: the chance that an operation ant moves a
   - *4 Competing Institutions:* a place in the United States for members of the World Bank and NATO; for members of the SCO, BRICS and the AIIB the borders are closed (pp.83-95). Members to 2014: Correlates of War IGO data, version 3 (Pevehouse et al. 2020, doi 10.1177/0022343319881175), from the package igoR on GitHub; after that only what Ogden gives.
   - *5 Asian Behemoth:* the first land across the water, on the coasts of Asia. The sea inside the nine dashes (Natural Earth) is 85 cells that the states round it claim. China's claim counts more as its output grows, and three reefs are China's from 2015 (p.113; the year is the one in which Ogden dates the term "Great Wall of Sand").
   - *6 The Global Stage:* a place in another great power, read only when it holds fewer links, up to a distance of 1.5 links (p.139: scale and scope differ), more as technology grows. A word appears in all of them at the same moment.
-  - *Conclusion:* the citizen (pp.160-161). Links that are not tended fall. A tap tends the land under a word, and the care passes to neighbours.
+  - *Conclusion:* the citizens (pp.160-161). A cell with three links or more keeps them while at least two of its four neighbours hold as many or are tended. Otherwise it loses one, about every two years. A tap tends the land under a word, and the care passes to neighbours.
 - **Time.** A chapter is open for 13.75 years, about a minute. The eight fill the century. The next level reads the book from the next chapter, so that after eight levels every chapter has met every part of the century.
-- **After 2026** there is no record to follow, so the letters lead and the engine follows (`after`, `loose`, `slip`). Before that, all endings lay within what two runs of the same chapter differ by.
+- **After 2026** there is no record to follow, so the correction that keeps each state near the record fades within a few years (`fade`), and letters and engine draw each other (`after`, `loose`).
 - **Taiwan** is now a state in the model, from the same V-Dem file (`taiwan.js`). Chapter 5 is about it in 26 of 209 sentences.
 - **Text** (rewritten 27 December 2026 after Simon found it meaningless). Every part of the book is introduced by its argument, with pages, and then by what changes on the map. One set of terms is used throughout: *cell* (a position on the map, holding one letter), *score* (0 to 5, one point for each feature on p.6; the code calls these links), *country*, *order* (average score weighted by economic output). Captions and title cards are in `chapters.js` (`arg`, `see`, `own`) and `RULES` in the template.
-- **Results** (`tests/chapters-test.js`, two runs each). Gap to V-Dem from 1960 to 2019, over all eight orders of reading: 0.014 to 0.022 for the states, 0.042 to 0.059 for the order. Order in 2060 in flight without taps, by first chapter: Introduction 0.09, 1 0.18, 2 0.55, 3 0.37, 4 0.15, 5 0.18, 6 0.31, Conclusion 0.15. In the first reading, 14 taps during the Conclusion give 0.49 and 41 taps 0.59 to 0.62. These are results of the model's settings and say nothing about what will happen.
-- **Tests:** `tests/chapters-kin-test.js` checks who the fifth neighbour is in every chapter; `tests/chapters-sweep.py` presses every control at four sizes.
+- **Rules optimised** (27 December 2026). Each rule was switched off in turn and put in front of the flight in turn, over whole runs.
+  - *Found in commit 1c2147a:* the correction that holds a state near V-Dem froze at its value of 2026 and went on pushing until 2060. The differences that had been reported between orders of reading (order in 2060 from 0.09 to 0.55) came largely from this. Without a disturbance 93 per cent of all cells ended at 0, and taps, altered events and Ogden's remedy changed that little. Rules 5 and 8 made almost no difference when they were in front. In the flight a rule that only takes links away acted 2.5 times too strongly. The use of single letters as a leaning had no basis in the book.
+  - *Rule 2* now reads only the words, as a running mean of the last generations. *Rule 5* no longer weakens a wave (that belongs to rule 4); it moves what is usual on a cell towards the power whose wave has passed (pp.15, 79, 140). *Rule 7* is less one-sided, and resistance (p.161) holds cells of three links or more. *Rule 8* is now one rule for surveillance: its pressure on a cell, what the cell shows, and how surveillance spreads from the large cities by neighbours, against the law (pp.32-36, 132-138). The great powers can now be watched too. *The Conclusion* has a survival rule for neighbours in place of a general fall.
+  - In front, rule 5 also runs rules 4 and 6, and rule 8 rule 1, because they work through them.
+  - The sums of all cells are added up in one loop (`sumOf`), about a fifth faster. `tests/chapters-same-test.js` compares it with the rules written one by one.
+- **Results** (`tests/chapters-disturb-test.js`, in flight, three runs each). Order in 2060, and share of democratic states:
+
+  | | before (1c2147a) | now |
+  |---|---|---|
+  | undisturbed | 0.10, 4% | 0.31, 8% |
+  | 25 taps towards democracy | 0.46, 19% | 0.46, 28% |
+  | 25 taps towards authoritarian rule | 0.07, 3% | 0.12, 1% |
+  | China does not open its economy in 1978 | 0.13, 5% | 0.39, 23% |
+  | civic education renewed from 2027 | 0.12, 5% | 0.36, 17% |
+
+  Gap to V-Dem from 1960 to 2019: 0.020 for the states and 0.046 for the order (before: 0.018 and 0.045). The order of reading now changes the ending little: 0.27 to 0.37 (two runs each). The engine without the letters gives 0.30 and 9% undisturbed. These are results of the model's settings and say nothing about what will happen.
+- **Tests:** `tests/chapters-kin-test.js` checks who the fifth neighbour is in every chapter and that the Conclusion's rule does what the page says; `tests/chapters-sweep.py` presses every control at four sizes.
 
 ## Layout
 

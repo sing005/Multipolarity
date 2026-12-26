@@ -6,10 +6,11 @@ Works after Chris Ogden, *The Authoritarian Century: China's Rise and the Demise
 
 ## The pieces
 
-All six are single self-contained HTML files in `play/`. They need no network connection and run in Chromium kiosk mode on a Raspberry Pi.
+All seven are single self-contained HTML files in `play/`. They need no network connection and run in Chromium kiosk mode on a Raspberry Pi.
 
 | File | Version | What it is |
 |---|---|---|
+| `play/game-chapters.html` | Eight chapters | The map of "Ogden's words", read chapter by chapter. Each of the eight parts of the book writes its own words into the land of the states it mentions, and gives every place a fifth neighbour: the capital, the side of Beijing, the end of a trade route, a fellow member, the opposite shore, another great power, the citizen. Add `#kiosk` to hide the notes, or `#chapter=3` to begin with a chapter. |
 | `play/game-v2.html` | game version 2 | The game with three changes to the ants: US covert operations from O'Rourke's dataset, surveillance installed by US ants as well as Chinese ones, and Belt and Road track that raises dependence on China. US operations sit on a second timeline and can be switched off one by one. The map fills the screen (on short, wide screens the year and the timelines lie over the Arctic and the Southern Ocean so the map can use the full height) and the news runs along the bottom as a ticker; history slows while news from the book is waiting, and older news of states is dropped so the ticker keeps up. Scroll down for the notes. Add `#kiosk` to hide the notes, the full-screen button and the hint to turn a phone sideways. |
 | `play/game-book.html` | Ogden's words | Every letter is a cell. The land of each state is written in the words that Ogden uses about it, and each letter takes its state from its four nearest neighbours: dark letters are autocratic, bright ones democratic. The text of each state has the colours of its flag and is all in lower case. The words lean in the rule according to how the book uses them, and Langton's ants of six powers walk on the letters and switch them. The two letters of each larger state travel through its land over the text and are reflected at its border. Tap a word to change it, pause, or step one generation at a time. A reader can open their own copy of the book to run its sentences. Buttons on the map switch the labels of the states and an ocean of blue ASCII hatching on black. Add `#kiosk` to hide the notes and buttons, `#ocean` for the blue ocean and `#nolabels` for no labels; they can be joined, as in `#kiosk-ocean-nolabels`. |
 | `play/game-ascii.html` | ASCII version | Version 2 of the game drawn in text characters. Democratic land is drawn with curved characters, autocratic land with straight ones and watched land with digits. Brightness is economic output, spread over each state's land by city population. A code window prints the automaton's own source and counts how often each rule has changed a cell. The notes have a button that copies the whole map as plain ASCII text, 256 characters by 50 lines. Add `#kiosk` to hide the notes and the full-screen button. |
@@ -112,6 +113,26 @@ The settings new in version 2 are mine: the chance that an operation ant moves a
 - **Which words.** `book.js` splits the main text (pp.1-161) into 1,698 sentences and finds those that mention each state. A state's list holds the words that are more frequent in those sentences than in the whole book, without common words. China is in 923 sentences and the United States in 312. The main text does not mention 95 of the 172 states on the map, and only their own name runs through their land.
 - **Opening the book.** The page reads the file in the browser and runs the sentences about each state through its land. The text is kept in that browser's local storage until the reader closes the book. PDFs are read with PDF.js 3.11.174 from cdnjs.
 - **Settings of mine:** `SET` in `letters.js`, `REFER` in `book.js`, and `STOP` in `tools/bookwords.js`.
+
+## Eight chapters
+
+`src/game-chapters/`, built on "Ogden's words" (commit 8214e98), whose map, engine, sea, poles and flags it uses. Asked for on 26 December 2026: "make a new version which includes multiple chapters".
+
+- **Words by chapter.** `tools/chapterwords.js` counts words in the sentences of each chapter that mention a state (`words_data.js`; single words and counts, no sentences). The map begins with the names of states. A chapter writes only into the states it mentions, and the others keep the words they have. States mentioned: 27, 12, 12, 18, 39, 51, 24 and 14 (the Soviet Union and Russia counted separately).
+- **A fifth neighbour.** Every cell keeps its four neighbours. The argument of the open chapter adds one more (`tieUp` and `drawn` in `letters.js`, pages in `chapters.js`):
+  - *Introduction:* none.
+  - *1 Controlled Politics:* the capital (GeoNames), more the fewer links a place holds (pp.25, 32). In China and in watched land, words whose leaning is democratic are struck out (pp.31-33). The letter n is struck out in China in 2018; Ogden mentions the ban (p.33) without a year.
+  - *2 China's Worldview:* the neighbour on the side of Beijing counts three times, the one on the far side nothing, and all text runs towards Beijing (pp.44-48).
+  - *3 Economic Ascent:* a place at the other end of a trade route, weighted by the power's share of world output. Routes after pp.62, 72 and 76-77. The course between the places is Claude's. States outside the Belt and Road: pp.76, 102.
+  - *4 Competing Institutions:* a place in the United States for members of the World Bank and NATO; for members of the SCO, BRICS and the AIIB the borders are closed (pp.83-95). Members to 2014: Correlates of War IGO data, version 3 (Pevehouse et al. 2020, doi 10.1177/0022343319881175), from the package igoR on GitHub; after that only what Ogden gives.
+  - *5 Asian Behemoth:* the first land across the water, on the coasts of Asia. The sea inside the nine dashes (Natural Earth) is 85 cells that the states round it claim. China's claim counts more as its output grows, and three reefs are China's from 2015 (p.113; the year is the one in which Ogden dates the term "Great Wall of Sand").
+  - *6 The Global Stage:* a place in another great power, read only when it holds fewer links, up to a distance of 1.5 links (p.139: scale and scope differ), more as technology grows. A word appears in all of them at the same moment.
+  - *Conclusion:* the citizen (pp.160-161). Links that are not tended fall. A tap tends the land under a word, and the care passes to neighbours.
+- **Time.** A chapter is open for 13.75 years, about a minute. The eight fill the century. The next level reads the book from the next chapter, so that after eight levels every chapter has met every part of the century.
+- **After 2026** there is no record to follow, so the letters lead and the engine follows (`after`, `loose`, `slip`). Before that, all endings lay within what two runs of the same chapter differ by.
+- **Taiwan** is now a state in the model, from the same V-Dem file (`taiwan.js`). Chapter 5 is about it in 26 of 209 sentences.
+- **Results** (`tests/chapters-test.js`, two runs each). Gap to V-Dem from 1960 to 2019, over all eight orders of reading: 0.014 to 0.022 for the states, 0.042 to 0.059 for the order. Order in 2060 in flight without taps, by first chapter: Introduction 0.09, 1 0.18, 2 0.55, 3 0.37, 4 0.15, 5 0.18, 6 0.31, Conclusion 0.15. In the first reading, 14 taps during the Conclusion give 0.49 and 41 taps 0.59 to 0.62. These are results of the model's settings and say nothing about what will happen.
+- **Tests:** `tests/chapters-kin-test.js` checks who the fifth neighbour is in every chapter; `tests/chapters-sweep.py` presses every control at four sizes.
 
 ## Layout
 

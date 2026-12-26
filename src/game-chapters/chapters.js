@@ -1,28 +1,29 @@
-/* The eight parts of The Authoritarian Century as eight ideas of a neighbour. In every chapter a cell has the four cells beside it; from chapter 1 on it has a fifth neighbour, and the argument of the chapter says which.
-   The arguments and page numbers are Ogden's. The step from an argument to a neighbour is an interpretation, and so are all numbers. */
+/* The eight parts of The Authoritarian Century. In every part a cell responds to the four cells beside it; from chapter 1 on it also responds to a fifth cell, chosen after the argument of the chapter.
+   arg: the argument, shown on the title card. see: what changes on the map. lab: the fifth cell in the panel for one cell. own: the caption for this influence.
+   The arguments and page numbers are Ogden's. Turning them into rules for cells is an interpretation, and all numbers are Claude's. */
 const CHAPTERS = (() => {
   const LIST = [
-    { n: '', t: 'Introduction: Whose International Order?', s: 'Introduction', p: [1, 17], nb: 'the place beside', rules: [[1, 'pp.5\u20136, 15'], [2, 'p.6'], [4, 'pp.8, 15'], [6, 'pp.4, 16']] },
-    { n: '1', t: 'Controlled Politics', p: [18, 39], nb: 'the capital', rules: [[11], [9, 'pp.19, 25'], [8, 'pp.31\u201332'], [3, 'p.21']],
-      own: ['The capital', 'pp.25, 32\u201333', 'Control comes down from the centre. The fewer links a place holds, the more it follows its capital. In China, and where land is watched, words that lean towards democracy are struck out.', 'push = (capital \u2212 place) \u00d7 links lost'] },
-    { n: '2', t: 'China\u2019s Worldview', p: [40, 59], nb: 'the side that faces Beijing', rules: [[11], [7, 'p.58'], [5, 'p.48']],
-      own: ['All under heaven', 'pp.44\u201348', 'An order with China at its centre. The neighbour on the side of Beijing counts three times and the one on the far side not at all. The text of every land runs towards Beijing.', 'push = 3 \u00d7 near side + 0 \u00d7 far side'] },
-    { n: '3', t: 'Economic Ascent', p: [60, 80], nb: 'the other end of a trade route', rules: [[11], [5, 'p.79'], [4, 'pp.62, 78']],
-      own: ['Trade routes', 'pp.62, 72, 75\u201379', 'Trade makes distant places neighbours. A state on a route answers to the power at the other end, by that power\u2019s share of world output. Words travel along the routes.', 'push = share of output \u00d7 (far end \u2212 place)'] },
-    { n: '4', t: 'Competing Institutions', p: [81, 100], nb: 'a fellow member', rules: [[11], [4, 'p.99'], [6, 'p.100']],
-      own: ['Membership', 'pp.83\u201386, 91\u201395', 'Members of the World Bank (+) and NATO (*) are drawn towards the United States. China\u2019s institutions (=) set no such conditions: their members stop answering to places across their borders.', '+ * push = US \u2212 place;  = border closed'] },
-    { n: '5', t: 'Asian Behemoth', p: [101, 120], nb: 'the opposite shore', rules: [[11], [5, 'p.119'], [7, 'p.119']],
-      own: ['The opposite shore', 'pp.110\u2013114', 'On the coasts of Asia a place answers to the land across the water. The South China Sea is written by the states that claim it, and China writes more of it as its output grows.', 'push = opposite shore \u2212 place'] },
-    { n: '6', t: 'The Global Stage', p: [121, 142], nb: 'another great power', rules: [[11], [1, 'pp.123\u2013124'], [8, 'pp.132, 138']],
-      own: ['Convergence', 'pp.123\u2013124, 131, 140', 'China, the United States, Russia and India grow alike. A place in one follows a place in another that holds fewer links, and one word appears in all of them at once.', 'push = technology \u00d7 min(0, other power \u2212 place)'] },
-    { n: '', t: 'Conclusion: Realities and Eventualities', s: 'Conclusion', p: [143, 161], nb: 'the citizen', rules: [[11], [10, 'p.156'], [2, 'p.161']],
-      own: ['The citizen', 'pp.160\u2013161', 'Links that nobody tends fall one by one. A tap on a word tends the land under it, and the care passes on to its neighbours.', 'untended: push < 0;  tended: held'] }];
+    { n: '', t: 'Introduction: Whose International Order?', s: 'Introduction', p: [1, 17], lab: '', arg: 'Democracy and authoritarianism are two ends of a single scale. Countries can move along it in either direction.', see: 'On the map, each cell responds to the cells beside it.', rules: [[1, 'pp.5\u20136, 15'], [2, 'p.6'], [4, 'pp.8, 15'], [6, 'pp.4, 16']] },
+    { n: '1', t: 'Controlled Politics', p: [18, 39], lab: 'capital city', arg: 'In China a small group of party leaders makes the decisions. The state decides what may be said in public.', see: 'On the map, cells in authoritarian countries follow their capital city.', rules: [[11], [9, 'pp.19, 25'], [8, 'pp.31\u201332'], [3, 'p.21']],
+      own: ['Central control', 'pp.21, 31\u201333', 'Decisions come from the leaders of the party, and the state censors public debate. Cells in authoritarian countries follow their capital. Words connected with democracy are covered.', 'change = (capital \u2212 cell) \u00d7 points missing'] },
+    { n: '2', t: 'China\u2019s Worldview', p: [40, 59], lab: 'side nearest Beijing', arg: 'An old Chinese idea of world order puts China at the centre, with other countries ranked below it.', see: 'On the map, all text moves towards Beijing.', rules: [[11], [7, 'p.58'], [5, 'p.48']],
+      own: ['All under heaven', 'pp.44\u201348', 'In the idea of tian xia, China is at the centre of the world order. Text moves towards Beijing, and political change spreads outwards from it.', 'change = 3 \u00d7 the neighbour nearest Beijing'] },
+    { n: '3', t: 'Economic Ascent', p: [60, 80], lab: 'trading partner', arg: 'Western leaders expected trade to make China more democratic. Ogden argues that other countries are adapting to China instead.', see: 'On the map, countries respond to their trading partners.', rules: [[11], [5, 'p.79'], [4, 'pp.62, 78']],
+      own: ['Trade', 'pp.62, 72, 76\u201379', 'Countries move towards the politics of the large economy they trade with. Words travel along the routes between them.', 'change = share of world output \u00d7 (partner \u2212 cell)'] },
+    { n: '4', t: 'Competing Institutions', p: [81, 100], lab: 'institution', arg: 'The World Bank and NATO were set up under the leadership of the United States. China now leads institutions of its own, which make no political demands.', see: 'On the map, countries respond to the institutions they belong to.', rules: [[11], [4, 'p.99'], [6, 'p.100']],
+      own: ['Membership', 'pp.83\u201385, 91, 95', 'Members of the World Bank (+) and NATO (*) move towards the politics of the United States. Members of institutions led by China (=) stop responding to neighbouring countries.', '+ * change = US \u2212 cell;  = borders closed'] },
+    { n: '5', t: 'Asian Behemoth', p: [101, 120], lab: 'opposite coast', arg: 'China wants to be the leading power in East Asia. It claims about 80 per cent of the South China Sea.', see: 'On the map, coasts respond to the coast across the water.', rules: [[11], [5, 'p.119'], [7, 'p.119']],
+      own: ['The South China Sea', 'pp.111\u2013113', 'The sea is filled with the words of the countries that claim it. China\u2019s part grows with its economy. The yellow marks are its nine-dash line.', 'change = opposite coast \u2212 cell'] },
+    { n: '6', t: 'The Global Stage', p: [121, 142], lab: 'another great power', arg: 'The United States, Russia and India are becoming more like China, above all in their use of surveillance.', see: 'On the map, China, the United States, Russia and India respond to each other.', rules: [[11], [1, 'pp.123\u2013124'], [8, 'pp.132, 138']],
+      own: ['Convergence', 'pp.123, 131, 140', 'China, the United States, Russia and India are becoming more alike. Cells lose points when another of the four countries has a lower score.', 'change = technology \u00d7 (lower score \u2212 cell)'] },
+    { n: '', t: 'Conclusion: Realities and Eventualities', s: 'Conclusion', p: [143, 161], lab: 'citizens', arg: 'Ogden argues that democracy has to be maintained by citizens who take part in it.', see: 'On the map, democratic cells now lose points. Tap a word to protect it.', rules: [[11], [10, 'pp.156, 161'], [2, 'p.161']],
+      own: ['Participation', 'pp.160\u2013161', 'Democracy depends on citizens who take part in it. Democratic cells lose points unless they are protected by a tap.', 'no tap: score falls;  tap: score is kept'] }];
   const YEARS = 110 / 8; // how long a chapter is open: the eight fill the century from 1950 to 2060
   /* Chapter 3: the routes. Places from pp.62, 72 and 76-77; the course between them is Claude's. [name, power, condition, [[lon, lat], ...]] */
   const ROUTES = [
-    ['Bretton Woods', 0, 'us', [[-73, 40], [-50, 45], [-25, 49], [-6, 49], [1, 50.5]]],
-    ['Bretton Woods', 0, 'us', [[-124, 38], [-150, 44], [180, 44], [155, 40], [142, 36]]],
-    ['Bretton Woods', 0, 'us', [[-120, 33], [-150, 14], [-175, -10], [170, -24], [153, -32]]],
+    ['Bretton Woods Agreement of 1944', 0, 'us', [[-73, 40], [-50, 45], [-25, 49], [-6, 49], [1, 50.5]]],
+    ['Bretton Woods Agreement of 1944', 0, 'us', [[-124, 38], [-150, 44], [180, 44], [155, 40], [142, 36]]],
+    ['Bretton Woods Agreement of 1944', 0, 'us', [[-120, 33], [-150, 14], [-175, -10], [170, -24], [153, -32]]],
     ['trade between China and the United States', 4, 'reform', [[122.5, 30], [130, 29.5], [142, 30], [165, 34], [-165, 36], [-140, 36], [-122, 34]]],
     ['Maritime Silk Road', 4, 'bri', [[119, 24.5], [114, 17], [110, 9], [105.5, 3], [104, 1], [99, 4.5], [94, 6], [80.5, 5], [65, 9], [52, 13], [44, 12], [41, 16], [37, 22], [33.5, 28], [32.4, 31], [28, 34], [23.5, 37.5]]],
     ['Maritime Silk Road', 4, 'bri', [[23.5, 37.5], [21.5, 42], [19, 47], [14.5, 50], [9, 54]]],
